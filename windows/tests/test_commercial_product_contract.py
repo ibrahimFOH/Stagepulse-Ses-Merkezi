@@ -28,7 +28,7 @@ def test_ai_catalog_allows_only_ollama_and_groq_without_persisting_keys():
 
 
 def test_commercial_license_backend_is_server_only_and_teacher_progress_guarded():
-    migration = (ROOT / 'supabase/migrations/20261029000000_ses_merkezi_commercial_licensing.sql').read_text('utf-8').lower()
+    migration = (ROOT / 'supabase/migrations/20261031184941_ses_merkezi_license_core.sql').read_text('utf-8').lower()
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
     for table in ('sesm_license_keys', 'sesm_activations', 'sesm_students', 'sesm_progress', 'sesm_audit_events'):
         assert f'create table if not exists public.{table}' in migration
@@ -237,7 +237,7 @@ def test_ses_merkezi_uses_one_license_scope_without_bundle_picker():
     html = (ROOT / 'ui/index.html').read_text('utf-8')
     ui = (ROOT / 'ui/app.js').read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
-    migration = (ROOT / 'supabase/migrations/20261107143000_sesm_full_package_bank_transfer.sql').read_text('utf-8')
+    migration = (ROOT / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
 
     assert 'licenseBundle' not in html
     assert 'licenseBundle' not in ui
@@ -248,7 +248,7 @@ def test_ses_merkezi_uses_one_license_scope_without_bundle_picker():
 
 def test_device_revoke_is_atomic_and_inactive_bindings_can_transfer():
     migration = (
-        ROOT / 'supabase/migrations/20261107120000_sesm_device_transfer_after_revoke.sql'
+        ROOT / 'supabase/migrations/20261107025908_sesm_device_transfer_after_revoke.sql'
     ).read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
 
@@ -277,7 +277,7 @@ def test_live_measurement_controls_are_exposed_with_explicit_limits():
 
 
 def test_full_package_bank_transfer_requires_owner_approval_and_server_license_creation():
-    migration = (ROOT / 'supabase/migrations/20261107143000_sesm_full_package_bank_transfer.sql').read_text('utf-8')
+    migration = (ROOT / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
 
     assert "product_code text not null default 'full_package' check (product_code = 'full_package')" in migration
