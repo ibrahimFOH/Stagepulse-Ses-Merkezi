@@ -1,0 +1,1 @@
+Build trigger for the administration APK/EXE workflow. The workflow checks out the current main branch, including the latest audited source mirror commit.
