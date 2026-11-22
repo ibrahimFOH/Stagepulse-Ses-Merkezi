@@ -7,6 +7,8 @@ on:
       - "android/**"
       - "admin-app/**"
       - "windows/ui/first_party_tools.js"
+      - "windows/supabase/functions/**"
+      - "windows/supabase/migrations/**"
       - ".github/workflows/android-quality.yml"
   pull_request:
     branches: [main]
