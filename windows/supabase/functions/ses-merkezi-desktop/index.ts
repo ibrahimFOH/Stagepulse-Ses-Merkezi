@@ -605,11 +605,13 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", user.id).eq("app_id", "ses-merkezi").eq("platform", body.platform ?? "unknown")
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (!recentSession || recentSession.event_type === "logout" || Date.now() - Date.parse(recentSession.created_at) > 15 * 60 * 1000) {
-        await admin.from("sesm_session_events").insert({
+        const { error: sessionEventError } = await admin.from("sesm_session_events").insert({
           user_id: user.id, event_type: "session_verified", app_id: "ses-merkezi",
           platform: ["windows", "android"].includes(String(body.platform)) ? body.platform : "unknown",
+          device_hash: /^[0-9a-f]{64}$/.test(deviceHash) ? deviceHash : null,
           user_agent: String(req.headers.get("user-agent") ?? "").slice(0, 300) || null,
         });
+        if (sessionEventError) throw new Error("SESSION_EVENT_WRITE_FAILED");
       }
       const { data: ownStudent } = await admin.from("sesm_students").select("display_name, email, teacher_user_id")
         .eq("user_id", user.id).eq("is_active", true).maybeSingle();
