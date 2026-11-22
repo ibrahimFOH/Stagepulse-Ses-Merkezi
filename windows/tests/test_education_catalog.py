@@ -17,8 +17,8 @@ def test_curriculum_ui_has_practice_test_and_single_license_scope():
     js = (ROOT / "ui/app.js").read_text("utf-8")
     core = (ROOT / "Merkez.py").read_text("utf-8")
     edge = (ROOT / "supabase/functions/ses-merkezi-desktop/index.ts").read_text("utf-8")
-    migration = (ROOT / "supabase/migrations/20261029190000_ses_merkezi_education_bundles.sql").read_text("utf-8")
-    sales_migration = (ROOT / "supabase/migrations/20261107143000_sesm_full_package_bank_transfer.sql").read_text("utf-8")
+    migration = (ROOT / "supabase/migrations/20261031184952_ses_merkezi_education_bundles.sql").read_text("utf-8")
+    sales_migration = (ROOT / "supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql").read_text("utf-8")
     assert 'data-page="curriculum"' in html and 'id="curriculumQuizButton"' in html
     assert 'function renderCurriculumQuiz()' in js and 'id="licenseBundle"' not in html
     assert 'sesm_review_full_package_purchase' in edge
