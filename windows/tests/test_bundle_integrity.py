@@ -369,7 +369,7 @@ def test_empty_profile_loading_is_cached_and_not_recursively_reloaded():
 
 def test_manual_sales_license_payment_is_checked_on_server_and_activation_rpc():
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text(encoding='utf-8')
-    migration = (ROOT / 'supabase/migrations/20261029150800_ses_merkezi_manual_sales.sql').read_text(encoding='utf-8')
+    migration = (ROOT / 'supabase/migrations/20261031184947_ses_merkezi_manual_sales.sql').read_text(encoding='utf-8')
     core = (ROOT / 'Merkez.py').read_text(encoding='utf-8')
     assert 'if (action === "license_payment_update")' in edge
     assert 'payment_status: paymentStatus' in edge
