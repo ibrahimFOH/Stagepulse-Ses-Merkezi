@@ -136,6 +136,72 @@ async function trialContext(userId: string, deviceHash: string, platform: unknow
   return trialStatus(created);
 }
 
+async function ensureLinkedStudentDeviceActivation(
+  user: any,
+  deviceHash: string,
+  platform: unknown,
+  appId: string,
+) {
+  if (user?.id == null || !/^[0-9a-f]{64}$/.test(deviceHash)) return;
+  if (!["ses-merkezi", "ses-merkezi-android"].includes(appId)) return;
+  const expectedPlatform = appId === "ses-merkezi-android" ? "android" : "windows";
+  if (platform !== expectedPlatform) return;
+
+  // A previously linked student may have a valid paid enrollment but no device
+  // row (for example, an old login flow only created the session context).
+  // Reconcile that trusted user-to-license link on authenticated app entry.
+  const { data: student, error: studentError } = await admin.from("sesm_students")
+    .select("user_id,license_id,email,display_name,is_active")
+    .eq("user_id", user.id).eq("is_active", true).maybeSingle();
+  if (studentError) throw new Error("STUDENT_LICENSE_LOOKUP_FAILED");
+  if (!student?.license_id) return;
+
+  const { data: legacyLicense, error: legacyLookupError } = await admin.from("sesm_license_keys")
+    .select("id,key_hash,is_active,payment_status,expires_at,created_by")
+    .eq("id", student.license_id).maybeSingle();
+  if (legacyLookupError) throw new Error("STUDENT_LICENSE_LOOKUP_FAILED");
+  if (!legacyLicense?.is_active || legacyLicense.payment_status !== "paid"
+      || (legacyLicense.expires_at && Date.parse(legacyLicense.expires_at) <= Date.now())) return;
+
+  const { data: coreLicense, error: coreLookupError } = await admin.from("license_core")
+    .select("id,product_code,status,payment_status,expires_at,legacy_system,legacy_license_id")
+    .eq("legacy_system", "ses-merkezi").eq("legacy_license_id", legacyLicense.id).maybeSingle();
+  if (coreLookupError) throw new Error("LICENSE_CORE_LOOKUP_FAILED");
+  if (!coreLicense || coreLicense.product_code !== "ses-merkezi" || coreLicense.status !== "active"
+      || coreLicense.payment_status !== "paid"
+      || (coreLicense.expires_at && Date.parse(coreLicense.expires_at) <= Date.now())) return;
+
+  const { error: legacyActivationError } = await admin.rpc("sesm_activate_license", {
+    p_key_hash: legacyLicense.key_hash,
+    p_user_id: user.id,
+    p_device_hash: deviceHash,
+    p_email: student.email || user.email || "",
+    p_display_name: student.display_name || String(user.user_metadata?.display_name ?? user.user_metadata?.full_name ?? ""),
+  });
+  if (legacyActivationError) {
+    const message = String(legacyActivationError.message ?? "");
+    if (message.includes("LICENSE_ACTIVATION_LIMIT")) throw new Error("LICENSE_DEVICE_LIMIT");
+    if (message.includes("DEVICE_BOUND_TO_OTHER_USER")) throw new Error("DEVICE_BOUND_TO_OTHER_USER");
+    if (message.includes("STUDENT_ALREADY_LINKED")) throw new Error("STUDENT_ALREADY_LINKED");
+    if (message.includes("LICENSE_PAYMENT_REQUIRED")) throw new Error("LICENSE_PAYMENT_REQUIRED");
+    throw new Error("LEGACY_DEVICE_ACTIVATION_FAILED");
+  }
+
+  const { error: coreActivationError } = await admin.rpc("license_core_activate", {
+    p_license_id: coreLicense.id,
+    p_user_id: user.id,
+    p_app_id: appId,
+    p_platform: expectedPlatform,
+    p_device_hash: deviceHash,
+  });
+  if (coreActivationError) {
+    const message = String(coreActivationError.message ?? "");
+    if (message.includes("LICENSE_DEVICE_LIMIT")) throw new Error("LICENSE_DEVICE_LIMIT");
+    if (message.includes("DEVICE_BOUND_TO_OTHER_USER")) throw new Error("DEVICE_BOUND_TO_OTHER_USER");
+    throw new Error("CORE_DEVICE_ACTIVATION_FAILED");
+  }
+}
+
 async function entitlementContext(userId: string, deviceHash: string, role: string, platform: unknown, requestedAppId = "") {
   const licensed = await licensedContext(userId, deviceHash, role, requestedAppId);
   const trial = role === "owner" ? { active: false, reason: "owner_account", remaining_seconds: 0 }
@@ -531,6 +597,7 @@ Deno.serve(async (req: Request) => {
     if (action === "context") {
       const deviceHash = String(body.device_hash ?? "");
       const requestedAppId = String(body.app_id ?? "");
+      await ensureLinkedStudentDeviceActivation(user, deviceHash, body.platform, requestedAppId);
       const entitlement = await entitlementContext(user.id, deviceHash, role, body.platform, requestedAppId);
       const offlineLease = await createOfflineLease(user.id, deviceHash, body.platform, requestedAppId, entitlement);
       const offlineLeasePublicKey = offlineLease ? await getOfflineLeasePublicKeyPem() : null;
