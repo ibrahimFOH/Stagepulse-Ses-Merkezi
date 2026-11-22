@@ -13,16 +13,16 @@ Bu ayrı uygulama Stagepulse Ses Mühendisliği Merkezi'nin sahibi/usta öğretm
 
 ## Uygulamadaki gerçek işlevler
 - Genel Bakış: lisans ve öğrenci özetleri.
-- Öğrenciler: lisansını etkinleştirmiş öğrencilerin listesi.
-- Öğrenci ilerlemesi: 11 modül için tamamlandı/tamamlanmadı işaretleme ve öğretmen notu kaydetme.
+- Öğrenciler: öğretmene bağlı öğrenci kayıtlarının listesi, ilerleme yönetimi ve yönetici onaylı hesap silme.
+- Öğrenci ilerlemesi: 12 modül (OSC / MIDI protokolleri dahil) için tamamlandı/tamamlanmadı işaretleme ve öğretmen notu kaydetme.
 - Lisanslar: lisans oluşturma, paket seçme, cihaz sınırı, süre, ödeme bilgisi, ödeme onayı, uzatma, iptal.
 - Raporlar: lisans CSV dışa aktarma ve yönetici işlem geçmişi.
 - Ayarlar: yönetici şifresi değiştirme.
 - Eğitim Kataloğu: öğrenci uygulamasındaki eğitim paketleri.
 
 ## Henüz olmayan özellikler
-- Ayrı öğrenci hesabı oluşturma/silme ve parola sıfırlama yönetimi için yönetici API'si henüz yok.
-- Sınav/soru bankası/otomatik notlandırma için tablo ve API henüz yok.
+- Ayrı öğrenci hesabı oluşturma ve parola sıfırlama işlemleri bu yönetim sürümünde ayrıca doğrulanmalıdır; hesap silme `sesm-education-admin` Edge Function üzerinden yürütülür.
+- Sınav/soru bankası/otomatik notlandırma Edge Function ve tablo dağıtımının Supabase üretim ortamında ayrıca doğrulanması gerekir.
 - Eğitim PDF yönetimi: yönetici paneli 4.1.2 ile yükleme, metadata düzenleme, sunucu kataloğunda yayınlama, silme ve kullanım istatistikleri bağlandı. Öğrenci uygulamasındaki PDF ekranına sunucu kataloğunun eklenmesi ayrıca gerekir.
 - Sınav yönetimi: yönetici paneli 4.1.2 ile sınav oluşturma/düzenleme, soru ekleme/silme, yayımlama ve öğrenci sonuçlarını görüntüleme bağlandı. Öğrenci uygulamasında sınav ekranı ayrıca entegre edilmelidir.
 Bu özellikler varmış gibi gösterilmez.
