@@ -1,4 +1,4 @@
-# Stagepulse Ses Mühendisliği Merkezi 4.1.2
+# Stagepulse Ses Mühendisliği Merkezi 4.1.3
 
 Paylaşılan arayüz/araç modülleri Android ve Windows tarafında aynı 4.1.2 sürümünde tutulur.
 
