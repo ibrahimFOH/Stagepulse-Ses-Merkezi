@@ -659,21 +659,38 @@ Deno.serve(async (req: Request) => {
 
       const coreToLegacy = new Map<string, string>();
       for (const item of coreLicenses.data ?? []) coreToLegacy.set(item.id, item.legacy_license_id);
-      const counts = new Map<string, Set<string>>();
-      const addDevice = (licenseId: string, deviceHash: string) => {
-        if (!counts.has(licenseId)) counts.set(licenseId, new Set<string>());
-        counts.get(licenseId)!.add(deviceHash);
+
+      // Count distinct device hashes across both registries. A device present in
+      // both registries (or on both platforms) is one device, not two.
+      // A device is active if at least one matching registry row is active.
+      const devicesByLicense = new Map<string, Map<string, boolean>>();
+      const addDevice = (licenseId: string, deviceHash: string, isActive: boolean) => {
+        if (!licenseId || !deviceHash) return;
+        let devices = devicesByLicense.get(licenseId);
+        if (!devices) {
+          devices = new Map<string, boolean>();
+          devicesByLicense.set(licenseId, devices);
+        }
+        devices.set(deviceHash, (devices.get(deviceHash) ?? false) || isActive);
       };
       for (const item of activations.data ?? []) {
-        if (item.is_active && item.device_hash) addDevice(item.license_id, item.device_hash);
+        addDevice(item.license_id, item.device_hash, !!item.is_active);
       }
       for (const item of coreDevices.data ?? []) {
         const legacyId = coreToLegacy.get(item.license_id);
-        if (item.is_active && item.device_hash && legacyId) addDevice(legacyId, item.device_hash);
+        if (legacyId) addDevice(legacyId, item.device_hash, !!item.is_active);
       }
-      return reply({ ok: true, licenses: (licenses ?? []).map((lic: any) => ({
-        ...lic, active_activations: counts.get(lic.id)?.size ?? 0,
-      })) });
+
+      return reply({ ok: true, licenses: (licenses ?? []).map((lic: any) => {
+        const devices = devicesByLicense.get(lic.id) ?? new Map<string, boolean>();
+        const totalActivations = devices.size;
+        const activeActivations = [...devices.values()].filter(Boolean).length;
+        return {
+          ...lic,
+          total_activations: totalActivations,
+          active_activations: activeActivations,
+        };
+      }) });
     }
     if (action === "license_activations") {
       await requireOwner(user.id);
@@ -719,8 +736,16 @@ Deno.serve(async (req: Request) => {
           can_revoke: !!old?.id,
         });
       }
-      return reply({ ok: true, activations: [...devices.values()]
-        .sort((a: any, b: any) => Date.parse(b.last_seen_at ?? b.activated_at ?? "") - Date.parse(a.last_seen_at ?? a.activated_at ?? "")) });
+      const activationRows = [...devices.values()];
+      const totalActivations = activationRows.length;
+      const activeActivations = activationRows.filter((row: any) => row.is_active).length;
+      return reply({
+        ok: true,
+        total_activations: totalActivations,
+        active_activations: activeActivations,
+        activations: activationRows.sort((a: any, b: any) =>
+          Date.parse(b.last_seen_at ?? b.activated_at ?? "") - Date.parse(a.last_seen_at ?? a.activated_at ?? "")),
+      });
     }
     if (action === "activation_revoke") {
       await requireOwner(user.id);
