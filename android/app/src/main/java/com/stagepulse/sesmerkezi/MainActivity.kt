@@ -1109,6 +1109,10 @@ class MainActivity : Activity() {
                 .put("admin_note", payload.optString("admin_note"))
             )
             "license_list" -> return callSesEdge("license_list")
+            "license_activations" -> return callSesEdge(
+                "license_activations",
+                JSONObject().put("license_id", payload.optString("license_id"))
+            )
             "license_payment_update" -> return callSesEdge(
                 "license_payment_update",
                 JSONObject().put("license_id", payload.optString("license_id")).put("payment_status", payload.optString("payment_status"))
