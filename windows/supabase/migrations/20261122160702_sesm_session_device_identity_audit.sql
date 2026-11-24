@@ -1,4 +1,8 @@
 -- Preserve the verified device identity on session audit events.
+-- The original event table predates device binding; add this nullable field before its index.
+alter table public.sesm_session_events
+  add column if not exists device_hash text;
+
 -- This is diagnostic metadata; license activations remain authoritative in
 -- sesm_activations and license_core_devices.
 create index if not exists sesm_session_events_device_lookup_idx
