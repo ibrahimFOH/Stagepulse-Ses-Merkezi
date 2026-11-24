@@ -153,9 +153,12 @@ jobs:
           name: stagepulse-verified-education-pdfs
           path: .
       - name: Windows ve Android eğitim PDF kitaplığını doğrula
+        shell: pwsh
         run: |
           python windows/scripts/verify_education_pdfs.py
+          if ($LASTEXITCODE -ne 0) { throw "Windows eğitim PDF doğrulaması başarısız." }
           python android/scripts/verify_assets.py
+          if ($LASTEXITCODE -ne 0) { throw "Android eğitim varlık doğrulaması başarısız." }
       - name: JavaScript ve regresyon testleri
         shell: pwsh
         run: |

@@ -162,7 +162,9 @@ def test_private_source_actions_are_scoped_and_manually_runnable():
     assert 'push:' in windows
     admin_build = (ROOT.parent / '.github/workflows/build-admin-apps.yml').read_text('utf-8')
     assert 'assembleDebug' in admin_build and 'PyInstaller' in admin_build
-    assert 'push:' in release and 'workflow_dispatch:' in release
+    assert 'workflow_run:' in release and 'workflow_dispatch:' in release
+    assert 'workflows: ["Stagepulse Windows EXE kalite ve derleme"]' in release
+    assert 'types: [completed]' in release
 
 def test_stagepulse_release_version_is_consistent_across_platforms():
     root = ROOT.parent

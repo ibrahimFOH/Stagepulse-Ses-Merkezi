@@ -5,6 +5,12 @@ from pathlib import Path
 import sys
 import pymupdf
 
+# Windows CI varsayılan CP1252 kodlaması Türkçe denetim çıktısını yazamaz.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 ROOT = Path(__file__).resolve().parents[2]
 WIN = ROOT / "windows" / "egitim_paketleri"
 AND = ROOT / "android" / "app" / "src" / "main" / "assets" / "egitim_paketleri"
