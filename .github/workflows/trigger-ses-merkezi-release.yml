@@ -1,23 +1,12 @@
 name: Stagepulse Ses Merkezi ana dal kararlı yayın tetikleyicisi
 
 on:
-  # Kararlı yayın yalnızca main'e alınan uygulama kaynak değişikliklerinde başlar.
-  # PR/research derlemeleri hiçbir zaman stable kanalına gönderilmez.
-  push:
+  # Stable yayın, ana dal Windows derlemesi başarılı olduktan ve PDF'ler kaydedildikten sonra başlar.
+  # workflow_run.head_sha ile PDF senkronizasyon commit'inin ebeveyni doğrulanır.
+  workflow_run:
+    workflows: ["Stagepulse Windows EXE kalite ve derleme"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "android/**"
-      - "windows/**"
-      - "!windows/scripts/verify_education_pdfs.py"
-      - "README.md"
-      - "!android/**/*.md"
-      - "!windows/**/*.md"
-      - "!android/**/README*"
-      - "!windows/**/README*"
-      - "!android/app/src/test/**"
-      - "!android/app/src/androidTest/**"
-      - "!windows/docs/**"
-      - "!windows/tests/**"
   workflow_dispatch:
 
 permissions:
@@ -30,6 +19,7 @@ concurrency:
 
 jobs:
   trigger-release:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -38,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'main' }}
           fetch-depth: 0
 
       - name: Yayın deposu erişim anahtarını doğrula
@@ -89,11 +79,32 @@ jobs:
           if not code or int(code.group(1)) != expected_code:
               raise SystemExit(f"Android versionCode hatalı: beklenen {expected_code}")
 
+          pdf_dirs = {
+              "Windows": Path("windows/egitim_paketleri"),
+              "Android": Path("android/app/src/main/assets/egitim_paketleri"),
+          }
+          pdf_sets = {label: {p.name for p in directory.glob("*.pdf")} for label, directory in pdf_dirs.items()}
+          if any(len(items) != 41 for items in pdf_sets.values()) or pdf_sets["Windows"] != pdf_sets["Android"]:
+              raise SystemExit("Yayın kaynağında 41 eşleşmiş Windows/Android öğrenci PDF'si yok: " + repr({k: len(v) for k, v in pdf_sets.items()}))
+          for name in sorted(pdf_sets["Windows"]):
+              if (pdf_dirs["Windows"] / name).read_bytes() != (pdf_dirs["Android"] / name).read_bytes():
+                  raise SystemExit("Windows/Android öğrenci PDF dosyaları farklı: " + name)
+
           print(version)
           PY
           )"
 
-          SOURCE_REF="$GITHUB_SHA"
+          SOURCE_REF="$(git rev-parse HEAD)"
+          if [[ "${{ github.event_name }}" == "workflow_run" ]]; then
+            RUN_HEAD="${{ github.event.workflow_run.head_sha }}"
+            if [[ "$SOURCE_REF" != "$RUN_HEAD" ]]; then
+              PDF_COMMIT_PARENT="$(git rev-parse HEAD^ 2>/dev/null || true)"
+              if [[ "$PDF_COMMIT_PARENT" != "$RUN_HEAD" ]]; then
+                echo "::error::Kaynak PDF senkronizasyon commit'i tamamlanan derlemenin commit'ine bağlı değil."
+                exit 1
+              fi
+            fi
+          fi
           echo "Kaynak sürüm doğrulandı: $RELEASE_VERSION"
           echo "Yayın için sabit commit: $SOURCE_REF"
 

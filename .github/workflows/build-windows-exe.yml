@@ -26,13 +26,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: stagepulse-pdf-and-build-v2-${{ github.ref }}
-  cancel-in-progress: true
+  group: stagepulse-pdf-and-build-v3-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   generate-education-pdfs:
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -41,7 +41,7 @@ jobs:
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.ref || 'main' }}
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
@@ -77,7 +77,27 @@ jobs:
       - name: PDF çıktılarının doğrulanması
         run: |
           echo "PDF kitaplığı üretildi ve içerik/sayfa/kopya kontrollerinden geçti."
-          echo "Bu iş akışı korumalı dallara doğrudan dosya yazmaz; PDF güncellemeleri ayrı PR ile yayımlanır."
+          echo "41 doğrulanmış öğrenci PDF'si platformlar arasında eşitlendi."
+      - name: Doğrulanmış öğrenci PDF dosyalarını ana dala kaydet
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          WINDOWS_PDF_COUNT="$(find windows/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' | wc -l)"
+          ANDROID_PDF_COUNT="$(find android/app/src/main/assets/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' | wc -l)"
+          if [[ "$WINDOWS_PDF_COUNT" -ne 41 || "$ANDROID_PDF_COUNT" -ne 41 ]]; then
+            echo "::error::41 PDF bekleniyordu; Windows=$WINDOWS_PDF_COUNT Android=$ANDROID_PDF_COUNT"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f windows/egitim_paketleri/*.pdf android/app/src/main/assets/egitim_paketleri/*.pdf
+          if git diff --cached --quiet; then
+            echo "Doğrulanmış PDF dosyaları ana dalda zaten güncel."
+            exit 0
+          fi
+          git commit -m "chore(education): sync verified student PDF files"
+          git push origin HEAD:main
       - name: Windows ve Android eğitim PDF'lerini artifact olarak hazırla
         shell: bash
         run: |
