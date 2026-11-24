@@ -112,8 +112,22 @@ jobs:
           if ($values -contains '') { throw "Uygulama sürümlerinden biri bulunamadı." }
           if (($values | Select-Object -Unique).Count -ne 1) { throw "Uygulama sürümleri eşleşmiyor: $($values -join ', ')" }
           "version=$($values[0])" >> $env:GITHUB_OUTPUT
-      - name: Android ortak varlıklarını doğrula
-        run: python android/scripts/verify_assets.py
+      - name: EXE paketinin PDF üretim bağımlılıklarını kur
+        run: python -m pip install --require-hashes -r windows/requirements-pdf.lock
+      - name: EXE paketinin eğitim PDF'lerini üret ve eşitle
+        run: |
+          python windows/scripts/generate_core_curriculum_pdfs.py
+          python windows/scripts/generate_student_guide.py
+          python windows/scripts/generate_acoustic_appendix.py
+          python windows/scripts/generate_spl_visual_atlas.py
+          python windows/scripts/generate_console_training_pdfs.py
+          python windows/scripts/append_bilingual_glossary.py
+          New-Item -ItemType Directory -Force android/app/src/main/assets/egitim_paketleri | Out-Null
+          Copy-Item windows/egitim_paketleri/*.pdf android/app/src/main/assets/egitim_paketleri/ -Force
+      - name: Windows ve Android eğitim PDF kitaplığını doğrula
+        run: |
+          python windows/scripts/verify_education_pdfs.py
+          python android/scripts/verify_assets.py
       - name: JavaScript ve regresyon testleri
         shell: pwsh
         run: |

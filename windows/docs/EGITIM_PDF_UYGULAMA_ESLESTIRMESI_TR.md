@@ -1,4 +1,4 @@
-# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.0.0
+# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.1.0
 
 Bu belge öğrenci PDF kitaplığının kaynak, kapsam, teknik sınır ve dağıtım kontrol kaydıdır. Tekil PDF'ler `windows/egitim_paketleri/` ve Android paketinde `android/app/src/main/assets/egitim_paketleri/` altında tutulur. İki platformun PDF dosyaları üretim hattında aynı Windows çıktısından kopyalanır.
 
@@ -19,6 +19,41 @@ Bu belge öğrenci PDF kitaplığının kaynak, kapsam, teknik sınır ve dağı
 | 10 Midas M32 Live | Input/preamp, gain, kanal işleme, bus/DCA, monitor, AES50, FX, scene, kayıt ve show | 12 konsol dersi; gerçek konsol/firmware üzerinde doğrulama şartı korunur. |
 | 11 Yamaha CL5 | HA/patch, kanal işleme, Mix/Matrix, Centralogic, Dante, monitor, FX, scene ve show | 12 konsol dersi; Dante ağı ve cihaz/firmware farkları üretici belgesiyle doğrulanır. |
 | 12 Allen & Heath Avantis | I/O patch, preamp, kanal işleme, Mix bus, FX, DCA, monitor, scene ve ağ | 12 konsol dersi; model/firmware seçenekleri gerçek cihazda doğrulanır. |
+
+## Tamamlayıcı öğrenci kitaplığı (28 PDF)
+
+Aşağıdaki 28 ek öğrenci PDF'si Windows ve Android uygulamalarının öğrenci PDF listesinde görünür. Dosya adları her iki platformda aynıdır; kalite kapısı dosyaların açılabilirliğini, öğrenci sürümü işaretini ve byte düzeyinde platform eşitliğini denetler.
+
+- `Allen_Heath_Avantis_Serisi.pdf` — Allen & Heath Avantis Serisi
+- `Behringer_WING_Serisi.pdf` — Behringer WING Serisi
+- `Dante_Dijital_Ses_Agi.pdf` — Dante Dijital Ses Ağı
+- `DiGiCo_Quantum_Serisi.pdf` — DiGiCo Quantum Serisi
+- `DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf` — DiGiCo SD Serisi: SD7, SD10 ve SD12
+- `Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf` — Dijital Mikser: Genel Kavramlar ve Routing
+- `Midas_M32_Serisi_M32_M32Live.pdf` — Midas M32 ve M32 Live Serisi
+- `Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf` — Modül 1 - Ses Fiziği ve Temel Kavramlar
+- `Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf` — Modül 2 - Kayıt Zinciri, Mikrofonlar ve Donanım
+- `Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf` — Modül 3 - DAW, Proje Düzeni, Ritim ve Zamanlama
+- `Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf` — Modül 4 - Dinamik ve Ton İşlemcileri
+- `Modul_5_Zaman_Uzay_Efektleri.pdf` — Modül 5 - Zaman ve Uzay Efektleri
+- `Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf` — Modül 6 - Miksaj Stratejisi ve Dengeleme
+- `Modul_7_Mastering_Ve_Yayin_Standartlari.pdf` — Modül 7 - Mastering ve Yayın Standartları
+- `Mufredat_Ve_Ders_Plani.pdf` — Müfredat ve Ders Planı
+- `Pratik_Sinav_Uygulama_Testi.pdf` — Pratik Sınav ve Uygulama Testi
+- `RF_Kablosuz_Mikrofon_Ve_IEM.pdf` — RF, Kablosuz Mikrofon ve IEM
+- `SPL_Olcumu_Ve_Cevresel_Gurultu.pdf` — SPL Ölçümü ve Çevresel Gürültü
+- `Soundcraft_Si_Impact.pdf` — Soundcraft Si Impact
+- `Stageplot_Teknik_Rider_Input_Patch.pdf` — Stageplot, Teknik Rider ve Input Patch
+- `Yamaha_CL_Serisi_CL1_CL3_CL5.pdf` — Yamaha CL Serisi: CL1, CL3 ve CL5
+- `Yamaha_TF_Serisi_TF1_TF3_TF5.pdf` — Yamaha TF Serisi: TF1, TF3 ve TF5
+- `Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf` — Ses Mühendisliği Yazılı Sınavı
+- `Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf` — Canlı Ses ve FOH Operasyonu
+- `Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf` — Ekipman Bakımı ve Arıza Giderme
+- `Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf` — Güvence ve Saha Prosedürleri
+- `Yeni_Konu_Monitor_Muhendisligi.pdf` — Monitör Mühendisliği
+- `Yeni_Konu_Sahne_Yonetimi_Protokol.pdf` — Sahne Yönetimi ve Protokol
+
+**Erişim sınırı:** Eğitmen PDF'leri, cevap anahtarları ve eğitmen puanlama notları öğrenci uygulama varlıklarına kopyalanmaz. Eğitmen materyali ayrı, yetkilendirilmiş yönetim/öğretmen dağıtım akışında tutulmalıdır; bu öğrenci PDF kitaplığına dahil değildir.
 
 ## Teknik doğruluk ilkeleri
 

@@ -46,10 +46,35 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Python 3.12 kur
+      - name: Python 3.11 kur (PDF üretimi ve varlık denetimi)
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
+          python-version: "3.11"
+
+      - name: uv sürümünü sabitle
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: PDF üretim bağımlılıklarını hash doğrulamasıyla kur
+        run: |
+          uv pip compile --generate-hashes --python-version 3.11 --output-file windows/requirements-pdf.lock windows/requirements-pdf.in
+          python -m pip install --require-hashes -r windows/requirements-pdf.lock
+
+      - name: 13 ana öğrenci PDF'sini yeniden üret
+        run: |
+          python windows/scripts/generate_core_curriculum_pdfs.py
+          python windows/scripts/generate_student_guide.py
+          python windows/scripts/generate_acoustic_appendix.py
+          python windows/scripts/generate_spl_visual_atlas.py
+          python windows/scripts/generate_console_training_pdfs.py
+          python windows/scripts/append_bilingual_glossary.py
+
+      - name: Android PDF varlıklarını Windows kitaplığıyla eşitle
+        run: |
+          mkdir -p android/app/src/main/assets/egitim_paketleri
+          cp windows/egitim_paketleri/*.pdf android/app/src/main/assets/egitim_paketleri/
 
       - name: Android kaynak varlıklarını denetle
         run: python android/scripts/verify_assets.py

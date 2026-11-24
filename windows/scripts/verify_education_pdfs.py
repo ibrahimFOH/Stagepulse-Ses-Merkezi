@@ -29,6 +29,37 @@ EXPECTED = {
     "12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf": ["Avantis", "Mix bus", "DCA", "Scene"],
 }
 
+SUPPLEMENTAL_PDFS = {
+    "Allen_Heath_Avantis_Serisi.pdf": "Allen & Heath Avantis Serisi",
+    "Behringer_WING_Serisi.pdf": "Behringer WING Serisi",
+    "Dante_Dijital_Ses_Agi.pdf": "Dante Dijital Ses Ağı",
+    "DiGiCo_Quantum_Serisi.pdf": "DiGiCo Quantum Serisi",
+    "DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf": "DiGiCo SD Serisi: SD7, SD10 ve SD12",
+    "Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf": "Dijital Mikser: Genel Kavramlar ve Routing",
+    "Midas_M32_Serisi_M32_M32Live.pdf": "Midas M32 ve M32 Live Serisi",
+    "Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf": "Modül 1 - Ses Fiziği ve Temel Kavramlar",
+    "Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf": "Modül 2 - Kayıt Zinciri, Mikrofonlar ve Donanım",
+    "Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf": "Modül 3 - DAW, Proje Düzeni, Ritim ve Zamanlama",
+    "Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf": "Modül 4 - Dinamik ve Ton İşlemcileri",
+    "Modul_5_Zaman_Uzay_Efektleri.pdf": "Modül 5 - Zaman ve Uzay Efektleri",
+    "Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf": "Modül 6 - Miksaj Stratejisi ve Dengeleme",
+    "Modul_7_Mastering_Ve_Yayin_Standartlari.pdf": "Modül 7 - Mastering ve Yayın Standartları",
+    "Mufredat_Ve_Ders_Plani.pdf": "Müfredat ve Ders Planı",
+    "Pratik_Sinav_Uygulama_Testi.pdf": "Pratik Sınav ve Uygulama Testi",
+    "RF_Kablosuz_Mikrofon_Ve_IEM.pdf": "RF, Kablosuz Mikrofon ve IEM",
+    "SPL_Olcumu_Ve_Cevresel_Gurultu.pdf": "SPL Ölçümü ve Çevresel Gürültü",
+    "Soundcraft_Si_Impact.pdf": "Soundcraft Si Impact",
+    "Stageplot_Teknik_Rider_Input_Patch.pdf": "Stageplot, Teknik Rider ve Input Patch",
+    "Yamaha_CL_Serisi_CL1_CL3_CL5.pdf": "Yamaha CL Serisi: CL1, CL3 ve CL5",
+    "Yamaha_TF_Serisi_TF1_TF3_TF5.pdf": "Yamaha TF Serisi: TF1, TF3 ve TF5",
+    "Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf": "Ses Mühendisliği Yazılı Sınavı",
+    "Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf": "Canlı Ses ve FOH Operasyonu",
+    "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf": "Ekipman Bakımı ve Arıza Giderme",
+    "Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf": "Güvence ve Saha Prosedürleri",
+    "Yeni_Konu_Monitor_Muhendisligi.pdf": "Monitör Mühendisliği",
+    "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf": "Sahne Yönetimi ve Protokol",
+}
+
 def normalized(value: str) -> str:
     return " ".join(value.casefold().split())
 
@@ -113,7 +144,36 @@ def main() -> int:
         inspect_pdf(win_path, terms, "Windows", errors)
         inspect_pdf(android_path, terms, "Android", errors)
 
-    expected_names = set(EXPECTED)
+
+    for name, title in SUPPLEMENTAL_PDFS.items():
+        win_path = WIN / name
+        android_path = AND / name
+        if not win_path.is_file() or not android_path.is_file():
+            errors.append(f"Tamamlayıcı öğrenci PDF'si eksik: {name}")
+            continue
+        if win_path.stat().st_size < 1024 or android_path.stat().st_size < 1024:
+            errors.append(f"Tamamlayıcı öğrenci PDF'si 1 KB altında: {name}")
+            continue
+        if win_path.read_bytes() != android_path.read_bytes():
+            errors.append(f"Tamamlayıcı PDF Android/Windows byte eşitliği bozuk: {name}")
+        try:
+            with pymupdf.open(win_path) as doc:
+                if doc.is_encrypted or doc.page_count < 1:
+                    errors.append(f"Tamamlayıcı öğrenci PDF'si açılamıyor veya boş: {name}")
+                    continue
+                page_texts = [page.get_text("text").strip() for page in doc]
+                nonempty = sum(bool(value) for value in page_texts)
+                if nonempty / doc.page_count < 0.80:
+                    errors.append(f"Tamamlayıcı PDF metin içermeyen sayfa oranı yüksek: {name} ({nonempty}/{doc.page_count})")
+                full_text = normalized("\\n".join(page_texts))
+                if "öğrenci sürümü" not in full_text:
+                    errors.append(f"Tamamlayıcı PDF öğrenci sürümü işaretini taşımıyor: {name}")
+                if "öğretmen sürümü" in full_text:
+                    errors.append(f"Öğretmen sürümü öğrenci kitaplığına karışmış: {name}")
+        except Exception as exc:
+            errors.append(f"Tamamlayıcı PDF açılamadı {name}: {type(exc).__name__}: {exc}")
+
+    expected_names = set(EXPECTED) | set(SUPPLEMENTAL_PDFS)
     for label, directory in (("Windows", WIN), ("Android", AND)):
         actual_names = {p.name for p in directory.glob("*.pdf")} if directory.is_dir() else set()
         missing = sorted(expected_names - actual_names)

@@ -169,3 +169,50 @@ def test_student_progress_modules_match_server_and_database_contract():
     assert migration.is_file()
     sql = migration.read_text("utf-8")
     assert "'protocol'::text" in sql
+
+
+def test_all_supplemental_student_pdfs_are_registered_on_windows_and_android():
+    repo = ROOT.parent
+    names = [
+        "Allen_Heath_Avantis_Serisi.pdf",
+        "Behringer_WING_Serisi.pdf",
+        "Dante_Dijital_Ses_Agi.pdf",
+        "DiGiCo_Quantum_Serisi.pdf",
+        "DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf",
+        "Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf",
+        "Midas_M32_Serisi_M32_M32Live.pdf",
+        "Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf",
+        "Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf",
+        "Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf",
+        "Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf",
+        "Modul_5_Zaman_Uzay_Efektleri.pdf",
+        "Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf",
+        "Modul_7_Mastering_Ve_Yayin_Standartlari.pdf",
+        "Mufredat_Ve_Ders_Plani.pdf",
+        "Pratik_Sinav_Uygulama_Testi.pdf",
+        "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+        "SPL_Olcumu_Ve_Cevresel_Gurultu.pdf",
+        "Soundcraft_Si_Impact.pdf",
+        "Stageplot_Teknik_Rider_Input_Patch.pdf",
+        "Yamaha_CL_Serisi_CL1_CL3_CL5.pdf",
+        "Yamaha_TF_Serisi_TF1_TF3_TF5.pdf",
+        "Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf",
+        "Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf",
+        "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf",
+        "Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf",
+        "Yeni_Konu_Monitor_Muhendisligi.pdf",
+        "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf"
+]
+    windows_core = (ROOT / "Merkez.py").read_text("utf-8")
+    android_js = (repo / "android/app/src/main/assets/ui/app.js").read_text("utf-8")
+    android_kotlin = (repo / "android/app/src/main/java/com/stagepulse/sesmerkezi/MainActivity.kt").read_text("utf-8")
+    android_verifier = (repo / "android/scripts/verify_assets.py").read_text("utf-8")
+    pdf_verifier = (ROOT / "scripts/verify_education_pdfs.py").read_text("utf-8")
+    for name in names:
+        assert name in windows_core
+        assert name in android_js
+        assert name in android_kotlin
+        assert name in android_verifier
+        assert name in pdf_verifier
+        assert (ROOT / "egitim_paketleri" / name).is_file()
+        assert (repo / "android/app/src/main/assets/egitim_paketleri" / name).is_file()
