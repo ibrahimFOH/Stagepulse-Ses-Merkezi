@@ -81,14 +81,14 @@ jobs:
       - name: Windows ve Android eğitim PDF'lerini artifact olarak hazırla
         shell: bash
         run: |
-          mkdir -p .artifacts/windows/egitim_paketleri .artifacts/android/app/src/main/assets/egitim_paketleri
-          cp windows/egitim_paketleri/*.pdf .artifacts/windows/egitim_paketleri/
-          cp android/app/src/main/assets/egitim_paketleri/*.pdf .artifacts/android/app/src/main/assets/egitim_paketleri/
+          mkdir -p education-artifact/windows/egitim_paketleri education-artifact/android/app/src/main/assets/egitim_paketleri
+          cp windows/egitim_paketleri/*.pdf education-artifact/windows/egitim_paketleri/
+          cp android/app/src/main/assets/egitim_paketleri/*.pdf education-artifact/android/app/src/main/assets/egitim_paketleri/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         name: Doğrulanmış öğrenci PDF kitaplığı
         with:
           name: stagepulse-verified-education-pdfs
-          path: .artifacts/**
+          path: education-artifact/**
           if-no-files-found: error
           retention-days: 1
 
