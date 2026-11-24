@@ -166,9 +166,9 @@ def main() -> int:
                 if nonempty / doc.page_count < 0.80:
                     errors.append(f"Tamamlayıcı PDF metin içermeyen sayfa oranı yüksek: {name} ({nonempty}/{doc.page_count})")
                 full_text = normalized("\\n".join(page_texts))
-                if "öğrenci sürümü" not in full_text:
+                if normalized("ÖĞRENCİ SÜRÜMÜ") not in full_text:
                     errors.append(f"Tamamlayıcı PDF öğrenci sürümü işaretini taşımıyor: {name}")
-                if "öğretmen sürümü" in full_text:
+                if normalized("ÖĞRETMEN SÜRÜMÜ") in full_text:
                     errors.append(f"Öğretmen sürümü öğrenci kitaplığına karışmış: {name}")
         except Exception as exc:
             errors.append(f"Tamamlayıcı PDF açılamadı {name}: {type(exc).__name__}: {exc}")

@@ -1,4 +1,4 @@
-# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.1.0
+# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.1.4
 
 Bu belge öğrenci PDF kitaplığının kaynak, kapsam, teknik sınır ve dağıtım kontrol kaydıdır. Tekil PDF'ler `windows/egitim_paketleri/` ve Android paketinde `android/app/src/main/assets/egitim_paketleri/` altında tutulur. İki platformun PDF dosyaları üretim hattında aynı Windows çıktısından kopyalanır.
 
