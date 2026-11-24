@@ -130,7 +130,7 @@ def test_multitrack_memory_guards_are_enabled_for_low_ram_devices():
 def test_all_student_pdf_materials_are_real_pdf_files_and_catalogued():
     import Merkez
     items = Merkez.STUDENT_PDFS
-    assert len(items) == 13
+    assert len(items) == 41
     for item in items:
         path = ROOT / 'egitim_paketleri' / item['file']
         assert path.is_file(), item['file']
@@ -251,8 +251,9 @@ def test_rta_optimizer_is_advisory_only_and_smoothing_is_ordered():
 def test_latest_student_pdf_has_correct_catalog_and_educational_only_scope():
     import Merkez
     items=Merkez.STUDENT_PDFS
-    assert len(items)==13
-    assert items[-1]['file']=='12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'
+    assert len(items)==41
+    assert items[12]['file']=='12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'
+    assert items[-1]['file']=='Yeni_Konu_Sahne_Yonetimi_Protokol.pdf'
     assert (ROOT/'egitim_paketleri'/'08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf').is_file()
     assert not any(('Egitmen' in x['file'] or 'Fiyat' in x['file'] or 'Denetim' in x['file']) for x in items)
 

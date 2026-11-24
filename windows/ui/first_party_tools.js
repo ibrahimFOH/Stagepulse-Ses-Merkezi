@@ -1,4 +1,4 @@
-/* Stagepulse - özgün yerel mühendislik araçları, sürüm 4.1.3 · ortak Android/Windows kaynak
+/* Stagepulse - özgün yerel mühendislik araçları, sürüm 4.1.5 · ortak Android/Windows kaynak
    Dış kütüphane, CDN veya çevrimiçi hesaplama servisi kullanmaz. */
 (function () {
   'use strict';

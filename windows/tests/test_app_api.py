@@ -49,10 +49,11 @@ def test_whitelisted_doc_and_traversal_guard():
 def test_student_pdf_catalog_only_lists_existing_student_materials():
     api = Merkez.AppApi()
     items = api.list_student_pdfs()
-    assert len(items) == 13
+    assert len(items) == 41
     assert items[0]['file'] == '00_Uygulama_Kullanimi_Ogrenci.pdf'
-    assert items[-1]['file'] == '12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'
-    assert {x['file'] for x in items[-3:]} == {'10_Midas_M32_Live_Uygulamali_Egitim.pdf','11_Yamaha_CL5_Uygulamali_Egitim.pdf','12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'}
+    assert items[12]['file'] == '12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'
+    assert items[-1]['file'] == 'Yeni_Konu_Sahne_Yonetimi_Protokol.pdf'
+    assert {x['file'] for x in items[10:13]} == {'10_Midas_M32_Live_Uygulamali_Egitim.pdf','11_Yamaha_CL5_Uygulamali_Egitim.pdf','12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf'}
     assert all((Merkez.EDUCATIONAL_PDF_ROOT / item['file']).is_file() for item in items)
     assert all(item['url'].startswith('/egitim_paketleri/') for item in items)
     assert not any('Egitmen' in item['file'] or 'Fiyat' in item['file'] for item in items)

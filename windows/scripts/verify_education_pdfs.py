@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""13 Stagepulse eğitim PDF'sinin ders içeriğini, görsel sözlüğünü ve platform eşitliğini denetler."""
+"""41 öğrenci PDF'sinin ders içeriğini, görsel sözlüğünü ve platform eşitliğini denetler."""
 from pathlib import Path
 import sys
 import pymupdf
@@ -190,7 +190,7 @@ def main() -> int:
         return 1
 
     print(
-        f"PDF DENETİMİ GEÇTİ: {len(EXPECTED)} özgün PDF; "
+        f"PDF DENETİMİ GEÇTİ: {len(EXPECTED)} ana ders PDF'si ve {len(SUPPLEMENTAL_PDFS)} tamamlayıcı PDF; toplam {len(expected_names)} öğrenci PDF'si; "
         "ders anahtarları sözlükten ayrı, üç sözlük sayfası görsel olarak, "
         "Android/Windows kopyaları byte düzeyinde doğrulandı."
     )
