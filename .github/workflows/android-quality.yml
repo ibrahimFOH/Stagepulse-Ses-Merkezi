@@ -148,8 +148,8 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           if [ -n "$APKANALYZER" ]; then
             "$APKANALYZER" manifest application-id "$APK" | grep -Fx "com.stagepulse.sesmerkezi"
-            "$APKANALYZER" manifest version-name "$APK" | grep -Fx "4.1.3"
-            "$APKANALYZER" manifest version-code "$APK" | grep -Fx "40103"
+            "$APKANALYZER" manifest version-name "$APK" | grep -Fx "4.1.4"
+            "$APKANALYZER" manifest version-code "$APK" | grep -Fx "40104"
           else
             echo "::error::apkanalyzer bulunamadı; APK manifest doğrulaması yapılamadı."
             exit 1
@@ -159,7 +159,7 @@ jobs:
       - name: Ana Ses Merkezi APK artifact sakla
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Stagepulse-Ses-Merkezi-Android-4.1.3
+          name: Stagepulse-Ses-Merkezi-Android-4.1.4
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256

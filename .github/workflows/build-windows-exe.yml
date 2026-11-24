@@ -78,6 +78,19 @@ jobs:
         run: |
           echo "PDF kitaplığı üretildi ve içerik/sayfa/kopya kontrollerinden geçti."
           echo "Bu iş akışı korumalı dallara doğrudan dosya yazmaz; PDF güncellemeleri ayrı PR ile yayımlanır."
+      - name: Windows ve Android eğitim PDF'lerini artifact olarak hazırla
+        shell: bash
+        run: |
+          mkdir -p .artifacts/windows/egitim_paketleri .artifacts/android/app/src/main/assets/egitim_paketleri
+          cp windows/egitim_paketleri/*.pdf .artifacts/windows/egitim_paketleri/
+          cp android/app/src/main/assets/egitim_paketleri/*.pdf .artifacts/android/app/src/main/assets/egitim_paketleri/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        name: Doğrulanmış öğrenci PDF kitaplığı
+        with:
+          name: stagepulse-verified-education-pdfs
+          path: .artifacts/**
+          if-no-files-found: error
+          retention-days: 1
 
   build:
     needs: generate-education-pdfs
@@ -114,16 +127,11 @@ jobs:
           "version=$($values[0])" >> $env:GITHUB_OUTPUT
       - name: EXE paketinin PDF üretim bağımlılıklarını kur
         run: python -m pip install --require-hashes -r windows/requirements-pdf.lock
-      - name: EXE paketinin eğitim PDF'lerini üret ve eşitle
-        run: |
-          python windows/scripts/generate_core_curriculum_pdfs.py
-          python windows/scripts/generate_student_guide.py
-          python windows/scripts/generate_acoustic_appendix.py
-          python windows/scripts/generate_spl_visual_atlas.py
-          python windows/scripts/generate_console_training_pdfs.py
-          python windows/scripts/append_bilingual_glossary.py
-          New-Item -ItemType Directory -Force android/app/src/main/assets/egitim_paketleri | Out-Null
-          Copy-Item windows/egitim_paketleri/*.pdf android/app/src/main/assets/egitim_paketleri/ -Force
+      - uses: actions/download-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        name: Linux'ta üretilen ve doğrulanan öğrenci PDF'lerini al
+        with:
+          name: stagepulse-verified-education-pdfs
+          path: .
       - name: Windows ve Android eğitim PDF kitaplığını doğrula
         run: |
           python windows/scripts/verify_education_pdfs.py
