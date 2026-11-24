@@ -305,7 +305,7 @@ def test_student_exe_bundles_only_student_docs_not_qa_reports():
 def test_student_pdf_fallback_catalog_matches_packaged_pdf_catalog():
     import re
     app = (ROOT / 'ui/app.js').read_text('utf-8')
-    files = set(re.findall(r"file:'([^']+\.pdf)'", app[app.index('const fallbackStudentPdfs'):app.index('let studentPdfs=')]))
+    files = set(re.findall(r"""file:\s*['"]([^'"]+\.pdf)['"]""", app[app.index('const fallbackStudentPdfs'):app.index('let studentPdfs=')]))
     packaged = {p.name for p in (ROOT / 'egitim_paketleri').glob('*.pdf')}
     assert files == packaged, f'Fallback PDF kataloğu uyuşmuyor: eksik={packaged-files}, fazla={files-packaged}'
 
