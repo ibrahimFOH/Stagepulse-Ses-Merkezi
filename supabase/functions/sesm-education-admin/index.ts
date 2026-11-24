@@ -262,7 +262,14 @@ Deno.serve(async(req:Request)=>{
         is_published:false,published_at:null,updated_at:new Date().toISOString()
       }).eq("id",id).select().single();
       if(updated.error)throw new Error("DOCUMENT_REPLACE_FAILED");
-      await supabase.storage.from(BUCKET).remove([doc.data.storage_path]);
+      if (doc.data.storage_path !== path) {
+        const removed = await supabase.storage.from(BUCKET).remove([doc.data.storage_path]);
+        if (removed.error) {
+          // The DB now points to the replacement object. Keep the update successful,
+          // but record cleanup failure so the orphan can be removed safely later.
+          console.error("Old education PDF cleanup failed", removed.error.message);
+        }
+      }
       await audit(user.id,"education_document_replaced",null,{document_id:id,file_name:file,version:updated.data.version});
       return send(req,{ok:true,document:updated.data});
     }

@@ -198,3 +198,12 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_document_replace_does_not_delete_replacement_when_storage_path_is_unchanged():
+    edge = (ROOT.parent / "supabase/functions/sesm-education-admin/index.ts").read_text("utf-8")
+    start = edge.index('    if(action==="document_replace"){')
+    end = edge.index('    if(action==="document_publish"){', start)
+    block = edge[start:end]
+    assert 'if (doc.data.storage_path !== path)' in block
+    assert 'const removed = await supabase.storage.from(BUCKET).remove([doc.data.storage_path]);' in block
