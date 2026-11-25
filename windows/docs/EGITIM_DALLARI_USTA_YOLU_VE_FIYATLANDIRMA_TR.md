@@ -1,6 +1,6 @@
 # Stagepulse Ses Mühendisliği Merkezi — Dallanmış Eğitim ve Lisans Kataloğu
 
-**Kaynak sürümü:** 4.0.0 · **Denetim tarihi:** 2026-11-11 · **Durum:** eğitim kapsamı ve yeterlilik tasarımı. Bu belge tek başına uygulama içi her görevin, öğretmen onayının veya fiziksel eğitimin çalıştığını kanıtlamaz.
+**Kaynak sürümü:** 4.1.6 · **Denetim tarihi:** 2026-11-11 · **Durum:** eğitim kapsamı ve yeterlilik tasarımı. Bu belge tek başına uygulama içi her görevin, öğretmen onayının veya fiziksel eğitimin çalıştığını kanıtlamaz.
 
 ## Eğitim modeli
 

@@ -1,5 +1,13 @@
 # Stagepulse Ses Merkezi değişiklik geçmişi
 
+## 4.1.6 · Sürüm ve eğitim varlıkları tutarlılık bakımı
+
+- Windows ve Android ana uygulamaları ile bağımsız Usta Öğretmen yönetim uygulamalarının sürüm bilgileri 4.1.6 olarak eşitlendi; Android `versionCode` değeri 40106 olarak güncellendi.
+- PDF üretim betiklerinin kapak, altbilgi ve belge meta verileri 4.1.6 ile eşitlendi; eğitim belgelerindeki kaynak sürümü işaretleri güncellendi.
+- Android ve yönetim APK CI kontrolleri sabit sürüm metnine bağlı olmaktan çıkarıldı; artifact adları doğrulanan kaynak sürümünden türetilir.
+- Eğitim kitaplığı 13 ana ders ve 28 tamamlayıcı öğrenci PDF'si olarak (toplam 41) platformlar arasında dosya düzeyinde doğrulanır.
+- Bu bakım sürümü; fiziksel cihaz, mikrofon/ses kartı saha kabul testi veya üretim imzalı kurulumun yayımlandığı iddiası taşımaz.
+
 ## 4.0.7 · Ses sistemi doğrulama bakım sürümü
 
 - RTA/FFT, A/C/Z SPL ağırlıklandırma, stereo transfer-function, WAV analiz, true-peak ve bozuk WAV regresyon testleri Windows CI hattında yeniden doğrulandı.

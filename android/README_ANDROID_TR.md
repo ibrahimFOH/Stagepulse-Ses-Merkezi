@@ -1,7 +1,7 @@
-# Stagepulse Ses Mühendisliği Merkezi 4.0.0 · Android
+# Stagepulse Ses Mühendisliği Merkezi 4.1.6 · Android
 
 **Uygulama kimliği:** `com.stagepulse.sesmerkezi`  
-**Sürüm kodu:** `40000`  
+**Sürüm kodu:** `40106`  
 **Minimum Android:** API 26  
 **Hedef Android:** API 35  
 **Derleme:** JDK 17 · Gradle 8.13 (wrapper ve CI eşleşir) · Android Gradle Plugin 8.13.2 · Android SDK 35
@@ -11,12 +11,12 @@
 - `app/src/main/java/com/stagepulse/sesmerkezi/MainActivity.kt`: WebView, Android-JavaScript köprüsü, hesap/lisans oturumu, Groq bağlantısı, dosya dışa aktarma ve uygulama güncelleme doğrulaması.
 - `app/src/main/assets/ui/`: Türkçe arayüz, CSS, JavaScript araçları ve mobil/tablet düzeni.
 - `app/src/main/assets/docs/`: Uygulama içi 12 konu kılavuzu.
-- `app/src/main/assets/egitim_paketleri/`: Öğrenciye sunulan 13 PDF.
+- `app/src/main/assets/egitim_paketleri/`: Öğrenciye sunulan 41 PDF.
 - `scripts/verify_assets.py`: HTML/CSS kaynakları, PDF kataloğu, Kotlin izin listesi ve sürüm eşleşmesi denetimi.
 
 ## Android'de bulunan özellikler
 
-Kaynak sürümü 4.0.0'dır. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
+Kaynak sürümü 4.1.6'dır. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
 
 - Frekans Bulucu ve Kulak Eğitimi: nota/frekans tanıma, EQ dinleme, compressor ve noise gate A/B alıştırmaları.
 - Teknik Hesaplayıcılar: dBu/Vrms, dB oranları, dalga ve akustik ön hesapları.
@@ -73,7 +73,7 @@ APK yolu:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
-Debug APK geliştirme/test paketidir. 4.0.0 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
+Debug APK geliştirme/test paketidir. 4.1.6 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
 
 ## Gerçek cihaz kabul listesi
 
@@ -83,7 +83,7 @@ Bu liste açık kabul testleridir; tamamlandı işareti ancak test kanıtı kayd
 2. Ekran döndürme, sistem çubuğu güvenli alanları, telefon ve tablet görünümü.
 3. Mikrofon izni, RTA akışı ve ses girişini durdurma.
 4. WAV dosyası seçme, geçersiz biçim reddi ve analiz sonucu.
-5. On üç PDF'nin harici görüntüleyicide açılması.
+5. Kırk bir PDF'nin harici görüntüleyicide açılması.
 6. Supabase giriş, çıkış, oturum geri yükleme, lisans etkinleştirme ve rol denetimi.
 7. Groq bağlantı testi, yanlış anahtar/yanlış model ve onay verilmemiş istek reddi.
 8. Güncelleme bildirimi, SHA-256 hatası ve imza uyumsuzluğu senaryoları.

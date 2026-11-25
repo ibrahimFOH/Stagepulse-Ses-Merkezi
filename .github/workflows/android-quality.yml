@@ -80,10 +80,12 @@ jobs:
         run: python android/scripts/verify_assets.py
 
       - name: Android sürüm bilgisini doğrula
+        id: version
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
+          import os
           import re
           from pathlib import Path
           gradle = Path("android/app/build.gradle").read_text(encoding="utf-8")
@@ -98,6 +100,9 @@ jobs:
           if int(code.group(1)) != expected:
               raise SystemExit(f"versionCode uyuşmuyor: {code.group(1)} != {expected}")
           print(f"Android sürümü doğrulandı: {name.group(1)} ({code.group(1)})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"name={name.group(1)}\\n")
+              output.write(f"code={code.group(1)}\\n")
           PY
 
       - name: Node.js 22 kur
@@ -148,8 +153,8 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           if [ -n "$APKANALYZER" ]; then
             "$APKANALYZER" manifest application-id "$APK" | grep -Fx "com.stagepulse.sesmerkezi"
-            "$APKANALYZER" manifest version-name "$APK" | grep -Fx "4.1.5"
-            "$APKANALYZER" manifest version-code "$APK" | grep -Fx "40105"
+            "$APKANALYZER" manifest version-name "$APK" | grep -Fx "${{ steps.version.outputs.name }}"
+            "$APKANALYZER" manifest version-code "$APK" | grep -Fx "${{ steps.version.outputs.code }}"
           else
             echo "::error::apkanalyzer bulunamadı; APK manifest doğrulaması yapılamadı."
             exit 1
@@ -159,7 +164,7 @@ jobs:
       - name: Ana Ses Merkezi APK artifact sakla
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Stagepulse-Ses-Merkezi-Android-4.1.5
+          name: Stagepulse-Ses-Merkezi-Android-${{ steps.version.outputs.name }}
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/debug/app-debug.apk.sha256
@@ -172,7 +177,7 @@ jobs:
       - name: Yönetim APK test çıktısını sakla
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Stagepulse-Usta-Ogretmen-Yonetim-APK
+          name: Stagepulse-Usta-Ogretmen-Yonetim-Android-${{ steps.version.outputs.name }}
           path: admin-app/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7

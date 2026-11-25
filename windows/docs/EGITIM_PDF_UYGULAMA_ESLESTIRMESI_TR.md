@@ -1,10 +1,10 @@
-# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.1.4
+# Stagepulse eğitim PDF denetimi ve uygulama eşleştirmesi — v4.1.6
 
 Bu belge öğrenci PDF kitaplığının kaynak, kapsam, teknik sınır ve dağıtım kontrol kaydıdır. Tekil PDF'ler `windows/egitim_paketleri/` ve Android paketinde `android/app/src/main/assets/egitim_paketleri/` altında tutulur. İki platformun PDF dosyaları üretim hattında aynı Windows çıktısından kopyalanır.
 
 ## Kitap envanteri ve kapsam
 
-| PDF | İçerik kapsamı | v4.0.0 geliştirmesi / kontrol ölçütü |
+| PDF | İçerik kapsamı | İçerik kapsamı / güncel kontrol ölçütü |
 |---|---|---|
 | 00 Uygulama Kullanımı | Uygulama akışı, araçlar, SPL/RTA, güvenlik ve öğrenci kitaplığı | RTA'nın dBFS spektrumu olduğu, kalibre SPL/IEC analizörü olmadığı açık; Nyquist ve mikrofon sınırları açıklanır. |
 | 01 Ses Mühendisliği | Dalga, dB referansları, faz/polarite, elektrik, mikrofon, akustik, işitme güvenliği | 8 ders, formül ve bitirme görevi; dBFS/dBu/dBV/dB SPL ayrımı ve raporlama disiplini. |

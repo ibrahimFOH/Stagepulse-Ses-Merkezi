@@ -29,8 +29,8 @@ from urllib.error import HTTPError, URLError
 from core.acoustic_api import AcousticAnalysisApi
 
 APP_NAME = "Stagepulse Ses Mühendisliği Merkezi"
-# 4.1.5: student PDF library and app version aligned across platforms
-APP_VERSION = "4.1.5"
+# 4.1.6: release metadata synchronized across platforms
+APP_VERSION = "4.1.6"
 SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
 WEBSITE_URL = "https://stagepulse.com.tr"
