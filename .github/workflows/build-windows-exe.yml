@@ -97,7 +97,22 @@ jobs:
             exit 0
           fi
           git commit -m "chore(education): sync verified student PDF files"
-          git push origin HEAD:main
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "::error::PDF senkronizasyon commit'i main üzerine güvenli biçimde taşınamadı."
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "PDF_SYNC_PUSH_OK attempt=$attempt"
+              exit 0
+            fi
+            echo "PDF push reddedildi; yeniden fetch/rebase. Deneme $attempt/5"
+            sleep "$attempt"
+          done
+          echo "::error::PDF senkronizasyonu beş denemede main'e gönderilemedi."
+          exit 1
       - name: Windows ve Android eğitim PDF'lerini artifact olarak hazırla
         shell: bash
         run: |

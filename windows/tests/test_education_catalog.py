@@ -216,3 +216,55 @@ def test_all_supplemental_student_pdfs_are_registered_on_windows_and_android():
         assert name in pdf_verifier
         assert (ROOT / "egitim_paketleri" / name).is_file()
         assert (repo / "android/app/src/main/assets/egitim_paketleri" / name).is_file()
+
+
+def test_release_version_alignment_and_ci_artifacts_use_source_version():
+    import re
+
+    repo = ROOT.parent
+    core = (ROOT / "Merkez.py").read_text("utf-8")
+    android_gradle = (repo / "android/app/build.gradle").read_text("utf-8")
+    admin_gradle = (repo / "admin-app/android/app/build.gradle").read_text("utf-8")
+    admin_desktop = (repo / "admin-app/desktop/main.py").read_text("utf-8")
+    installer = (ROOT / "EXE_OLUSTUR.ps1").read_text("utf-8")
+    nsis = (ROOT / "setup/StagepulseSesMerkezi.nsi").read_text("utf-8")
+    windows_js = (ROOT / "ui/app.js").read_text("utf-8")
+    android_js = (repo / "android/app/src/main/assets/ui/app.js").read_text("utf-8")
+
+    version = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', core)
+    assert version
+    current = version.group(1)
+    assert re.fullmatch(r"\\d+\\.\\d+\\.\\d+", current)
+    major, minor, patch = (int(x) for x in current.split("."))
+    expected_code = major * 10000 + minor * 100 + patch
+
+    assert re.search(r"versionName\\s+'([^']+)'", android_gradle).group(1) == current
+    assert int(re.search(r"versionCode\\s+(\\d+)", android_gradle).group(1)) == expected_code
+    assert re.search(r"versionName\\s+'([^']+)'", admin_gradle).group(1) == current
+    assert int(re.search(r"versionCode\\s+(\\d+)", admin_gradle).group(1)) == expected_code
+    assert re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', admin_desktop).group(1) == current
+    assert re.search(r"\\$version\\s*=\\s*'([^']+)'", installer).group(1) == current
+    assert re.search(r'!define\\s+VERSION\\s+"([^"]+)"', nsis).group(1) == current
+    assert f"version:'{current}'" in windows_js
+    assert f"version:'{current}'" in android_js
+
+    for path in (
+        ROOT / "scripts/generate_core_curriculum_pdfs.py",
+        ROOT / "scripts/generate_student_guide.py",
+        ROOT / "scripts/generate_acoustic_appendix.py",
+        ROOT / "scripts/generate_spl_visual_atlas.py",
+    ):
+        source = path.read_text("utf-8")
+        assert current in source
+        assert "4.0.2" not in source
+
+    android_ci = (repo / ".github/workflows/android-quality.yml").read_text("utf-8")
+    admin_ci = (repo / ".github/workflows/build-admin-apps.yml").read_text("utf-8")
+    windows_ci = (repo / ".github/workflows/build-windows-exe.yml").read_text("utf-8")
+    assert "steps.version.outputs.name" in android_ci
+    assert "steps.version.outputs.code" in android_ci
+    assert "4.1.5" not in android_ci and "40105" not in android_ci
+    assert "steps.version.outputs.name" in admin_ci
+    assert "4.1.5" not in admin_ci
+    assert "git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main" in windows_ci
+    assert "git rebase origin/main" in windows_ci
