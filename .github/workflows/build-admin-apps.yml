@@ -63,7 +63,7 @@ jobs:
               raise SystemExit("Android versionCode sürümle eşleşmiyor.")
           print("Yönetim sürümü doğrulandı:", av.group(1))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"name={av.group(1)}\\n")
+              output.write(f"name={av.group(1)}\n")
           PY
       - name: Yönetim APK derle
         run: gradle -p admin-app/android --no-daemon clean assembleDebug --stacktrace

@@ -101,8 +101,8 @@ jobs:
               raise SystemExit(f"versionCode uyuşmuyor: {code.group(1)} != {expected}")
           print(f"Android sürümü doğrulandı: {name.group(1)} ({code.group(1)})")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"name={name.group(1)}\\n")
-              output.write(f"code={code.group(1)}\\n")
+              output.write(f"name={name.group(1)}\n")
+              output.write(f"code={code.group(1)}\n")
           PY
 
       - name: Node.js 22 kur
