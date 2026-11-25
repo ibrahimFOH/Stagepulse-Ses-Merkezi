@@ -24,197 +24,133 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: JavaScript ve kaynak eşitliğini doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check admin-app/android/app/src/main/assets/app.js
+          cmp admin-app/android/app/src/main/assets/app.js admin-app/desktop/assets/app.js
+          cmp admin-app/android/app/src/main/assets/index.html admin-app/desktop/assets/index.html
+          cmp admin-app/android/app/src/main/assets/style.css admin-app/desktop/assets/style.css
+
+      - name: Android ve Windows yönetim sürümlerini doğrula
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          gradle = Path("admin-app/android/app/build.gradle").read_text(encoding="utf-8")
+          desktop = Path("admin-app/desktop/main.py").read_text(encoding="utf-8")
+          av = re.search(r"versionName\s+'([^']+)'", gradle)
+          ac = re.search(r"versionCode\s+(\d+)", gradle)
+          dv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', desktop)
+          if not av or not ac or not dv or av.group(1) != dv.group(1):
+              raise SystemExit("Android/Windows yönetim sürümleri eşleşmiyor.")
+          match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", av.group(1))
+          expected = int(match.group(1))*10000 + int(match.group(2))*100 + int(match.group(3)) if match else -1
+          if expected != int(ac.group(1)):
+              raise SystemExit("Android versionCode sürümle eşleşmiyor.")
+          print("Yönetim sürümü doğrulandı:", av.group(1))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"name={av.group(1)}\n")
+          PY
+
+      - name: Yönetim APK derle
+        run: gradle -p admin-app/android --no-daemon clean assembleDebug --stacktrace
+
+      - name: APK boyutunu doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="admin-app/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          test "$(stat -c%s "$APK")" -gt 100000
+          sha256sum "$APK" > "$APK.sha256"
+
+      - name: Android yönetim APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stagepulse-Usta-Ogretmen-Yonetim-Android-${{ steps.version.outputs.name }}
+          path: |
+            admin-app/android/app/build/outputs/apk/debug/app-debug.apk
+            admin-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows yönetim EXE
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Yönetim Windows sürümünü doğrula
         id: version
         shell: pwsh
         run: |
           $desktop = Get-Content admin-app/desktop/main.py -Raw
-          $match = [regex]::Match($desktop, 'APP_VERSION\s*=\s*"([^"]+)"')
-          if (-not $match.Success -or $match.Groups[1].Value -notmatch '^\d+\.\d+\.\d+
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: JavaScript ve kaynak eşitliğini doğrula
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --check admin-app/android/app/src/main/assets/app.js
-          cmp admin-app/android/app/src/main/assets/app.js admin-app/desktop/assets/app.js
-          cmp admin-app/android/app/src/main/assets/index.html admin-app/desktop/assets/index.html
-          cmp admin-app/android/app/src/main/assets/style.css admin-app/desktop/assets/style.css
-      - name: Android ve Windows yönetim sürümlerini doğrula
-        id: version
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-          gradle = Path("admin-app/android/app/build.gradle").read_text()
-          desktop = Path("admin-app/desktop/main.py").read_text()
-          av = re.search(r"versionName\s+'([^']+)'", gradle)
-          ac = re.search(r"versionCode\s+(\d+)", gradle)
-          dv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', desktop)
-          if not av or not ac or not dv or av.group(1) != dv.group(1):
-              raise SystemExit("Android/Windows yönetim sürümleri eşleşmiyor.")
-          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", av.group(1))
-          expected = int(m.group(1))*10000 + int(m.group(2))*100 + int(m.group(3)) if m else -1
-          if expected != int(ac.group(1)):
-              raise SystemExit("Android versionCode sürümle eşleşmiyor.")
-          print("Yönetim sürümü doğrulandı:", av.group(1))
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"name={av.group(1)}\n")
-          PY
-      - name: Yönetim APK derle
-        run: gradle -p admin-app/android --no-daemon clean assembleDebug --stacktrace
-      - name: APK boyutunu doğrula
-        run: |
-          test -s admin-app/android/app/build/outputs/apk/debug/app-debug.apk
-          test "$(stat -c%s admin-app/android/app/build/outputs/apk/debug/app-debug.apk)" -gt 100000
-          sha256sum admin-app/android/app/build/outputs/apk/debug/app-debug.apk > admin-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
-      - uses: actions/upload-artifact@v4
-        name: Android yönetim APK artifact
-        with:
-          name: Stagepulse-Usta-Ogretmen-Yonetim-Android-${{ steps.version.outputs.name }}
-          path: |
-            admin-app/android/app/build/outputs/apk/debug/app-debug.apk
-            admin-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
-          if-no-files-found: error
-          retention-days: 30
-
-  windows:
-    name: Windows yönetim EXE
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          architecture: x64
-      - name: Python bağımlılıklarını kur
-        run: python -m pip install --upgrade pip; python -m pip install -r admin-app/desktop/requirements.txt
-        shell: pwsh
-      - name: Python kaynaklarını doğrula
-        run: python -m compileall -q admin-app/desktop
-      - name: Yönetim EXE derle
-        shell: pwsh
-        run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }} --add-data "admin-app/desktop/assets;assets" admin-app/desktop/main.py
-          if ($LASTEXITCODE -ne 0) { throw "PyInstaller başarısız oldu." }
-          $exe = "dist/Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }}.exe"
-          if (-not (Test-Path $exe) -or (Get-Item $exe).Length -lt 1000000) { throw "Yönetim EXE çıktısı eksik veya beklenenden küçük." }
-          $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
-          "$hash  $(Split-Path -Leaf $exe)" | Out-File -Encoding ascii "$exe.sha256"
-      - uses: actions/upload-artifact@v4
-        name: Windows yönetim EXE artifact
-        with:
-          name: Stagepulse-Usta-Ogretmen-Yonetim-Windows-${{ steps.version.outputs.name }}
-          path: |
-            dist/Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }}.exe
-            dist/Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }}.exe.sha256
-          if-no-files-found: error
-          retention-days: 30
-) {
-            throw "Windows yönetim uygulaması sürümü X.Y.Z biçiminde bulunamadı."
+          $android = Get-Content admin-app/android/app/build.gradle -Raw
+          $desktopVersion = [regex]::Match($desktop, 'APP_VERSION\s*=\s*"([^"]+)"')
+          $androidVersion = [regex]::Match($android, "versionName\s+'([^']+)'")
+          if (-not $desktopVersion.Success -or -not $androidVersion.Success) {
+            throw "Android/Windows yönetim sürümü bulunamadı."
           }
-          "name=$($match.Groups[1].Value)" >> $env:GITHUB_OUTPUT
+          if ($desktopVersion.Groups[1].Value -ne $androidVersion.Groups[1].Value) {
+            throw "Android ve Windows yönetim sürümleri eşleşmiyor."
+          }
+          if ($desktopVersion.Groups[1].Value -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Windows yönetim uygulaması sürümü X.Y.Z biçiminde değil."
+          }
+          "name=$($desktopVersion.Groups[1].Value)" >> $env:GITHUB_OUTPUT
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: JavaScript ve kaynak eşitliğini doğrula
-        shell: bash
-        run: |
-          set -euo pipefail
-          node --check admin-app/android/app/src/main/assets/app.js
-          cmp admin-app/android/app/src/main/assets/app.js admin-app/desktop/assets/app.js
-          cmp admin-app/android/app/src/main/assets/index.html admin-app/desktop/assets/index.html
-          cmp admin-app/android/app/src/main/assets/style.css admin-app/desktop/assets/style.css
-      - name: Android ve Windows yönetim sürümlerini doğrula
-        id: version
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import os
-          import re
-          from pathlib import Path
-          gradle = Path("admin-app/android/app/build.gradle").read_text()
-          desktop = Path("admin-app/desktop/main.py").read_text()
-          av = re.search(r"versionName\s+'([^']+)'", gradle)
-          ac = re.search(r"versionCode\s+(\d+)", gradle)
-          dv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', desktop)
-          if not av or not ac or not dv or av.group(1) != dv.group(1):
-              raise SystemExit("Android/Windows yönetim sürümleri eşleşmiyor.")
-          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", av.group(1))
-          expected = int(m.group(1))*10000 + int(m.group(2))*100 + int(m.group(3)) if m else -1
-          if expected != int(ac.group(1)):
-              raise SystemExit("Android versionCode sürümle eşleşmiyor.")
-          print("Yönetim sürümü doğrulandı:", av.group(1))
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"name={av.group(1)}\n")
-          PY
-      - name: Yönetim APK derle
-        run: gradle -p admin-app/android --no-daemon clean assembleDebug --stacktrace
-      - name: APK boyutunu doğrula
-        run: |
-          test -s admin-app/android/app/build/outputs/apk/debug/app-debug.apk
-          test "$(stat -c%s admin-app/android/app/build/outputs/apk/debug/app-debug.apk)" -gt 100000
-          sha256sum admin-app/android/app/build/outputs/apk/debug/app-debug.apk > admin-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
-      - uses: actions/upload-artifact@v4
-        name: Android yönetim APK artifact
-        with:
-          name: Stagepulse-Usta-Ogretmen-Yonetim-Android-${{ steps.version.outputs.name }}
-          path: |
-            admin-app/android/app/build/outputs/apk/debug/app-debug.apk
-            admin-app/android/app/build/outputs/apk/debug/app-debug.apk.sha256
-          if-no-files-found: error
-          retention-days: 30
-
-  windows:
-    name: Windows yönetim EXE
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           architecture: x64
+
       - name: Python bağımlılıklarını kur
-        run: python -m pip install --upgrade pip; python -m pip install -r admin-app/desktop/requirements.txt
         shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r admin-app/desktop/requirements.txt
+
       - name: Python kaynaklarını doğrula
         run: python -m compileall -q admin-app/desktop
+
       - name: Yönetim EXE derle
         shell: pwsh
         run: |
-          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }} --add-data "admin-app/desktop/assets;assets" admin-app/desktop/main.py
+          $version = "${{ steps.version.outputs.name }}"
+          $name = "Stagepulse-UstaOgretmen-Yonetim-$version"
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name $name --add-data "admin-app/desktop/assets;assets" admin-app/desktop/main.py
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller başarısız oldu." }
-          $exe = "dist/Stagepulse-UstaOgretmen-Yonetim-${{ steps.version.outputs.name }}.exe"
+          $exe = "dist/$name.exe"
           if (-not (Test-Path $exe) -or (Get-Item $exe).Length -lt 1000000) { throw "Yönetim EXE çıktısı eksik veya beklenenden küçük." }
           $hash = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
           "$hash  $(Split-Path -Leaf $exe)" | Out-File -Encoding ascii "$exe.sha256"
-      - uses: actions/upload-artifact@v4
-        name: Windows yönetim EXE artifact
+
+      - name: Windows yönetim EXE artifact
+        uses: actions/upload-artifact@v4
         with:
           name: Stagepulse-Usta-Ogretmen-Yonetim-Windows-${{ steps.version.outputs.name }}
           path: |
