@@ -231,20 +231,20 @@ def test_release_version_alignment_and_ci_artifacts_use_source_version():
     windows_js = (ROOT / "ui/app.js").read_text("utf-8")
     android_js = (repo / "android/app/src/main/assets/ui/app.js").read_text("utf-8")
 
-    version = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', core)
+    version = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', core)
     assert version
     current = version.group(1)
-    assert re.fullmatch(r"\\d+\\.\\d+\\.\\d+", current)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", current)
     major, minor, patch = (int(x) for x in current.split("."))
     expected_code = major * 10000 + minor * 100 + patch
 
-    assert re.search(r"versionName\\s+'([^']+)'", android_gradle).group(1) == current
-    assert int(re.search(r"versionCode\\s+(\\d+)", android_gradle).group(1)) == expected_code
-    assert re.search(r"versionName\\s+'([^']+)'", admin_gradle).group(1) == current
-    assert int(re.search(r"versionCode\\s+(\\d+)", admin_gradle).group(1)) == expected_code
-    assert re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', admin_desktop).group(1) == current
-    assert re.search(r"\\$version\\s*=\\s*'([^']+)'", installer).group(1) == current
-    assert re.search(r'!define\\s+VERSION\\s+"([^"]+)"', nsis).group(1) == current
+    assert re.search(r"versionName\s+'([^']+)'", android_gradle).group(1) == current
+    assert int(re.search(r"versionCode\s+(\d+)", android_gradle).group(1)) == expected_code
+    assert re.search(r"versionName\s+'([^']+)'", admin_gradle).group(1) == current
+    assert int(re.search(r"versionCode\s+(\d+)", admin_gradle).group(1)) == expected_code
+    assert re.search(r'APP_VERSION\s*=\s*"([^"]+)"', admin_desktop).group(1) == current
+    assert re.search(r"\\$version\s*=\s*'([^']+)'", installer).group(1) == current
+    assert re.search(r'!define\s+VERSION\s+"([^"]+)"', nsis).group(1) == current
     assert f"version:'{current}'" in windows_js
     assert f"version:'{current}'" in android_js
 
