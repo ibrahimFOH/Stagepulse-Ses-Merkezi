@@ -263,6 +263,18 @@ def test_release_version_alignment_and_ci_artifacts_use_source_version():
     assert f"{current} kaynak sürümüdür" in windows_readme
     assert current in android_readme
 
+    pdf_scripts = (
+        ROOT / "scripts/generate_core_curriculum_pdfs.py",
+        ROOT / "scripts/generate_console_training_pdfs.py",
+        ROOT / "scripts/generate_student_guide.py",
+        ROOT / "scripts/generate_acoustic_appendix.py",
+        ROOT / "scripts/generate_spl_visual_atlas.py",
+    )
+    for script in pdf_scripts:
+        assert "invariant=1" in script.read_text("utf-8"), f"PDF üretimi deterministik değil: {script.name}"
+    glossary_script = (ROOT / "scripts/append_bilingual_glossary.py").read_text("utf-8")
+    assert "no_new_id=True" in glossary_script
+
     android_ci = (repo / ".github/workflows/android-quality.yml").read_text("utf-8")
     admin_ci = (repo / ".github/workflows/build-admin-apps.yml").read_text("utf-8")
     windows_ci = (repo / ".github/workflows/build-windows-exe.yml").read_text("utf-8")

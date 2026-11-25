@@ -169,7 +169,7 @@ def append_glossary(path: Path) -> None:
                     page.draw_line((left, yy+row_h), (left + (x1-x0), yy+row_h), color=(0.9,0.91,0.93), width=0.35)
         page.insert_text((42, 812), f"STAGEPULSE · Eğitim terminolojisi / Training terminology · {offset//44 + 1}", fontfile=str(FONT), fontsize=7, color=(0.4,0.42,0.45))
     temp = path.with_suffix(".bilingual.tmp.pdf")
-    doc.save(temp, garbage=4, deflate=True)
+    doc.save(temp, garbage=4, deflate=True, no_new_id=True, preserve_metadata=True)
     doc.close()
     temp.replace(path)
 

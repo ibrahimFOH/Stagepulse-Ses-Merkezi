@@ -135,7 +135,7 @@ def build(m):
  for i,c in enumerate(m['chapters'],1):
   story += lesson(i,*c)
  story += [P('Bitirme görevi ve değerlendirme','H1x'),P('Öğrenci, bu kitapta yer alan en az üç uygulamayı gerçek donanımda veya açıkça belirtilmiş kontrollü simülasyonda tamamlar. Her görev için tarih, kullanılan cihaz/yazılım sürümü, bağlantı şeması, ölçüm/ekran görüntüsü, sonuç ve sınırlama notu teslim edilir.'),table([['Değerlendirme alanı','Puan'],['Hazırlık ve plan','15'],['Teknik doğruluk ve yöntem','25'],['Güvenlik ve risk kontrolü','25'],['Uygulama kanıtı ve rapor','20'],['İletişim ve teslim disiplini','15'],['Toplam','100']],[110*mm,38*mm]),P('Başarı ölçütü: en az 80/100 ve sıfır kritik güvenlik hatası. Eğitmen onayı olmadan L5/usta yeterliliği verilmez.','Callx'),P('Kaynak ve doğrulama notu','H2x'),P('Teknik değerler üretici kılavuzları, ilgili IEC/ISO/ITU/EBU belgeleri ve güncel ulusal düzenlemelerle doğrulanmalıdır. Bu kitap genel eğitim materyalidir; standardın tam metnini veya üretici dokümanını ikame etmez.','Bodyx')]
- doc=SimpleDocTemplate(str(OUT/m['file']),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=16*mm,bottomMargin=20*mm,title=m['title']+' - Stagepulse v4.1.6',author='Stagepulse')
+ doc=SimpleDocTemplate(str(OUT/m['file']),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=16*mm,bottomMargin=20*mm,title=m['title']+' - Stagepulse v4.1.6',author='Stagepulse',invariant=1)
  doc.build(story,onFirstPage=footer,onLaterPages=footer)
  print(m['file'],(OUT/m['file']).stat().st_size)
 if __name__=='__main__':

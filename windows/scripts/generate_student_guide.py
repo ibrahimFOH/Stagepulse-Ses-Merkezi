@@ -83,6 +83,6 @@ def footer(canvas,doc):
     canvas.drawRightString(w-18*mm,9*mm,f'Sayfa {doc.page}')
     canvas.restoreState()
 
-doc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=17*mm,bottomMargin=21*mm,title='Stagepulse Ses Mühendisliği Merkezi - Öğrenci Uygulama Rehberi',author='Stagepulse')
+doc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=17*mm,bottomMargin=21*mm,title='Stagepulse Ses Mühendisliği Merkezi - Öğrenci Uygulama Rehberi',author='Stagepulse',invariant=1)
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 print(out, out.stat().st_size)

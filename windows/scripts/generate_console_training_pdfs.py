@@ -464,6 +464,6 @@ for m in MANUALS:
               P('STAGEPULSE  |  SESİN GÜCÜ, İŞİN KALİTESİ','CenterSP')]
     output=OUT/m['file']
     doc=SimpleDocTemplate(str(output), pagesize=A4, leftMargin=20*mm, rightMargin=20*mm, topMargin=17*mm, bottomMargin=17*mm,
-                          title=m['title'], author='Stagepulse', subject='Türkçe uygulamalı dijital ses konsolu eğitimi', pageCompression=1)
+                          title=m['title'], author='Stagepulse', subject='Türkçe uygulamalı dijital ses konsolu eğitimi', pageCompression=1, invariant=1)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     print(f'{output.name}: {output.stat().st_size} bytes')

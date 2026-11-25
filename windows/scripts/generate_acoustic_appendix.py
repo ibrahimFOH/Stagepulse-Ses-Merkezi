@@ -145,6 +145,6 @@ def footer(canvas, doc):
     canvas.restoreState()
 
 OUT.parent.mkdir(parents=True,exist_ok=True)
-doc=SimpleDocTemplate(str(OUT),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=15*mm,bottomMargin=21*mm,title='Stagepulse - SPL, Alan Boyutlandırma ve RTA Teknik Uygulama Eki',author='Stagepulse')
+doc=SimpleDocTemplate(str(OUT),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=15*mm,bottomMargin=21*mm,title='Stagepulse - SPL, Alan Boyutlandırma ve RTA Teknik Uygulama Eki',author='Stagepulse',invariant=1)
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 print(f'{OUT} ({OUT.stat().st_size} bytes)')
