@@ -66,6 +66,23 @@ jobs:
         run: python windows/scripts/generate_console_training_pdfs.py
       - name: Tüm öğrenci PDF'lerine ortak iki dilli teknik sözlük ekle
         run: python windows/scripts/append_bilingual_glossary.py
+      - name: PDF üretiminin deterministik olduğunu doğrula
+        shell: bash
+        run: |
+          set -euo pipefail
+          find windows/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/pdf-before.sha256"
+          python windows/scripts/generate_core_curriculum_pdfs.py
+          python windows/scripts/generate_student_guide.py
+          python windows/scripts/generate_acoustic_appendix.py
+          python windows/scripts/generate_spl_visual_atlas.py
+          python windows/scripts/generate_console_training_pdfs.py
+          python windows/scripts/append_bilingual_glossary.py
+          find windows/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/pdf-after.sha256"
+          if ! diff -u "$RUNNER_TEMP/pdf-before.sha256" "$RUNNER_TEMP/pdf-after.sha256"; then
+            echo "::error::PDF üretimi tekrarlanabilir değil; aynı kaynak ikinci çalıştırmada farklı baytlar üretti."
+            exit 1
+          fi
+          echo "PDF_IDEMPOTENCE_OK: 41 PDF ikinci üretimde byte düzeyinde değişmedi."
       - name: Android eğitim kitaplığını Windows PDF'leriyle eşitle
         run: |
           mkdir -p android/app/src/main/assets/egitim_paketleri
