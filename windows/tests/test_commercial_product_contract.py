@@ -155,6 +155,7 @@ def test_repository_readme_versions_match_windows_and_android_builds():
 
 def test_private_source_actions_are_scoped_and_manually_runnable():
     windows = (ROOT.parent / '.github/workflows/build-windows-exe.yml').read_text('utf-8')
+    android = (ROOT.parent / '.github/workflows/android-quality.yml').read_text('utf-8')
     release = (ROOT.parent / '.github/workflows/trigger-ses-merkezi-release.yml').read_text('utf-8')
 
     assert 'workflow_dispatch:' in windows and 'pull_request:' in windows
@@ -163,7 +164,10 @@ def test_private_source_actions_are_scoped_and_manually_runnable():
     admin_build = (ROOT.parent / '.github/workflows/build-admin-apps.yml').read_text('utf-8')
     assert 'assembleDebug' in admin_build and 'PyInstaller' in admin_build
     assert 'workflow_run:' in release and 'workflow_dispatch:' in release
-    assert 'workflows: ["Stagepulse Windows EXE kalite ve derleme"]' in release
+    assert 'workflows: ["Stagepulse Windows EXE kalite ve derleme"]' in android
+    assert "github.event.workflow_run.conclusion == 'success'" in android
+    assert 'workflows: ["Android kalite ve testler"]' in release
+    assert "github.event.workflow_run.event == 'workflow_run'" in release
     assert 'types: [completed]' in release
 
 def test_stagepulse_release_version_is_consistent_across_platforms():
