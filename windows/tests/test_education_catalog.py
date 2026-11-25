@@ -258,6 +258,11 @@ def test_release_version_alignment_and_ci_artifacts_use_source_version():
         assert current in source
         assert "4.0.2" not in source
 
+    windows_readme = (ROOT / "README_TR.md").read_text("utf-8")
+    android_readme = (repo / "android/README_ANDROID_TR.md").read_text("utf-8")
+    assert f"{current} kaynak sürümüdür" in windows_readme
+    assert current in android_readme
+
     android_ci = (repo / ".github/workflows/android-quality.yml").read_text("utf-8")
     admin_ci = (repo / ".github/workflows/build-admin-apps.yml").read_text("utf-8")
     windows_ci = (repo / ".github/workflows/build-windows-exe.yml").read_text("utf-8")
