@@ -277,6 +277,12 @@ def test_release_version_alignment_and_ci_artifacts_use_source_version():
 
     android_ci = (repo / ".github/workflows/android-quality.yml").read_text("utf-8")
     admin_ci = (repo / ".github/workflows/build-admin-apps.yml").read_text("utf-8")
+    release_ci = (repo / ".github/workflows/trigger-ses-merkezi-release.yml").read_text("utf-8")
+    assert 'workflows: ["Stagepulse Windows EXE kalite ve derleme"]' in android_ci
+    assert "github.event.workflow_run.conclusion == 'success'" in android_ci
+    assert 'workflows: ["Android kalite ve testler"]' in release_ci
+    assert "github.event.workflow_run.event == 'workflow_run'" in release_ci
+
     windows_ci = (repo / ".github/workflows/build-windows-exe.yml").read_text("utf-8")
     assert "steps.version.outputs.name" in android_ci
     assert "steps.version.outputs.code" in android_ci

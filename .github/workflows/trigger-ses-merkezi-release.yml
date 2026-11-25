@@ -1,10 +1,10 @@
 name: Stagepulse Ses Merkezi ana dal kararlı yayın tetikleyicisi
 
 on:
-  # Stable yayın, ana dal Windows derlemesi başarılı olduktan ve PDF'ler kaydedildikten sonra başlar.
+  # Stable yayın, ana dal Windows derlemesi, PDF üretimi ve öğrenci Android APK testleri başarılı olduktan sonra başlar.
   # Derleme commit'inin ana dal atası olması ve sonrasında uygulama kaynaklarının değişmemesi doğrulanır.
   workflow_run:
-    workflows: ["Stagepulse Windows EXE kalite ve derleme"]
+    workflows: ["Android kalite ve testler"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   trigger-release:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_branch == 'main') }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
     timeout-minutes: 8
