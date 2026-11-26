@@ -1,0 +1,3 @@
+# Verified exception: .clusterfuzzlite/Dockerfile explicitly switches to the non-root stagepulse-fuzz user.
+# Trivy DS-0002 is a false positive for this pinned builder image.
+DS-0002
