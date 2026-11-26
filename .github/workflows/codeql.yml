@@ -13,12 +13,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: codeql-android-${{ github.workflow }}-${{ github.ref }}
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  analyze:
-    name: CodeQL / Android + Python + JavaScript
+  analyze-jvm:
+    name: CodeQL / Android + Kotlin
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -30,31 +30,66 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Java 17 kur
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
-
+      - name: Gradle 8.13 kur
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: "8.13"
       - name: CodeQL başlat
         uses: github/codeql-action/init@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
         with:
-          languages: java-kotlin,python,javascript-typescript
+          languages: java-kotlin
           queries: security-extended
-          build-mode: none
-
-      - name: CodeQL analizini tamamla ve GitHub güvenlik uyarılarını yayımla
+          build-mode: manual
+      - name: Android derlemesini CodeQL için çalıştır
+        run: gradle -p android --no-daemon assembleDebug --stacktrace
+      - name: CodeQL analizini tamamla ve yayımla
         uses: github/codeql-action/analyze@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
         with:
-          category: "/language:multi"
-          output: codeql-results
-
-      - name: CodeQL SARIF raporunu sakla
+          category: "/language:jvm"
+          output: codeql-results-jvm
+      - name: JVM CodeQL SARIF raporunu sakla
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: codeql-android-sarif
-          path: codeql-results/
+          name: codeql-jvm-sarif
+          path: codeql-results-jvm/
+          if-no-files-found: warn
+          retention-days: 14
+
+  analyze-scripting:
+    name: CodeQL / Python + JavaScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: CodeQL başlat
+        uses: github/codeql-action/init@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
+        with:
+          languages: python,javascript-typescript
+          queries: security-extended
+          build-mode: none
+      - name: CodeQL analizini tamamla ve yayımla
+        uses: github/codeql-action/analyze@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
+        with:
+          category: "/language:scripting"
+          output: codeql-results-scripting
+      - name: Script CodeQL SARIF raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-scripting-sarif
+          path: codeql-results-scripting/
           if-no-files-found: warn
           retention-days: 14
