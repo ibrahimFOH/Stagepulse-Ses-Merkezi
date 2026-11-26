@@ -86,7 +86,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Trivy dosya sistemi taraması
+      - name: Trivy dosya sistemi SARIF taraması
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
@@ -96,14 +96,37 @@ jobs:
           severity: CRITICAL,HIGH
           format: sarif
           output: trivy-results.sarif
-          exit-code: '1'
-      - name: Trivy kritik ve yüksek bulgularını okunabilir raporla göster
-        if: always()
+          exit-code: '0'
+
+      - name: Trivy CRITICAL/HIGH bulgularını JSON ile engelle
         shell: bash
         run: |
-          set +e
-          trivy fs --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --format table --exit-code 0 .
-          exit 0
+          set -euo pipefail
+          trivy fs --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --format json --exit-code 0 --output trivy-results.json .
+          python3 - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path("trivy-results.json").read_text(encoding="utf-8"))
+          findings = []
+          for target in report.get("Results") or []:
+              for collection in ("Vulnerabilities", "Misconfigurations", "Secrets"):
+                  for item in target.get(collection) or []:
+                      severity = str(item.get("Severity") or "").upper()
+                      if severity in {"HIGH", "CRITICAL"}:
+                          findings.append((
+                              severity,
+                              target.get("Target", "?"),
+                              item.get("VulnerabilityID") or item.get("ID") or item.get("Title") or collection,
+                          ))
+          for severity, target, identifier in findings:
+              print(f"::error title=Trivy {severity}::{severity} {identifier} in {target}")
+          if findings:
+              print(f"{len(findings)} HIGH/CRITICAL Trivy finding(s) block CI.")
+              sys.exit(1)
+          print("TRIVY_HIGH_CRITICAL_GATE_OK: no HIGH/CRITICAL findings.")
+          PY
 
       - name: Trivy sonuçlarını GitHub Security sekmesine gönder
         if: always() && hashFiles('trivy-results.sarif') != ''

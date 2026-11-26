@@ -1277,6 +1277,30 @@ function openStudentPdf(filename,updateButtons=true){const item=studentPdfs.find
 async function loadDocs(){if(!$('docSelect').options.length){let list=[];try{list=api()?await api().list_docs():await fetch('/ui/docs-list.json').then(r=>r.json());}catch(_){list=[];}if(!list.length)list=[{file:'00_BASLANGIC_TR.md',title:'Başlangıç ve güvenli kullanım'}];$('docSelect').innerHTML=list.map(d=>`<option value="${safeText(d.file)}">${safeText(d.title)}</option>`).join('');$('docListButtons').innerHTML=list.map(d=>`<button class="doc-select-btn" data-doc="${safeText(d.file)}">${safeText(d.title)}</button>`).join('');$('docSelect').addEventListener('change',()=>openDoc($('docSelect').value));$('docListButtons').querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>openDoc(b.dataset.doc)));}if($('docSelect').value)openDoc($('docSelect').value);}
 async function openDoc(filename){try{let d;if(api())d=await api().read_doc(filename);else{const response=await fetch('/assets/docs/'+encodeURIComponent(filename));d={title:filename,content:await response.text()};} const friendlyTitle=$('docSelect').selectedOptions?.[0]?.textContent;$('docTitle').textContent=friendlyTitle||d.title||'Ders kılavuzu';$('docBody').innerHTML=renderMarkdown(d.content||'');$('docSelect').value=filename;document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('active',b.dataset.doc===filename));}catch(err){$('docTitle').textContent='Belge açılamadı';$('docBody').textContent=err.message;}}
 function renderMarkdown(md){
+ const secure=window.StagepulseSecureMarkdown;
+ if(!secure)return String(md??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const lines=String(md??'').split(/\r?\n/);let html='',inList=false,inCode=false,code=[];
+ const closeList=()=>{if(inList){html+='</ul>';inList=false;}};
+ for(const raw of lines){
+  const line=raw.trimEnd();
+  if(/^\s*```/.test(line)){
+   closeList();
+   if(inCode){html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';code=[];inCode=false;}
+   else inCode=true;
+   continue;
+  }
+  if(inCode){code.push(line);continue;}
+  if(!line.trim()){closeList();continue;}
+  if(/^---+$/.test(line)){closeList();html+='<hr>';continue;}
+  const heading=line.match(/^(#{1,3})\s+(.+)$/);
+  if(heading){closeList();const level=heading[1].length;html+=`<h${level}>${inlineMd(heading[2])}</h${level}>`;continue;}
+  if(/^\s*[-*]\s+/.test(line)){if(!inList){html+='<ul>';inList=true;}html+=`<li>${inlineMd(line.replace(/^\s*[-*]\s+/,''))}</li>`;continue;}
+  closeList();html+=`<p>${inlineMd(line)}</p>`;
+ }
+ if(inCode)html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';
+ closeList();return html;
+}
+function inlineMd(s){return window.StagepulseSecureMarkdown.renderInline(String(s??''));}
 
 // --- AI providers: local Ollama auto-routing and optional Groq fallback ---
 const aiDefaults={

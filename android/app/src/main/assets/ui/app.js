@@ -1616,29 +1616,6 @@ function renderMarkdown(md){
  closeList();return html;
 }
 function inlineMd(s){return window.StagepulseSecureMarkdown.renderInline(String(s??''));}
- const esc=String(md).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const lines=esc.split(/\r?\n/);let html='',inList=false,inCode=false,code=[];
- const closeList=()=>{if(inList){html+='</ul>';inList=false;}};
- for(const raw of lines){
-  const line=raw.trimEnd();
-  if(/^\s*```/.test(line)){
-   closeList();
-   if(inCode){html+='<pre><code>'+code.join('\n')+'</code></pre>';code=[];inCode=false;}
-   else inCode=true;
-   continue;
-  }
-  if(inCode){code.push(line);continue;}
-  if(!line.trim()){closeList();continue;}
-  if(/^---+$/.test(line)){closeList();html+='<hr>';continue;}
-  const heading=line.match(/^(#{1,3})\s+(.+)$/);
-  if(heading){closeList();const level=heading[1].length;html+=`<h${level}>${inlineMd(heading[2])}</h${level}>`;continue;}
-  if(/^\s*[-*]\s+/.test(line)){if(!inList){html+='<ul>';inList=true;}html+=`<li>${inlineMd(line.replace(/^\s*[-*]\s+/,''))}</li>`;continue;}
-  closeList();html+=`<p>${inlineMd(line)}</p>`;
- }
- if(inCode)html+='<pre><code>'+code.join('\n')+'</code></pre>';
- closeList();return html;
-}
-function inlineMd(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]\((https?:[^ )]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');}
 
 // --- AI providers: endpoint presets, explicit consent, no key persistence ---
 const aiDefaults={
