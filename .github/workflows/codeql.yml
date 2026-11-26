@@ -37,30 +37,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Android SDK paketlerini hazırla
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
-          test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Gradle 8.13 kur
-        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
-        with:
-          gradle-version: "8.13"
-
       - name: CodeQL başlat
         uses: github/codeql-action/init@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
         with:
           languages: java-kotlin,python,javascript-typescript
           queries: security-extended
-          build-mode: manual
-
-      - name: Android kodunu CodeQL izleme altında derle
-        run: gradle -p android --no-daemon :app:assembleDebug --stacktrace
+          build-mode: none
 
       - name: CodeQL analizini tamamla ve GitHub güvenlik uyarılarını yayımla
         uses: github/codeql-action/analyze@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2

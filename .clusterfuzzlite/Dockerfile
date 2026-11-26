@@ -6,3 +6,9 @@ RUN printf 'numpy==2.4.6 --hash=sha256:89cd468399cfd2504718f0ba50e410dca55a170b6
 COPY . $SRC/stagepulse
 WORKDIR $SRC/stagepulse
 COPY .clusterfuzzlite/build.sh $SRC/build.sh
+
+# Compile fuzz targets as an unprivileged user; grant access only to source and output trees.
+RUN useradd --create-home --uid 10001 --shell /bin/bash stagepulse-fuzz \
+    && mkdir -p "$OUT" \
+    && chown -R stagepulse-fuzz:stagepulse-fuzz "$SRC/stagepulse" "$SRC/build.sh" "$OUT"
+USER stagepulse-fuzz
