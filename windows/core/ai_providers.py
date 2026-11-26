@@ -197,7 +197,7 @@ def _extract_openai(data: dict) -> str:
     return content.strip()
 
 
-def chat(provider: str, model: str, api_key: str, prompt: str, endpoint: str | None = None, request_options: dict | None = None, keep_alive: str = "30m", think: bool = False) -> dict:
+def chat(provider: str, model: str, api_key: str, prompt: str, endpoint: str | None = None, request_options: dict | None = None, keep_alive: str = "30m", think: bool = False, consent: bool = False) -> dict:
     provider = str(provider or "ollama").strip().lower()
     if provider not in PROVIDERS:
         raise ValueError("Yalnızca yerel Ollama veya Groq sağlayıcısı kullanılabilir.")
@@ -213,6 +213,8 @@ def chat(provider: str, model: str, api_key: str, prompt: str, endpoint: str | N
         raise ValueError("API anahtarı uzunluğu geçersiz.")
     if spec["requires_key"] and not key:
         raise ValueError("Groq için API anahtarı gerekli.")
+    if provider == "groq" and consent is not True:
+        raise ValueError("Groq'a veri göndermek için açık kullanıcı onayı gerekli.")
 
     raw_endpoint = str(endpoint or spec["endpoint"]).strip()
     _validate_endpoint(provider, raw_endpoint)

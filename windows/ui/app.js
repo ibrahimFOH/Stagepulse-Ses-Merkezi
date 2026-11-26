@@ -1276,14 +1276,15 @@ function openStudentPdf(filename,updateButtons=true){const item=studentPdfs.find
 async function loadDocs(){if(!$('docSelect').options.length){let list=[];try{list=api()?await api().list_docs():await fetch('/ui/docs-list.json').then(r=>r.json());}catch(_){list=[];}if(!list.length)list=[{file:'00_BASLANGIC_TR.md',title:'Başlangıç ve güvenli kullanım'}];$('docSelect').innerHTML=list.map(d=>`<option value="${safeText(d.file)}">${safeText(d.title)}</option>`).join('');$('docListButtons').innerHTML=list.map(d=>`<button class="doc-select-btn" data-doc="${safeText(d.file)}">${safeText(d.title)}</button>`).join('');$('docSelect').addEventListener('change',()=>openDoc($('docSelect').value));$('docListButtons').querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>openDoc(b.dataset.doc)));}if($('docSelect').value)openDoc($('docSelect').value);}
 async function openDoc(filename){try{let d;if(api())d=await api().read_doc(filename);else{const response=await fetch('/assets/docs/'+encodeURIComponent(filename));d={title:filename,content:await response.text()};} const friendlyTitle=$('docSelect').selectedOptions?.[0]?.textContent;$('docTitle').textContent=friendlyTitle||d.title||'Ders kılavuzu';$('docBody').innerHTML=renderMarkdown(d.content||'');$('docSelect').value=filename;document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('active',b.dataset.doc===filename));}catch(err){$('docTitle').textContent='Belge açılamadı';$('docBody').textContent=err.message;}}
 function renderMarkdown(md){
- const esc=String(md).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const lines=esc.split(/\r?\n/);let html='',inList=false,inCode=false,code=[];
+ const secure=window.StagepulseSecureMarkdown;
+ if(!secure)return String(md??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const lines=String(md??'').split(/\r?\n/);let html='',inList=false,inCode=false,code=[];
  const closeList=()=>{if(inList){html+='</ul>';inList=false;}};
  for(const raw of lines){
   const line=raw.trimEnd();
   if(/^\s*```/.test(line)){
    closeList();
-   if(inCode){html+='<pre><code>'+code.join('\n')+'</code></pre>';code=[];inCode=false;}
+   if(inCode){html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';code=[];inCode=false;}
    else inCode=true;
    continue;
   }
@@ -1295,10 +1296,10 @@ function renderMarkdown(md){
   if(/^\s*[-*]\s+/.test(line)){if(!inList){html+='<ul>';inList=true;}html+=`<li>${inlineMd(line.replace(/^\s*[-*]\s+/,''))}</li>`;continue;}
   closeList();html+=`<p>${inlineMd(line)}</p>`;
  }
- if(inCode)html+='<pre><code>'+code.join('\n')+'</code></pre>';
+ if(inCode)html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';
  closeList();return html;
 }
-function inlineMd(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]\((https?:[^ )]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');}
+function inlineMd(s){return window.StagepulseSecureMarkdown.renderInline(String(s??''));}
 
 // --- AI providers: local Ollama auto-routing and optional Groq fallback ---
 const aiDefaults={
@@ -1362,7 +1363,7 @@ async function testAiConnection(){
  if(!endpoint||!model){$('aiStatus').textContent='Bağlantı adresi ve otomatik model yönlendirmesi gerekli.';return;}
  try{
   button.disabled=true;$('aiStatus').textContent='Seçili sağlayıcı test ediliyor…';
-  const result=await api().ai_chat(provider,model,key,'Bu bir bağlantı testidir. Yalnızca STAGEPULSE_BAGLANTI_OK yaz.',endpoint);
+  const result=await api().ai_chat(provider,model,key,'Bu bir bağlantı testidir. Yalnızca STAGEPULSE_BAGLANTI_OK yaz.',endpoint, null, '30m', false, $('aiConsent').checked);
   $('aiStatus').textContent='Bağlantı başarılı · '+(result.provider_name||provider)+' · '+(result.model||model)+'\nYanıt: '+(result.content||'').slice(0,500);
  }catch(err){
   $('aiStatus').textContent='Bağlantı testi başarısız: '+err.message+'\nOllama servisinin çalıştığını ve modelin yerel listede bulunduğunu kontrol et.';
@@ -1380,7 +1381,7 @@ async function sendAiText(){
  if(!endpoint||!model||!prompt){$('aiStatus').textContent='Bağlantı, otomatik model yönlendirmesi ve istem gerekli.';return;}
  try{
   button.disabled=true;$('aiStatus').textContent='İstem seçili AI sağlayıcısına gönderiliyor…';
-  const result=await api().ai_chat(provider,model,key,prompt,endpoint);
+  const result=await api().ai_chat(provider,model,key,prompt,endpoint, null, '30m', false, $('aiConsent').checked);
   $('aiStatus').textContent=(result.model||model)+' yanıtı:\n\n'+(result.content||JSON.stringify(result,null,2));
  }catch(err){
   $('aiStatus').textContent='AI isteği başarısız: '+err.message+'\nOllama yüklü modellerinden otomatik seçim yapılır; Groq anahtarı kaydedilmez.';

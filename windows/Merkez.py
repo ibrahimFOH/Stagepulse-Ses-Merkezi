@@ -247,19 +247,9 @@ class AppApi(AcousticAnalysisApi):
 
     def send_osc_message(self, host: Any, port: Any, address: Any,
                          value: Any, value_type: Any = "float") -> dict[str, Any]:
-        """Send one explicitly requested OSC message as a local UDP datagram."""
-        try:
-            target_ip = ipaddress.ip_address(str(host).strip())
-        except ValueError as exc:
-            raise ValueError("OSC hedefi geçerli bir IPv4 adresi olmalı.") from exc
-        if target_ip.version != 4:
-            raise ValueError("OSC hedefi IPv4 adresi olmalı.")
-        port_text = str(port).strip()
-        if not re.fullmatch(r"\d{1,5}", port_text):
-            raise ValueError("OSC UDP portu 1–65535 arasında tam sayı olmalı.")
-        target_port = int(port_text)
-        if not 1 <= target_port <= 65535:
-            raise ValueError("OSC UDP portu 1–65535 arasında olmalı.")
+        """Send one explicitly requested OSC message to loopback/private IPv4 only."""
+        from core.bridge_policy import validate_osc_target
+        target_ip, target_port = validate_osc_target(host, port)
         osc_address = str(address).strip()
         if not re.fullmatch(r"/[A-Za-z0-9_./-]{1,127}", osc_address):
             raise ValueError("OSC adresi / ile başlamalı ve yalnızca harf, rakam, nokta, alt çizgi, tire veya / içermeli.")
@@ -623,7 +613,7 @@ class AppApi(AcousticAnalysisApi):
 
     def ai_chat(self, provider: str, model: str, api_key: str, prompt: str, endpoint: str = "",
                 request_options: dict[str, Any] | None = None, keep_alive: str = "30m",
-                think: bool = False) -> dict[str, Any]:
+                think: bool = False, consent: bool = False) -> dict[str, Any]:
         """Run AI providers while a paid license or the authenticated demo is valid."""
         from core.ai_providers import PROVIDERS, _validate_endpoint, chat
         provider_id = str(provider or "auto").strip().lower()
@@ -650,7 +640,7 @@ class AppApi(AcousticAnalysisApi):
                     ) from local_error
                 fallback = chat(
                     "groq", PROVIDERS["groq"]["model"], api_key, prompt,
-                    PROVIDERS["groq"]["endpoint"], request_options,
+                    PROVIDERS["groq"]["endpoint"], request_options, consent=consent,
                 )
                 fallback["provider"] = "auto"
                 fallback["routing"] = "groq"
@@ -662,7 +652,7 @@ class AppApi(AcousticAnalysisApi):
         _validate_endpoint(provider_id, raw_endpoint)
         if not self._cached_license_status().get("active"):
             raise RuntimeError("Stagepulse Ses Merkezi için etkin FULL PAKET lisansı veya süresi dolmamış demo gerekir.")
-        return chat(provider_id, model, api_key, prompt, raw_endpoint, request_options, keep_alive, think)
+        return chat(provider_id, model, api_key, prompt, raw_endpoint, request_options, keep_alive, think, consent)
 
 
     def _auth_request(self, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -1284,7 +1274,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Permissions-Policy", "camera=(), geolocation=(), payment=()")
-        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob:; frame-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: http://127.0.0.1:11434 http://localhost:11434 https://*.supabase.co wss://*.supabase.co https://api.groq.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
         super().end_headers()
 
     def _allowed_resource(self, request_path: str) -> bool:

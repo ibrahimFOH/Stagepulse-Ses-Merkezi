@@ -133,11 +133,20 @@ def test_groq_adapter_uses_official_chat_completions(monkeypatch):
         return json_response({"choices": [{"message": {"content": "Groq bağlantısı başarılı"}}]})
 
     monkeypatch.setattr(ai_providers, "urlopen", fake_urlopen)
-    result = ai_providers.chat("groq", "openai/gpt-oss-120b", "test-key", "test")
+    result = ai_providers.chat("groq", "openai/gpt-oss-120b", "test-key", "test", consent=True)
     assert result["content"] == "Groq bağlantısı başarılı"
     assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
     assert captured["body"]["model"] == "openai/gpt-oss-120b"
     assert captured["headers"]["Authorization"] == "Bearer test-key"
+
+
+def test_groq_adapter_requires_explicit_consent_before_network(monkeypatch):
+    def should_not_call(*args, **kwargs):
+        raise AssertionError("Groq consent check must happen before network access")
+
+    monkeypatch.setattr(ai_providers, "urlopen", should_not_call)
+    with pytest.raises(ValueError, match="açık kullanıcı onayı"):
+        ai_providers.chat("groq", "openai/gpt-oss-120b", "test-key", "test", consent=False)
 
 
 def test_cloud_provider_requires_groq_key():

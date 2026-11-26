@@ -182,7 +182,9 @@ jobs:
           node --check windows/ui/bilingual_terms.js
           node --check windows/ui/app.js
           node --check windows/ui/first_party_tools.js
+          node --check windows/ui/secure_markdown.js
           node windows/tests/test_first_party_tools.js
+          node windows/tests/test_secure_markdown.js
       - name: Python testleri
         shell: pwsh
         working-directory: windows

@@ -96,6 +96,14 @@ jobs:
           format: sarif
           output: trivy-results.sarif
           exit-code: '1'
+      - name: Trivy kritik ve yüksek bulgularını okunabilir raporla göster
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          trivy fs --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --format table --exit-code 0 .
+          exit 0
+
       - name: Trivy sonuçlarını GitHub Security sekmesine gönder
         if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@1fc58d04a4d4374f921bdac573c3811c240f9c26 # v4.39.2
