@@ -28,6 +28,13 @@ for p in (HTML, UI / "app.js", UI / "style.css", UI / "rta_math.js", UI / "acous
 
 if HTML.is_file():
     source = HTML.read_text(encoding="utf-8")
+    if "/assets/ui/secure_markdown.js" not in source:
+        errors.append("Güvenli Markdown yardımcı dosyası Android HTML'e eklenmemiş.")
+    if len(set(re.findall(r"""data-page=["']([^"']+)["']""", source))) != 29:
+        errors.append("Android arayüzü tam 29 ortak ekran içermiyor.")
+    app_source = (UI / "app.js").read_text(encoding="utf-8") if (UI / "app.js").is_file() else ""
+    if "fisherYates(pool).slice(0,5)" not in app_source or "Beş soruyu yanıtla." not in app_source:
+        errors.append("Beş soruluk Fisher-Yates müfredat sınavı bulunamadı.")
     style_source = (UI / "style.css").read_text(encoding="utf-8") if (UI / "style.css").is_file() else ""
     if ".dynamics-grid" not in style_source or ".dynamics-panel" not in style_source:
         errors.append("Compressor/Gate kulak eğitimi stilleri eksik.")

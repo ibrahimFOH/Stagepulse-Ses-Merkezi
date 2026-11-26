@@ -225,9 +225,10 @@ async function saveCurriculumPractice(){
  if(activeStudent){try{await saveStudentProfile(false);$('curriculumTrackDetails').insertAdjacentHTML('beforeend','<p class="feedback">Kişisel çalışma profiline kaydedildi.</p>');}catch(e){$('curriculumTrackDetails').insertAdjacentHTML('beforeend',`<p class="feedback">Yerel profil kaydı başarısız: ${safeText(e.message)}</p>`);}}
  else {$('curriculumTrackDetails').insertAdjacentHTML('beforeend','<p class="feedback">Bu oturumda tutuldu. Kalıcı yerel kayıt için Öğrenci ilerlemesi bölümünden profil oluşturup kaydet.</p>');}
 }
+function fisherYates(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
 function renderCurriculumQuiz(){
- const id=$('curriculumTrackSelect').value, pool=curriculumQuizBank[id]||[], qs=pool.slice().sort(()=>Math.random()-.5).slice(0,Math.min(5,pool.length));const host=$('curriculumQuizArea');if(!qs.length){host.textContent='Bu dal için test sorusu bulunamadı.';host.classList.remove('hidden');return;}
- host.classList.remove('hidden');host.innerHTML=`<h3>${safeText($('curriculumTrackSelect').selectedOptions[0].textContent)} · Bilgi testi</h3><form id="curriculumQuizForm">${qs.map((q,i)=>`<fieldset class="panel"><legend>${i+1}. ${safeText(q[0])}</legend>${q[1].map((a,j)=>`<label class="check-item"><input type="radio" name="cq${i}" value="${j}" required><span>${safeText(a)}</span></label>`).join('')}</fieldset>`).join('')}<button class="btn btn-gold" type="submit">Testi değerlendir</button></form><div id="curriculumQuizResult" class="report-box">Üç soruyu yanıtla. Bu test yalnızca ön değerlendirmedir.</div>`;
+ const id=$('curriculumTrackSelect').value, pool=curriculumQuizBank[id]||[], qs=fisherYates(pool).slice(0,5);const host=$('curriculumQuizArea');if(qs.length<5){host.textContent='Bu dal için beş geçerli soru bulunamadı.';host.classList.remove('hidden');return;}
+ host.classList.remove('hidden');host.innerHTML=`<h3>${safeText($('curriculumTrackSelect').selectedOptions[0].textContent)} · Bilgi testi</h3><form id="curriculumQuizForm">${qs.map((q,i)=>`<fieldset class="panel"><legend>${i+1}. ${safeText(q[0])}</legend>${q[1].map((a,j)=>`<label class="check-item"><input type="radio" name="cq${i}" value="${j}" required><span>${safeText(a)}</span></label>`).join('')}</fieldset>`).join('')}<button class="btn btn-gold" type="submit">Testi değerlendir</button></form><div id="curriculumQuizResult" class="report-box">Beş soruyu yanıtla. Bu test yalnızca ön değerlendirmedir.</div>`;
  host.querySelector('#curriculumQuizForm').addEventListener('submit',e=>{e.preventDefault();let score=0;qs.forEach((q,i)=>{const v=host.querySelector(`input[name="cq${i}"]:checked`);if(v&&Number(v.value)===q[2])score++;});const pass=score===qs.length;host.querySelector('#curriculumQuizResult').textContent=`Sonuç: ${score}/${qs.length}. ${pass?'Bu kısa ön testi geçtin. Uygulama sınavı ve öğretmen onayı yine gereklidir.':'Başarısız maddeleri ders kılavuzundan tekrar et ve testi yeniden çöz.'}`;const again=document.createElement('button');again.className='btn btn-secondary';again.type='button';again.textContent='Yeni soru seti';again.addEventListener('click',renderCurriculumQuiz);host.querySelector('#curriculumQuizResult').after(again);});
 }
 function runInitStep(name, initialize, errors){
@@ -462,7 +463,7 @@ function getAudioContext(){if(!audioContext){const AudioContextCtor=window.Audio
 const earFrequencies=[63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000];
 const freqBands=[['20–80 Hz',20,80],['81–160 Hz',81,160],['161–315 Hz',161,315],['316–630 Hz',316,630],['631–1.25 kHz',631,1250],['1.26–2.5 kHz',1251,2500],['2.51–5 kHz',2501,5000],['5.01–12 kHz',5001,12000]];
 function randomChoice(xs){return xs[Math.floor(Math.random()*xs.length)];}
-function newEarQuestion(){earTarget=randomChoice(earFrequencies);earRound++;$('earRound').textContent='Tur '+earRound;$('earToneLabel').textContent='? Hz';$('earFeedback').textContent='Tonu dinle ve frekans aralığını seç.';$('earFeedback').className='feedback';const correct=freqBands.findIndex(b=>earTarget>=b[1]&&earTarget<=b[2]);let choices=[correct];while(choices.length<4){const n=Math.floor(Math.random()*freqBands.length);if(!choices.includes(n))choices.push(n);}choices.sort(()=>Math.random()-.5);$('earChoices').innerHTML='';choices.forEach(index=>{const b=freqBands[index],btn=document.createElement('button');btn.className='choice';btn.textContent=b[0];btn.dataset.band=index;btn.addEventListener('click',()=>answerEar(Number(btn.dataset.band),correct));$('earChoices').appendChild(btn);});}
+function newEarQuestion(){earTarget=randomChoice(earFrequencies);earRound++;$('earRound').textContent='Tur '+earRound;$('earToneLabel').textContent='? Hz';$('earFeedback').textContent='Tonu dinle ve frekans aralığını seç.';$('earFeedback').className='feedback';const correct=freqBands.findIndex(b=>earTarget>=b[1]&&earTarget<=b[2]);let choices=[correct];while(choices.length<4){const n=Math.floor(Math.random()*freqBands.length);if(!choices.includes(n))choices.push(n);}choices=fisherYates(choices);$('earChoices').innerHTML='';choices.forEach(index=>{const b=freqBands[index],btn=document.createElement('button');btn.className='choice';btn.textContent=b[0];btn.dataset.band=index;btn.addEventListener('click',()=>answerEar(Number(btn.dataset.band),correct));$('earChoices').appendChild(btn);});}
 async function playTone(freq,duration=1){const ctx=getAudioContext();if(ctx.state!=='running')await ctx.resume();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.linearRampToValueAtTime(.055,ctx.currentTime+.025);gain.gain.setValueAtTime(.055,ctx.currentTime+Math.max(.04,duration-.06));gain.gain.linearRampToValueAtTime(.0001,ctx.currentTime+duration);osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.02);}
 
 function answerEar(chosen,correct){if($('earFeedback').dataset.answered===String(earRound))return;$('earFeedback').dataset.answered=String(earRound);earAnswered++;const ok=chosen===correct;if(ok)earCorrect++;document.querySelectorAll('#earChoices .choice').forEach(b=>{b.disabled=true;if(Number(b.dataset.band)===correct)b.classList.add('correct');else if(Number(b.dataset.band)===chosen)b.classList.add('wrong');});$('earFeedback').textContent=ok?'Doğru. Frekansın bulunduğu bölgeyi iyi ayırt ettin.':`Bu soru ${freqBands[correct][0]} aralığındaydı.`;$('earFeedback').className='feedback '+(ok?'good':'bad');$('earScore').textContent=`${earCorrect} / ${earAnswered}`;}
@@ -1276,6 +1277,30 @@ function openStudentPdf(filename,updateButtons=true){const item=studentPdfs.find
 async function loadDocs(){if(!$('docSelect').options.length){let list=[];try{list=api()?await api().list_docs():await fetch('/ui/docs-list.json').then(r=>r.json());}catch(_){list=[];}if(!list.length)list=[{file:'00_BASLANGIC_TR.md',title:'Başlangıç ve güvenli kullanım'}];$('docSelect').innerHTML=list.map(d=>`<option value="${safeText(d.file)}">${safeText(d.title)}</option>`).join('');$('docListButtons').innerHTML=list.map(d=>`<button class="doc-select-btn" data-doc="${safeText(d.file)}">${safeText(d.title)}</button>`).join('');$('docSelect').addEventListener('change',()=>openDoc($('docSelect').value));$('docListButtons').querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>openDoc(b.dataset.doc)));}if($('docSelect').value)openDoc($('docSelect').value);}
 async function openDoc(filename){try{let d;if(api())d=await api().read_doc(filename);else{const response=await fetch('/assets/docs/'+encodeURIComponent(filename));d={title:filename,content:await response.text()};} const friendlyTitle=$('docSelect').selectedOptions?.[0]?.textContent;$('docTitle').textContent=friendlyTitle||d.title||'Ders kılavuzu';$('docBody').innerHTML=renderMarkdown(d.content||'');$('docSelect').value=filename;document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('active',b.dataset.doc===filename));}catch(err){$('docTitle').textContent='Belge açılamadı';$('docBody').textContent=err.message;}}
 function renderMarkdown(md){
+ const secure=window.StagepulseSecureMarkdown;
+ if(!secure)return String(md??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const lines=String(md??'').split(/\r?\n/);let html='',inList=false,inCode=false,code=[];
+ const closeList=()=>{if(inList){html+='</ul>';inList=false;}};
+ for(const raw of lines){
+  const line=raw.trimEnd();
+  if(/^\s*```/.test(line)){
+   closeList();
+   if(inCode){html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';code=[];inCode=false;}
+   else inCode=true;
+   continue;
+  }
+  if(inCode){code.push(line);continue;}
+  if(!line.trim()){closeList();continue;}
+  if(/^---+$/.test(line)){closeList();html+='<hr>';continue;}
+  const heading=line.match(/^(#{1,3})\s+(.+)$/);
+  if(heading){closeList();const level=heading[1].length;html+=`<h${level}>${inlineMd(heading[2])}</h${level}>`;continue;}
+  if(/^\s*[-*]\s+/.test(line)){if(!inList){html+='<ul>';inList=true;}html+=`<li>${inlineMd(line.replace(/^\s*[-*]\s+/,''))}</li>`;continue;}
+  closeList();html+=`<p>${inlineMd(line)}</p>`;
+ }
+ if(inCode)html+='<pre><code>'+code.map(secure.escapeHtml).join('\n')+'</code></pre>';
+ closeList();return html;
+}
+function inlineMd(s){return window.StagepulseSecureMarkdown.renderInline(String(s??''));}
  const secure=window.StagepulseSecureMarkdown;
  if(!secure)return String(md??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const lines=String(md??'').split(/\r?\n/);let html='',inList=false,inCode=false,code=[];

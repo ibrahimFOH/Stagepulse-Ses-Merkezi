@@ -2,7 +2,7 @@
 
 Stagepulse Ses Merkezi; Windows masaüstü uygulaması ve Android uygulamasından oluşan Türkçe ses mühendisliği platformudur. Ana uygulamadaki yönetim erişimi korunur; ayrıca `admin-app/` altında sahibi/usta öğretmeni için bağımsız Android Yönetim APK'sı ve Windows Yönetim EXE'si bulunur. Son kullanıcı kararlı paketleri ayrı Stagepulse-Releases deposunda üretilir.
 
-## 4.0.3 Sistem tasarım araçları ve mühendislik güncellemeleri
+## 4.1.6 Sistem tasarım araçları ve mühendislik güncellemeleri
 
 - Line Array Designer: kabin sayısı, splay, aiming ve askı yüksekliği için geometrik yan görünüş.
 - SPL Coverage: iki eşit noktasal kaynağa dayalı, serbest alan varsayımlı yaklaşık 2D seviye haritası.
@@ -51,11 +51,13 @@ Kaynak sürümü 4.1.6 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağa
 | Bağımsız Android Yönetim | 4.1.6 (40106) | admin-app/android/app/build.gradle |
 | Bağımsız Windows Yönetim | 4.1.6 | admin-app/desktop/main.py |
 
-4.1.6 kaynak sürümüdür. Windows EXE ve imzalı Android APK, Windows/Android kalite kontrolleri yeşil olduktan sonra `Stagepulse-Releases` deposunda kararlı sürüm olarak yayımlanır; indirme manifesti ve SHA-256 dosyaları da aynı sürümle üretilir. Android APK kalıcı Stagepulse keystore ile imzalanmıştır. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Ana uygulamadaki yönetim erişimi korunur. Buna ek olarak bağımsız Yönetim APK ve EXE, `.github/workflows/build-admin-apps.yml` iş akışında ayrı artifact olarak üretilir. Android yönetim APK'sı debug anahtarıyla imzalanır ve test/kurum içi dağıtım içindir; mağaza veya genel üretim dağıtımı için release keystore gerekir.
+4.1.6 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK ve Windows EXE/MSIX doğrulama artifact'ları üretir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
 
-## Uygulama ekranları ve araç envanteri (4.0.3)\n\nArayüzün tüm sayfalarında ve öğrenci PDF kitaplığındaki 41 öğrenci PDFta teknik terimler Türkçe ad + İngilizce karşılık biçiminde gösterilir; PDF'lerde ortak terim sözlüğü de bulunur.
+## Uygulama ekranları ve araç envanteri (4.1.6)
 
-Windows ve Android arayüzlerinde aynı 28 çalışma ekranı bulunur. Ekran adlarının ortak olması, donanıma bağlı işlevlerin iki platformda birebir aynı olduğu anlamına gelmez; platform farkları aşağıda ayrıca belirtilmiştir.
+Arayüzün tüm sayfalarında ve öğrenci PDF kitaplığındaki 41 öğrenci PDF'sinde teknik terimler Türkçe ad + İngilizce karşılık biçiminde gösterilir; PDF'lerde ortak terim sözlüğü de bulunur.
+
+Windows ve Android arayüzlerinde aynı 29 çalışma ekranı bulunur. Ekran adlarının ortak olması, donanıma bağlı işlevlerin iki platformda birebir aynı olduğu anlamına gelmez; platform farkları aşağıda ayrıca belirtilmiştir.
 
 | Alan | Ekranlar ve kapsam |
 |---|---|
@@ -77,11 +79,11 @@ Windows ve Android arayüzlerinde aynı 28 çalışma ekranı bulunur. Ekran adl
 
 ### Eğitim PDF güncellemesi
 
-4.0.3 öğrenci kitaplığındaki canlı ses PDF'si RF tarama, intermodülasyon, anten ve IEM koordinasyonu; stüdyo PDF'si miks/mastering, LUFS, true peak ve dither konularını kapsar. PDF üretim hattı bu kitapları Windows ve Android varlıklarına aynı dosya içeriğiyle yazar ve doğrular.
+4.1.6 öğrenci kitaplığındaki canlı ses PDF'si RF tarama, intermodülasyon, anten ve IEM koordinasyonu; stüdyo PDF'si miks/mastering, LUFS, true peak ve dither konularını kapsar. PDF üretim hattı bu kitapları Windows ve Android varlıklarına aynı dosya içeriğiyle yazar ve doğrular.
 
 ### Eğitim kataloğu
 
-Eğitim sistemi dokuz dal içerir: Canlı Ses/FOH/Monitör, RF/Kablosuz Mikrofon ve IEM, PA Sistem Tasarımı/DSP/Array, Stüdyo/Kayıt/Düzenleme/Miks, SPL/Akustik/Gürültü Ölçümü, Dijital Konsol, Konuşma/Podcast/Yayın, Kablolama/Bakım/Arıza Teşhisi ve Miks/Mastering. Yeterlilik basamakları L0–L5'tir. Öğrenci kitaplığında 13 özgün PDF bulunur; uygulama içindeki 12 konu kılavuzu bunlardan ayrı dokümanlardır. Katalog dosyası Windows ve Android varlıklarında byte düzeyinde aynı tutulur.
+Eğitim sistemi dokuz dal içerir: Canlı Ses/FOH/Monitör, RF/Kablosuz Mikrofon ve IEM, PA Sistem Tasarımı/DSP/Array, Stüdyo/Kayıt/Düzenleme/Miks, SPL/Akustik/Gürültü Ölçümü, Dijital Konsol, Konuşma/Podcast/Yayın, Kablolama/Bakım/Arıza Teşhisi ve Miks/Mastering. Yeterlilik basamakları L0–L5'tir. Öğrenci kitaplığında 41 PDF bulunur: 13 ana ders kitabı ve 28 tamamlayıcı eğitim dokümanı. Uygulama içindeki 12 konu kılavuzu PDF'lerden ayrı dokümanlardır. Katalog dosyası Windows ve Android varlıklarında byte düzeyinde aynı tutulur.
 
 ## Depo düzeni
 
@@ -138,9 +140,9 @@ Windows EXE üretim adımları windows/README_TR.md ve windows/EXE_OLUSTUR.ps1 i
 
 ## CI ve yayın süreci
 
-Android kalite iş akışı `main` dalına gelen Android kaynak değişikliklerinde ve pull request'lerde varlık, JavaScript sözdizimi, sürüm eşleşmesi ve Gradle birim testlerini çalıştırır. Windows kaynak doğrulaması ve dağıtılabilir paket üretimi ayrı iş akışlarıyla yönetilir. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
+Android kalite, yönetim APK/EXE, Windows EXE, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.6 / 40106 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
 
-Kararlı Windows EXE ve imzalı Android APK, `Stagepulse-Releases` deposunun yayın hattından üretilir. Kaynak depoya push yapılması tek başına GitHub Release etiketi, indirme manifesti veya Stagepulse web sitesini güncellemez.
+Kaynak depodaki CI artifact'ları test/inceleme çıktısıdır. Stagepulse-Releases deposuna çapraz depo gönderimi ayrı ve açık manuel allow_release=true onayı gerektirir; kaynak depoya push yapılması tek başına GitHub Release etiketi, indirme manifesti veya Stagepulse web sitesini güncellemez.
 
 ## SPL/RTA ölçüm motoru: mevcut kapsam ve sınırlar
 

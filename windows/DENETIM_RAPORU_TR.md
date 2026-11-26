@@ -1,3 +1,21 @@
+# Stagepulse Ses Merkezi — 4.1.6 kaynak denetim kaydı
+
+> Bu dosyanın altındaki 3.6.0 lisans paneli bölümü tarihsel kayıttır. Oradaki eski Edge Function/depo yayını açıklamaları bu çalışmada canlı sistemlerin değiştirildiği anlamına gelmez.
+
+## 4.1.6 güncel kaynak denetimi
+
+- Sürüm: 4.1.6; Android versionCode: 40106.
+- Eğitim: 9 dal, L0-L5; her ön değerlendirmede 5 soru; 41 PDF (13 ana + 28 tamamlayıcı).
+- Arayüz: Windows ve Android'de 29 ortak ekran.
+- Supabase migration dosyaları supabase/migrations altında tek kronolojik defterde tutulur; 47 dosyanın sürüm damgaları benzersizdir.
+- Owner, öğrenci onayı, PDF doğrulaması, ödeme/cihaz geçişi ve audit hataları için kaynak düzeltmeleri eklendi.
+- Windows AI için Groq açık rıza, OSC için loopback/özel LAN allowlist'i, Markdown için HTTP/HTTPS URL doğrulaması eklendi.
+- Ana Android APK, yönetim APK/EXE, Windows EXE, CodeQL, fuzz ve tedarik zinciri kontrolleri main push ve main PR tetiklemelerinde çalışır.
+- Release repo dispatch'i ayrı manuel allow_release=true onayı gerektirir. Bu denetimde canlı Supabase, Edge Function, Storage, site veya Release/Hatay deposu değiştirilmedi.
+- Release APK imzası yalnızca dört ANDROID_KEYSTORE_* secret'ı eksiksiz tanımlanmışsa üretilir; aksi durumda CI debug APK üretir. Debug APK release imza anahtarının yerine geçmez.
+
+## Tarihsel kayıt
+
 # Stagepulse Ses Mühendisliği Merkezi 3.6.0 — Lisans Yönetimi Denetim Raporu
 
 Denetim tarihi: 29 Ekim 2026

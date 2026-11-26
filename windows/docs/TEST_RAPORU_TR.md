@@ -124,3 +124,17 @@ Kaynak: EBU Tech 3341 V4.0, Kasım 2023, Tablo 1 (özellikle PDF sayfa 8-9). Ref
 **Kullanım ve telif sınırı:** EBU test dizileri yalnızca iç Ar-Ge amaçlı performans değerlendirmesi için sağlanır; ticari/iş/kâr amaçlı kullanım ve test dizilerini kopyalama, değiştirme, yayımlama veya dağıtma yasaktır. Bu nedenle WAV arşivi, EBU PDF'si ve bunlardan oluşan test artifact'leri Stagepulse deposuna veya dağıtım paketlerine eklenmez. Stagepulse ticari ürün doğrulaması için kullanım öncesinde EBU'dan yazılı izin alınmalıdır. Resmî kaynaklar: https://tech.ebu.ch/publications/ebu_loudness_test_set ve EBU kullanım koşulları: https://tech.ebu.ch/files/live/sites/tech/files/shared/testmaterial/use%20of%20EBU%20AUDIO%20test%20sequences.pdf.
 
 **OAA CLI:** Yüklenen `oaa-cli-Windows.zip`, resmî Open Audio Analyzer v0.16.0 Windows release SHA-256 değeriyle eşleşir. CLI Stagepulse'a gömülmez; resmî sürümden ayrı edinilip aynı WAV dosyalarında bağımsız karşılaştırma için çalıştırılır. OAA çıktısı EBU sertifikası veya mutlak referans cihaz sonucu değildir. Resmî release: https://github.com/JonasGrunau/open_audio_analyzer/releases/tag/v0.16.0.
+
+
+## 4.1.6 kaynak ve CI doğrulama kapsamı
+
+- Kaynak sürümü: 4.1.6; Android versionCode: 40106.
+- Öğrenci PDF kitaplığı: 41 dosya (13 ana ders kitabı + 28 tamamlayıcı PDF); Windows/Android byte eşitliği verify_education_pdfs.py ve android/scripts/verify_assets.py ile denetlenir.
+- Eğitim kataloğu: 9 dal, L0-L5; ön değerlendirme her dal için 5 soru gösterir.
+- Ana arayüz: Windows ve Android tarafında aynı 29 birincil ekran.
+- Windows regresyon testleri: python -m pytest windows/tests -q; JavaScript güvenlik/sınav testleri Node.js ile; Android kaynak varlık testi python android/scripts/verify_assets.py.
+- Android birim testleri: gradle -p android --no-daemon clean testDebugUnitTest; APK doğrulaması apksigner verify, paket kimliği, versionName/versionCode ve SHA-256 adımlarını içerir.
+- Windows CI: EXE üretimi, EXE SHA-256, MSIX paketleme/imza doğrulaması ve Windows'a yükleme/kaldırma kontrolü.
+- Güvenlik CI: Trivy CRITICAL/HIGH engelleyici, OSV-Scanner fail-on-vulnerability, Gitleaks, zizmor, CODEOWNERS, Scorecard ve çok dilli CodeQL.
+
+CI artifact'ı test çıktısıdır. Release anahtarı olmadan üretilen debug APK mevcut release imzalı uygulamanın üzerine güncelleme olarak kurulamaz. Fiziksel mikrofon, USB ses kartı ve telefon kabulü ayrıca yapılmalıdır.

@@ -1,14 +1,14 @@
 # Stagepulse Android kaynak ve kabul denetimi
 
-**Kaynak sürümü:** 3.9.0  
-**Sürüm kodu:** 30900  
+**Kaynak sürümü:** 4.1.6  
+**Sürüm kodu:** 40106  
 **Denetim kapsamı:** Android kaynak ağacı ve paketleme sözleşmeleri
 
 ## Mevcut mimari
 
 - Kotlin ana uygulaması, yerel WebViewAssetLoader üzerinden paketlenmiş Türkçe HTML/CSS/JavaScript arayüzünü açar.
 - WebView dosya erişimi kapalıdır; yerel varlıklar HTTPS uygulama şeması üzerinden sunulur.
-- Öğrenci kitaplığı 13 PDF, uygulama içi kılavuz kataloğu 12 belge içerir.
+- Öğrenci kitaplığı 41 PDF (13 ana ders kitabı + 28 tamamlayıcı PDF), uygulama içi kılavuz kataloğu 12 belge içerir.
 - WebAudio RTA telefon/tablet mikrofonu veya seçilen USB ses girişini kullanır; fiziksel 1 kHz akustik kalibratörle oturumluk RMS SPL düzeltmesi yapılır. Bu işlem mikrofon frekans cevabını düzeltmez ve IEC 61260 sınıf 1/2 uygunluğu sağlamaz.
 - Canlı stereo H1 Transfer Function, aynı USB ses kartının iki eşzamanlı giriş kanalını kullanır: CH0 referans, CH1 ölçüm. Android'in gerçek giriş kanal sayısı doğrulanır; mono cihazda TF başlatılmaz. Magnitude, phase ve coherence grafikleri üretilir.
 - FFT 8192/16384/32768, 4/8/16/32 ortalama, giriş seçimi, stale-stream uyarısı ve başlat/durdur akışı mobil arayüzde bulunur.
@@ -25,6 +25,14 @@
 - Ollama yalnızca Windows bilgisayarındaki yerel servis içindir; Android cihazındaki 127.0.0.1 Windows makinesini göstermez.
 - API anahtarları kalıcı uygulama depolarına yazılmaz.
 - Lisans ve rol kararları istemci arayüzünün görünürlüğüne bırakılmaz; sunucu tarafında doğrulanır.
+
+## Güncel 4.1.6 güvenlik ve test sözleşmeleri
+
+- Ana arayüz 29 ortak ekran içerir; eğitim kataloğu 9 dal ve L0-L5 seviyesinden oluşur. Ön değerlendirme her dalda 5 soru gösterir.
+- Android WebView dosya erişimi ve mixed content kapalıdır; JavaScript köprü callback kimlikleri sınırlandırılır. OSC yalnızca loopback veya özel LAN IPv4 hedefine gönderilebilir.
+- SecurityContractTest.kt, callback kimliği, HTTPS uygulama varlık kaynağı ve OSC hedef allowlist'i için JVM/JUnit testleri içerir.
+- Eğitim Markdown bağlantıları secure_markdown.js ile escape edilir; yalnızca HTTP/HTTPS URL'leri bağlantıya dönüştürülür.
+- android-quality.yml ana APK'yı debug imzasıyla doğrular. Dört release keystore secret'ı varsa ayrıca release APK oluşturur ve apksigner ile imzayı denetler. Secret yoksa release güncelleme APK'sı oluşmaz.
 
 ## Kaynak doğrulamaları
 
@@ -48,7 +56,7 @@ Aşağıdaki adımlar gerçek Android telefon/tablet üzerinde ayrıca doğrulan
 4. 94/114 dB SPL kalibratörle oturumluk kalibrasyon, sıfırlama ve mikrofon/gain değişiminde yeniden kalibrasyon.
 5. İki kanallı USB ses kartında CH0/CH1 stereo TF, magnitude/phase/coherence, mono girişin reddedilmesi ve USB çıkarma senaryosu.
 6. WAV dosyası seçme, bozuk/uyumsuz dosya reddi ve analiz.
-7. 13 PDF'nin harici görüntüleyicide açılması.
+7. 41 PDF'nin harici görüntüleyicide açılması.
 8. Supabase giriş/çıkış, oturum geri yükleme, lisans aktivasyonu ve cihaz sınırı.
 9. Groq açık onayı, yanlış anahtar/model ve bağlantı kesilmesi senaryoları.
 10. Güncelleme SHA-256 hatası ve imza uyuşmazlığında kurulumun reddedilmesi.

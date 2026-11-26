@@ -15,3 +15,16 @@ def test_supabase_migrations_use_one_canonical_ledger():
     assert all(version.isdigit() and len(version) == 14 for version in versions)
     assert len(versions) == len(set(versions)), "Supabase migration version collision"
     assert versions == sorted(versions), "Canonical migration ledger is not chronological"
+
+
+
+def test_obsolete_repository_snapshot_files_are_removed():
+    root = Path(__file__).resolve().parents[2]
+    obsolete = (
+        "AndroidManifest.xml.head",
+        "MainActivity.kt.head",
+        "MainActivity_full.kt",
+        "app_head.js",
+        "build-windows-exe.yml",
+    )
+    assert all(not (root / name).exists() for name in obsolete)

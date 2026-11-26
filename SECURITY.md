@@ -4,8 +4,8 @@
 
 | Sürüm | Güvenlik güncellemesi |
 |---|---|
-| 4.0.x | Destekleniyor |
-| 4.0 öncesi | Desteklenmiyor |
+| 4.1.x | Destekleniyor |
+| 4.1 öncesi | Desteklenmiyor |
 
 Güvenlik düzeltmeleri öncelikle desteklenen kararlı sürüme uygulanır. Eski sürümlerdeki bir açığın etkilenip etkilenmediği ayrıca değerlendirilir.
 
@@ -24,4 +24,4 @@ Lütfen bildiriminize etkilenen sürümü, işletim sistemini, etkiyi, yeniden �
 
 ## Güvenli geliştirme
 
-Bağımlılıklar OSV-Scanner ve Trivy ile taranır. GitHub Actions iş akışları zizmor ile denetlenir. Kod değişiklikleri Python/JavaScript regresyon testleri, Android birim testleri ve Windows paketleme kontrollerinden geçirilir.
+Bağımlılıklar OSV-Scanner ve Trivy ile taranır. GitHub Actions iş akışları zizmor ile denetlenir. Kod değişiklikleri Python/JavaScript regresyon testleri, Android JUnit birim testleri ve Windows paketleme kontrollerinden geçirilir. Main push ve pull request tetiklemelerinde CodeQL, Trivy, OSV-Scanner, Gitleaks, zizmor ve OpenSSF Scorecard kontrolleri çalıştırılır; yüksek/kritik Trivy bulguları ve OSV açıkları CI'ı başarısız yapar.
