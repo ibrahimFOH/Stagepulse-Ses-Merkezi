@@ -215,6 +215,10 @@ jobs:
 
       - name: Usta Öğretmen yönetim Release APK derlemesi (gerçek keystore varsa)
         if: steps.release-signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle -p admin-app/android --no-daemon assembleRelease --stacktrace
 
       - name: Yönetim Release APK imzasını doğrula
