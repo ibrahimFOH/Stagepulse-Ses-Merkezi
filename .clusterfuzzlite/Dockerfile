@@ -9,7 +9,7 @@ COPY .clusterfuzzlite/build.sh $SRC/build.sh
 
 # Compile fuzz targets without root. ClusterFuzzLite writes its generated engine archive
 # to /usr/lib, so pre-create only that single output file with scoped write ownership.
-RUN useradd --create-home --uid 10001 --shell /bin/bash stagepulse-fuzz \
+RUN useradd --create-home --uid 1001 --shell /bin/bash stagepulse-fuzz \
     && mkdir -p "$OUT" \
     && touch /usr/lib/libFuzzingEngine.a \
     && chown stagepulse-fuzz:stagepulse-fuzz /usr/lib/libFuzzingEngine.a \
