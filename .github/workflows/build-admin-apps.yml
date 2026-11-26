@@ -20,20 +20,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: 3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: 017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
         with:
           gradle-version: "8.13"
 
-      - uses: actions/setup-node@v4
+      - uses: 949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
 
@@ -72,8 +72,63 @@ jobs:
               output.write(f"name={av.group(1)}\n")
           PY
 
+      - name: Android release keystore hazırla (varsa)
+        id: release-signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          values=( "${ANDROID_KEYSTORE_BASE64:-}" "${ANDROID_KEYSTORE_PASSWORD:-}" "${ANDROID_KEY_ALIAS:-}" "${ANDROID_KEY_PASSWORD:-}" )
+          present=0
+          for value in "${values[@]}"; do [[ -n "$value" ]] && present=$((present+1)); done
+          if [[ "$present" -eq 0 ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release keystore secret'ları tanımlı değil; debug APK üretilecek, kurulu release APK'nın üzerine güncelleme garantisi yok."
+            exit 0
+          fi
+          if [[ "$present" -ne 4 ]]; then
+            echo "::error::Android release imza secret'larının dördü de tanımlı olmalı."
+            exit 1
+          fi
+          path="$RUNNER_TEMP/stagepulse-admin-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$path"
+          test -s "$path"
+          echo "ANDROID_KEYSTORE_PATH=$path" >> "$GITHUB_ENV"
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+
       - name: Yönetim APK derle
         run: gradle -p admin-app/android --no-daemon clean assembleDebug --stacktrace
+
+      - name: Yönetim Release APK derle (gerçek keystore varsa)
+        if: steps.release-signing.outputs.configured == 'true'
+        run: gradle -p admin-app/android --no-daemon assembleRelease --stacktrace
+
+      - name: Release APK imzasını doğrula
+        if: steps.release-signing.outputs.configured == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="admin-app/android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+
+      - name: Yönetim Release APK artifact
+        if: steps.release-signing.outputs.configured == 'true'
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Stagepulse-Usta-Ogretmen-Yonetim-Android-Release-${{ steps.version.outputs.name }}
+          path: |
+            admin-app/android/app/build/outputs/apk/release/app-release.apk
+            admin-app/android/app/build/outputs/apk/release/app-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
 
       - name: APK boyutunu doğrula
         shell: bash
@@ -85,7 +140,7 @@ jobs:
           sha256sum "$APK" > "$APK.sha256"
 
       - name: Android yönetim APK artifact
-        uses: actions/upload-artifact@v4
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Stagepulse-Usta-Ogretmen-Yonetim-Android-${{ steps.version.outputs.name }}
           path: |
@@ -99,7 +154,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: 3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -122,7 +177,7 @@ jobs:
           }
           "name=$($desktopVersion.Groups[1].Value)" >> $env:GITHUB_OUTPUT
 
-      - uses: actions/setup-python@v5
+      - uses: 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           architecture: x64
@@ -149,7 +204,7 @@ jobs:
           "$hash  $(Split-Path -Leaf $exe)" | Out-File -Encoding ascii "$exe.sha256"
 
       - name: Windows yönetim EXE artifact
-        uses: actions/upload-artifact@v4
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Stagepulse-Usta-Ogretmen-Yonetim-Windows-${{ steps.version.outputs.name }}
           path: |

@@ -22,7 +22,7 @@ MANIFEST = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
 errors = []
 DYNAMICS_CONTROLS = ("compThreshold", "compRatio", "compPlayA", "compPlayB", "gateThreshold", "gateRange", "gatePlayA", "gatePlayB")
 
-for p in (HTML, UI / "app.js", UI / "style.css", UI / "rta_math.js", UI / "acoustic_math.js", UI / "first_party_tools.js", UI / "advanced_modules.js", UI / "stereo_scope.js", MAIN, MANIFEST, DOC_LIST):
+for p in (HTML, UI / "app.js", UI / "style.css", UI / "rta_math.js", UI / "acoustic_math.js", UI / "first_party_tools.js", UI / "advanced_modules.js", UI / "stereo_scope.js", UI / "secure_markdown.js", MAIN, ROOT / "android" / "app" / "src" / "main" / "java" / "com" / "stagepulse" / "sesmerkezi" / "SecurityContract.kt", MANIFEST, DOC_LIST):
     if not p.is_file():
         errors.append("Zorunlu dosya eksik: " + str(p.relative_to(ROOT)))
 
