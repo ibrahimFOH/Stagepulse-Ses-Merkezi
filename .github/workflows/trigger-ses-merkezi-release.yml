@@ -8,6 +8,12 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      allow_release:
+        description: "Stagepulse-Releases deposuna yayın gönderimini ayrıca onayla"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +25,8 @@ concurrency:
 
 jobs:
   trigger-release:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_branch == 'main') }}
+    # Local CI stays active. Cross-repository release dispatch requires explicit manual approval.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_release == true }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
     timeout-minutes: 8
