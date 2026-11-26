@@ -1,6 +1,3 @@
-undefined
-
-
 def test_curriculum_quiz_uses_five_questions_and_fisher_yates_on_both_platforms():
     repo = ROOT.parent
     win = (ROOT / "ui/app.js").read_text("utf-8")
