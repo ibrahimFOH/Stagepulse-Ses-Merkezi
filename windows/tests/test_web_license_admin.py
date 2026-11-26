@@ -45,8 +45,8 @@ def test_new_admin_actions_are_owner_guarded_and_license_scoped():
 
 
 def test_session_device_identity_migration_adds_column_before_index():
-    migration = (ROOT / "supabase/migrations/20261122160702_sesm_session_device_identity_audit.sql").read_text("utf-8")
-    table = (ROOT / "supabase/migrations/20261112194947_sesm_admin_center_session_events.sql").read_text("utf-8")
+    migration = (ROOT.parent / "supabase/migrations/20261122160702_sesm_session_device_identity_audit.sql").read_text("utf-8")
+    table = (ROOT.parent / "supabase/migrations/20261112194947_sesm_admin_center_session_events.sql").read_text("utf-8")
     assert "create table if not exists public.sesm_session_events" in table
     add_column = migration.index("add column if not exists device_hash text")
     create_index = migration.index("sesm_session_events_device_lookup_idx")

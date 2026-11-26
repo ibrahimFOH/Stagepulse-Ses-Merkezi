@@ -28,7 +28,7 @@ def test_ai_catalog_allows_only_ollama_and_groq_without_persisting_keys():
 
 
 def test_commercial_license_backend_is_server_only_and_teacher_progress_guarded():
-    migration = (ROOT / 'supabase/migrations/20261031184941_ses_merkezi_license_core.sql').read_text('utf-8').lower()
+    migration = (ROOT.parent / 'supabase/migrations/20261031184941_ses_merkezi_license_core.sql').read_text('utf-8').lower()
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
     for table in ('sesm_license_keys', 'sesm_activations', 'sesm_students', 'sesm_progress', 'sesm_audit_events'):
         assert f'create table if not exists public.{table}' in migration
@@ -163,11 +163,12 @@ def test_private_source_actions_are_scoped_and_manually_runnable():
     assert 'push:' in windows
     admin_build = (ROOT.parent / '.github/workflows/build-admin-apps.yml').read_text('utf-8')
     assert 'assembleDebug' in admin_build and 'PyInstaller' in admin_build
+    assert 'push:' in android and 'workflow_dispatch:' in android
+    assert 'workflow_run:' not in android
+    assert "github.event.workflow_run.conclusion == 'success'" not in android
     assert 'workflow_run:' in release and 'workflow_dispatch:' in release
-    assert 'workflows: ["Stagepulse Windows EXE kalite ve derleme"]' in android
-    assert "github.event.workflow_run.conclusion == 'success'" in android
     assert 'workflows: ["Android kalite ve testler"]' in release
-    assert "github.event.workflow_run.event == 'workflow_run'" in release
+    assert "if: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_release == true }}" in release
     assert 'types: [completed]' in release
 
 def test_stagepulse_release_version_is_consistent_across_platforms():
@@ -243,7 +244,7 @@ def test_ses_merkezi_uses_one_license_scope_without_bundle_picker():
     html = (ROOT / 'ui/index.html').read_text('utf-8')
     ui = (ROOT / 'ui/app.js').read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
-    migration = (ROOT / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
+    migration = (ROOT.parent / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
 
     assert 'licenseBundle' not in html
     assert 'licenseBundle' not in ui
@@ -254,7 +255,7 @@ def test_ses_merkezi_uses_one_license_scope_without_bundle_picker():
 
 def test_device_revoke_is_atomic_and_inactive_bindings_can_transfer():
     migration = (
-        ROOT / 'supabase/migrations/20261107025908_sesm_device_transfer_after_revoke.sql'
+        ROOT.parent / 'supabase/migrations/20261107025908_sesm_device_transfer_after_revoke.sql'
     ).read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
 
@@ -283,7 +284,7 @@ def test_live_measurement_controls_are_exposed_with_explicit_limits():
 
 
 def test_full_package_bank_transfer_requires_owner_approval_and_server_license_creation():
-    migration = (ROOT / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
+    migration = (ROOT.parent / 'supabase/migrations/20261107143016_sesm_full_package_store_and_purchase_requests.sql').read_text('utf-8')
     edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
 
     assert "product_code text not null default 'full_package' check (product_code = 'full_package')" in migration
@@ -301,7 +302,7 @@ def test_full_package_bank_transfer_requires_owner_approval_and_server_license_c
 def test_manual_full_package_license_generation_is_owner_only_and_atomic():
     desktop_edge = (ROOT / 'supabase/functions/ses-merkezi-desktop/index.ts').read_text('utf-8')
     core_edge = (ROOT / 'supabase/functions/license-core/index.ts').read_text('utf-8')
-    migration = (ROOT / 'supabase/migrations/20261108192450_sesm_manual_license_use_core_sync_trigger.sql').read_text('utf-8')
+    migration = (ROOT.parent / 'supabase/migrations/20261108192450_sesm_manual_license_use_core_sync_trigger.sql').read_text('utf-8')
 
     direct_create = desktop_edge[desktop_edge.index('if (action === "license_create")'):]
     direct_create = direct_create[:direct_create.index('if (action === "license_payment_update")')]
