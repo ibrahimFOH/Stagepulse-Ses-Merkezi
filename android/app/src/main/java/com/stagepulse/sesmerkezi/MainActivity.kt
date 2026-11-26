@@ -83,7 +83,7 @@ class MainActivity : Activity() {
     private var pendingInstallerPermissionRequest = false
     private var pendingUpdateManifest: MobileUpdateManifest? = null
     private fun deliverRuntimePermissionResult(callbackId: String, granted: Boolean, message: String = "") {
-        if (!callbackId.matches(Regex("[A-Za-z0-9_-]{1,64}"))) return
+        if (!SecurityContract.isValidCallbackId(callbackId)) return
         val script = "window.__stagepulseResolveMediaPermission && window.__stagepulseResolveMediaPermission(" +
             "${JSONObject.quote(callbackId)}, ${granted}, ${JSONObject.quote(message)});"
         runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(script, null) }
@@ -215,7 +215,7 @@ class MainActivity : Activity() {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
-                if (uri.scheme == "https" && uri.host == "appassets.androidplatform.net") return false
+                if (SecurityContract.isTrustedWebAssetOrigin(uri.scheme.orEmpty(), uri.host.orEmpty())) return false
                 if (uri.scheme == "https" || uri.scheme == "http") {
                     return try {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -1223,7 +1223,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun requestRuntimePermission(permission: String, callbackId: String) {
             val allowed = setOf(Manifest.permission.RECORD_AUDIO)
-            if (!callbackId.matches(Regex("[A-Za-z0-9_-]{1,64}")) || permission !in allowed) return
+            if (!SecurityContract.isValidCallbackId(callbackId) || permission !in allowed) return
             runOnUiThread {
                 if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
                     deliverRuntimePermissionResult(callbackId, true)
@@ -1255,13 +1255,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun sendOscMessage(host: String, port: Int, address: String, value: String, valueType: String): String {
             return try {
-                if (!host.matches(Regex("^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$"))) {
-                    throw IllegalArgumentException("OSC hedefi geçerli bir IPv4 adresi olmalı.")
+                if (!SecurityContract.isAllowedOscTarget(host, port)) {
+                    throw IllegalArgumentException("OSC hedefi loopback veya güvenilir özel LAN IPv4 adresi olmalı; port 1–65535 arasında olmalı.")
                 }
                 val target = InetAddress.getByName(host)
-                if (target.address.size != 4 || port !in 1..65535) {
-                    throw IllegalArgumentException("OSC UDP portu 1–65535 arasında olmalı.")
-                }
                 val packet = buildOscPacket(address, value, valueType)
                 DatagramSocket().use { socket ->
                     socket.send(DatagramPacket(packet, packet.size, target, port))
