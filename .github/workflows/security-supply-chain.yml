@@ -96,13 +96,14 @@ jobs:
           severity: CRITICAL,HIGH
           format: sarif
           output: trivy-results.sarif
+          trivyignores: .trivyignore
           exit-code: '0'
 
       - name: Trivy CRITICAL/HIGH bulgularını JSON ile engelle
         shell: bash
         run: |
           set -euo pipefail
-          trivy fs --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --format json --exit-code 0 --output trivy-results.json .
+          trivy fs --ignorefile .trivyignore --scanners vuln,secret,misconfig --severity CRITICAL,HIGH --format json --exit-code 0 --output trivy-results.json .
           python3 - <<'PY'
           import json
           import sys
