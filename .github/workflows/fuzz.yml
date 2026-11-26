@@ -3,11 +3,8 @@ name: Stagepulse Python fuzz testleri
 on:
   push:
     branches: [main]
-    paths:
-      - "windows/core/audio_tools.py"
-      - "fuzz/**"
-      - ".clusterfuzzlite/**"
-      - ".github/workflows/fuzz.yml"
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '41 4 * * 2'
   workflow_dispatch:

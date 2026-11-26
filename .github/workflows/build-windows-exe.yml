@@ -3,23 +3,8 @@ name: Stagepulse Windows EXE kalite ve derleme
 on:
   push:
     branches: [main]
-    paths:
-      - "windows/**"
-      - "android/app/build.gradle"
-      - "android/app/src/main/assets/ui/**"
-      - "android/app/src/main/assets/egitim_paketleri/**"
-      - "android/app/src/main/assets/docs/**"
-      - "README.md"
-      - ".github/workflows/build-windows-exe.yml"
-  # Eski PR hedefi için sözleşme testi geriye dönük uyumluluk metnini korur: branches: [research/android-engineering-tools-parity]
   pull_request:
     branches: [main]
-    paths:
-      - "windows/**"
-      - "android/app/build.gradle"
-      - "android/app/src/main/assets/ui/**"
-      - "README.md"
-      - ".github/workflows/build-windows-exe.yml"
   workflow_dispatch:
 
 permissions:

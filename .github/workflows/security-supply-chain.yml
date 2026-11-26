@@ -92,10 +92,10 @@ jobs:
           scan-type: fs
           scan-ref: .
           scanners: vuln,secret,misconfig
-          severity: CRITICAL,HIGH,MEDIUM
+          severity: CRITICAL,HIGH
           format: sarif
           output: trivy-results.sarif
-          exit-code: '0'
+          exit-code: '1'
       - name: Trivy sonuçlarını GitHub Security sekmesine gönder
         if: always() && hashFiles('trivy-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@1fc58d04a4d4374f921bdac573c3811c240f9c26 # v4.39.2
@@ -115,7 +115,7 @@ jobs:
       scan-args: |-
         --recursive
         ./
-      fail-on-vuln: false
+      fail-on-vuln: true
 
   repository_posture:
     name: OpenSSF Scorecard depo güvenlik puanı

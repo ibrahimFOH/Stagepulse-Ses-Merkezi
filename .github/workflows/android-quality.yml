@@ -3,29 +3,8 @@ name: Android kalite ve testler
 on:
   push:
     branches: [main]
-    paths:
-      - "android/**"
-      - "admin-app/**"
-      - "windows/ui/first_party_tools.js"
-      - "windows/ui/app.js"
-      - "windows/ui/index.html"
-      - "windows/Merkez.py"
-      - "windows/EXE_OLUSTUR.ps1"
-      - "windows/setup/**"
-      - "windows/supabase/functions/**"
-      - "windows/supabase/migrations/**"
-      - ".github/workflows/android-quality.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "android/**"
-      - "windows/ui/first_party_tools.js"
-      - "windows/ui/app.js"
-      - "windows/ui/index.html"
-      - "windows/Merkez.py"
-      - "windows/EXE_OLUSTUR.ps1"
-      - "windows/setup/**"
-      - ".github/workflows/android-quality.yml"
   workflow_run:
     workflows: ["Stagepulse Windows EXE kalite ve derleme"]
     types: [completed]

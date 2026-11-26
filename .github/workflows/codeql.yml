@@ -1,16 +1,10 @@
-name: Android CodeQL güvenlik analizi
+name: Stagepulse çok dilli CodeQL güvenlik analizi
 
 on:
   push:
     branches: [main]
-    paths:
-      - "android/**"
-      - ".github/workflows/codeql.yml"
   pull_request:
     branches: [main]
-    paths:
-      - "android/**"
-      - ".github/workflows/codeql.yml"
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
@@ -24,7 +18,7 @@ concurrency:
 
 jobs:
   analyze:
-    name: CodeQL / Android Java-Kotlin
+    name: CodeQL / Android + Python + JavaScript
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -61,7 +55,7 @@ jobs:
       - name: CodeQL başlat
         uses: github/codeql-action/init@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
         with:
-          languages: java-kotlin
+          languages: java-kotlin,python,javascript-typescript
           queries: security-extended
           build-mode: manual
 
@@ -71,7 +65,7 @@ jobs:
       - name: CodeQL analizini tamamla ve GitHub güvenlik uyarılarını yayımla
         uses: github/codeql-action/analyze@a3d1b77a1ba1550fbb5c74db1dc3a11f4a481126 # v3.39.2
         with:
-          category: "/language:java-kotlin"
+          category: "/language:multi"
           output: codeql-results
 
       - name: CodeQL SARIF raporunu sakla

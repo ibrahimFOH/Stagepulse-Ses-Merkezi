@@ -3,9 +3,8 @@ name: Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE
 on:
   push:
     branches: [main]
-    paths:
-      - "admin-app/**"
-      - ".github/workflows/build-admin-apps.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
