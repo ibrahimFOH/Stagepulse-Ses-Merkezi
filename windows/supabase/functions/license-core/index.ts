@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isOwner } from "../../../../shared/contracts/owner_policy.ts";
 
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -61,14 +62,7 @@ async function getUser(req: Request) {
   return error || !data.user ? null : data.user;
 }
 async function requireOwner(userId: string) {
-  const { data, error } = await db.from("org_memberships")
-    .select("role:org_roles!org_memberships_role_id_fkey(code,is_admin_role)")
-    .eq("user_id", userId).eq("active", true);
-  if (error) throw new Error("OWNER_ROLE_LOOKUP_FAILED");
-  return (data ?? []).some((row: any) => {
-    const role = Array.isArray(row.role) ? row.role[0] : row.role;
-    return role?.code === "owner" && role?.is_admin_role === true;
-  });
+  return await isOwner(db, userId);
 }
 async function rateLimited(key: string, max: number) {
   try {

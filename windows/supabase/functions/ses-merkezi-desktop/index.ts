@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { soleOwnerUserId } from "../../../../shared/contracts/owner_policy.ts";
 
 const MODULES = new Set(["frequency", "ear", "calculators", "protocol", "acoustics", "rta", "mixer", "wav", "lufs", "cues", "checklists", "docs"]);
 const APP_URL = "https://stagepulse.com.tr";
@@ -38,16 +39,7 @@ function issueLicenseKey() {
   return "SP-SM-" + groups.join("-");
 }
 async function getOwnerUserId(): Promise<string | null> {
-  const { data: memberships, error } = await admin.from("org_memberships")
-    .select("user_id, role:org_roles!org_memberships_role_id_fkey(code,is_admin_role,active)")
-    .eq("active", true);
-  if (error) return null;
-  const ownerIds = [...new Set((memberships ?? []).filter((member: any) => {
-    const raw = member.role;
-    const role = Array.isArray(raw) ? raw[0] : raw;
-    return !!member.user_id && role?.code === "owner" && role?.is_admin_role === true && role?.active === true;
-  }).map((member: any) => String(member.user_id)))];
-  return ownerIds.length === 1 ? ownerIds[0] : null;
+  return await soleOwnerUserId(admin);
 }
 async function requireUser(req: Request) {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
@@ -62,8 +54,9 @@ async function getRole(userId: string) {
   if (ownerId && ownerId === userId) return "owner";
   // Student access requires an active enrollment AND a paid, active, unexpired license.
   // A refunded/unpaid license must not retain cloud progress privileges from an old enrollment.
-  const { data: student } = await admin.from("sesm_students").select("user_id, license_id, is_active")
-    .eq("user_id", userId).eq("is_active", true).maybeSingle();
+  const { data: student } = await admin.from("sesm_students")
+    .select("user_id, license_id, is_active, application_status")
+    .eq("user_id", userId).eq("is_active", true).eq("application_status", "approved").maybeSingle();
   if (!student) return "guest";
   const { data: lic } = await admin.from("sesm_license_keys")
     .select("is_active, payment_status, expires_at").eq("id", student.license_id).maybeSingle();
@@ -71,7 +64,17 @@ async function getRole(userId: string) {
   return paidAndValid ? "student" : "guest";
 }
 async function audit(actor: string, action: string, subject?: string | null, licenseId?: string | null, details: Record<string, unknown> = {}) {
-  await admin.from("sesm_audit_events").insert({ actor_user_id: actor, action, subject_user_id: subject ?? null, license_id: licenseId ?? null, details });
+  const { error } = await admin.from("sesm_audit_events").insert({
+    actor_user_id: actor,
+    action,
+    subject_user_id: subject ?? null,
+    license_id: licenseId ?? null,
+    details,
+  });
+  if (error) {
+    console.error("Ses Merkezi audit write failed", error.message);
+    throw new Error("AUDIT_WRITE_FAILED");
+  }
 }
 function trialStatus(row: any, now = Date.now()) {
   if (row.revoked) return { active: false, reason: "trial_revoked", remaining_seconds: 0, started_at: row.started_at, expires_at: row.expires_at };
@@ -576,7 +579,15 @@ Deno.serve(async (req: Request) => {
         || !["pending", "approved", "rejected"].includes(applicationStatus)) {
         return fail("STUDENT_APPLICATION_DATA_INVALID", 400);
       }
-      const { data: updated, error: updateError } = await admin.rpc("sesm_review_student_application", {
+      const reviewClient = createClient(
+        supabaseUrl,
+        Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "",
+        {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+          auth: { persistSession: false, autoRefreshToken: false },
+        },
+      );
+      const { data: updated, error: updateError } = await reviewClient.rpc("sesm_review_student_application", {
         p_student_user_id: studentId,
         p_owner_user_id: user.id,
         p_application_status: applicationStatus,
@@ -588,7 +599,8 @@ Deno.serve(async (req: Request) => {
         if (reason.includes("STUDENT_EMAIL_NOT_VERIFIED")) return fail("STUDENT_EMAIL_NOT_VERIFIED", 409);
         if (reason.includes("STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED")) return fail("STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED", 409);
         if (reason.includes("STUDENT_HAS_LINKED_LICENSE")) return fail("STUDENT_HAS_LINKED_LICENSE", 409);
-        if (reason.includes("FORBIDDEN_OWNER_ONLY")) return fail("FORBIDDEN_OWNER_ONLY", 403);
+        if (reason.includes("FORBIDDEN_OWNER_ONLY") || reason.includes("FORBIDDEN_ACTOR_MISMATCH"))
+          return fail("FORBIDDEN_OWNER_ONLY", 403);
         console.error("Atomic student application review failed", updateError?.message ?? "missing student");
         return fail("STUDENT_APPLICATION_UPDATE_FAILED", 500);
       }
@@ -864,13 +876,12 @@ Deno.serve(async (req: Request) => {
       const licenseId = String(body.license_id ?? "").trim();
       const paymentStatus = String(body.payment_status ?? "");
       if (!licenseId || !["paid", "unpaid", "refunded"].includes(paymentStatus)) return fail("LICENSE_PAYMENT_DATA_INVALID", 400);
-      if (paymentStatus === "paid" && Deno.env.get("STAGEPULSE_SALES_ENABLED") !== "true") {
-        const { data: existingLicense, error: lookupError } = await admin.from("sesm_license_keys")
-          .select("payment_method").eq("id", licenseId).eq("created_by", user.id).maybeSingle();
-        if (lookupError) return fail("LICENSE_PAYMENT_LOOKUP_FAILED", 500);
-        if (!existingLicense) return fail("LICENSE_NOT_FOUND", 404);
-        if (existingLicense.payment_method !== "cash") return fail("SALES_TEMPORARILY_DISABLED", 403);
-      }
+      const { data: existingLicense, error: lookupError } = await admin.from("sesm_license_keys")
+        .select("id,payment_method").eq("id", licenseId).eq("created_by", user.id).maybeSingle();
+      if (lookupError) return fail("LICENSE_PAYMENT_LOOKUP_FAILED", 500);
+      if (!existingLicense) return fail("LICENSE_NOT_FOUND", 404);
+      if (paymentStatus === "paid" && Deno.env.get("STAGEPULSE_SALES_ENABLED") !== "true"
+          && existingLicense.payment_method !== "cash") return fail("SALES_TEMPORARILY_DISABLED", 403);
       const { data: lic, error } = await admin.rpc("sesm_set_license_payment_status", {
         p_license_id: licenseId,
         p_owner_user_id: user.id,

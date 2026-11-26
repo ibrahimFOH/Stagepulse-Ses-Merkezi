@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { isOwner } from "../../../../shared/contracts/owner_policy.ts";
 const ALLOWED_ORIGINS = new Set<string>([
   "https://stagepulse.com.tr",
   "https://www.stagepulse.com.tr",
@@ -74,12 +75,9 @@ Deno.serve(async (req) => {
     const auth=createClient(url,anon,{auth:{persistSession:false}});
     const {data,error}=await auth.auth.signInWithPassword({email,password});
     if(error||!data.session||!data.user)return jsonError(GENERIC_LOGIN_ERROR,401,headers);
-    const {data:membership,error:me}=await admin.from("org_memberships")
-      .select("active,role:role_id(code,name,tier,is_admin_role)")
-      .eq("user_id",data.user.id).eq("active",true).maybeSingle();
-    const role=Array.isArray((membership as any)?.role)?(membership as any)?.role?.[0]:(membership as any)?.role;
-    if(me||!membership||role?.is_admin_role!==true||role?.active===false)
+    if (!(await isOwner(admin, data.user.id)))
       return jsonError(GENERIC_LOGIN_ERROR,401,headers);
+    const role = "owner";
     return Response.json({session:data.session,user:{
       id:data.user.id,
       username:data.user.user_metadata?.username||login,
