@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isOwner } from "../../../shared/contracts/owner_policy.ts";
+import { validatePdfPath } from "../_shared/pdf_path.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const BUCKET = "sesm-education-pdfs";
@@ -25,31 +27,44 @@ async function caller(req:Request) {
   return data.user;
 }
 async function owner(userId:string) {
-  const {data,error}=await supabase.from("org_memberships")
-    .select("user_id,role:org_roles!org_memberships_role_id_fkey(code,is_admin_role,active)")
-    .eq("user_id",userId).eq("active",true).limit(2);
-  if(error||!data||data.length!==1)return false;
-  const role=Array.isArray(data[0].role)?data[0].role[0]:data[0].role;
-  if(role?.code!=="owner"||role?.is_admin_role!==true||role?.active!==true)return false;
-  const {data:all,error:allError}=await supabase.from("org_memberships")
-    .select("user_id,role:org_roles!org_memberships_role_id_fkey(code,is_admin_role,active)").eq("active",true);
-  if(allError)return false;
-  const ids=[...new Set((all??[]).filter((m:any)=>{const r=Array.isArray(m.role)?m.role[0]:m.role;return r?.code==="owner"&&r?.is_admin_role===true&&r?.active===true;}).map((m:any)=>String(m.user_id)))];
-  return ids.length===1&&ids[0]===userId;
+  return await isOwner(supabase,userId);
 }
 async function student(userId:string) {
-  const {data:s,error}=await supabase.from("sesm_students").select("user_id,license_id,is_active")
-    .eq("user_id",userId).eq("is_active",true).maybeSingle();
+  const {data:s,error}=await supabase.from("sesm_students")
+    .select("user_id,license_id,is_active,application_status")
+    .eq("user_id",userId).eq("is_active",true).eq("application_status","approved").maybeSingle();
   if(error||!s)throw new Error("STUDENT_ACCESS_REQUIRED");
   const {data:l,error:le}=await supabase.from("sesm_license_keys").select("is_active,payment_status,expires_at").eq("id",s.license_id).maybeSingle();
   if(le||!l?.is_active||l.payment_status!=="paid"||(l.expires_at&&Date.parse(l.expires_at)<=Date.now()))throw new Error("STUDENT_LICENSE_REQUIRED");
+}
+async function verifyPdfObject(userId:string,path:string,fileName:string,size:number):Promise<boolean> {
+  if(!validatePdfPath(userId,path,fileName)||!Number.isInteger(size)||size<1||size>52428800)return false;
+  const {data:objects,error:listError}=await supabase.storage.from(BUCKET).list(userId,{search:fileName,limit:20});
+  if(listError)return false;
+  const object=(objects??[]).find((entry:any)=>entry.name===fileName);
+  if(!object)return false;
+  const metadata=object.metadata??{};
+  if(String(metadata.mimetype??"").toLowerCase()!=="application/pdf"||Number(metadata.size)!==size)return false;
+  const {data:blob,error:downloadError}=await supabase.storage.from(BUCKET).download(path);
+  if(downloadError||!blob||blob.size!==size||String(blob.type??"").toLowerCase()!=="application/pdf")return false;
+  const prefix=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+  return new TextDecoder().decode(prefix)==="%PDF-";
 }
 async function ownedExam(id:string,uid:string) {
   const {data,error}=await supabase.from("sesm_exams").select("id").eq("id",id).eq("created_by",uid).maybeSingle();
   if(error||!data)throw new Error("EXAM_NOT_FOUND");
 }
 async function audit(uid:string,action:string,subject:string|null,details:Record<string,unknown>={}) {
-  await supabase.from("sesm_audit_events").insert({actor_user_id:uid,action,subject_user_id:subject,details:{area:"education_admin",...details}});
+  const {error}=await supabase.from("sesm_audit_events").insert({
+    actor_user_id:uid,
+    action,
+    subject_user_id:subject,
+    details:{area:"education_admin",...details},
+  });
+  if(error) {
+    console.error("Education audit write failed",error.message);
+    throw new Error("AUDIT_WRITE_FAILED");
+  }
 }
 Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS")return new Response("ok",{status:204,headers:headers(req)});
@@ -96,7 +111,20 @@ Deno.serve(async(req:Request)=>{
       const created=await supabase.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{display_name:name,role:"student",created_by_admin:true}});
       if(created.error||!created.data.user)return bad(req,(created.error?.message??"").toLowerCase().includes("already")?"STUDENT_EMAIL_EXISTS":"STUDENT_CREATE_FAILED",409);
       const id=created.data.user.id;
-      const {error:ie}=await supabase.from("sesm_students").insert({user_id:id,teacher_user_id:user.id,license_id:licenseId,email,display_name:name,is_active:true});
+      const confirmedAt=created.data.user.email_confirmed_at??new Date().toISOString();
+      const {error:ie}=await supabase.from("sesm_students").upsert({
+        user_id:id,
+        teacher_user_id:user.id,
+        license_id:licenseId,
+        email,
+        display_name:name,
+        is_active:true,
+        application_status:"approved",
+        email_verified_at:confirmedAt,
+        reviewed_at:new Date().toISOString(),
+        reviewed_by:user.id,
+        application_note:"Owner tarafından yönetici panelinden oluşturuldu.",
+      },{onConflict:"user_id"});
       if(ie){await supabase.auth.admin.deleteUser(id);throw new Error("STUDENT_PROFILE_CREATE_FAILED");}
       await audit(user.id,"student_created",id,{email,display_name:name,license_id:licenseId});
       return send(req,{ok:true,student:{user_id:id,email,display_name:name,license_id:licenseId}},201);
@@ -152,7 +180,8 @@ Deno.serve(async(req:Request)=>{
       if(action==="exam_delete"){const r=await supabase.from("sesm_exams").delete().eq("id",id).eq("created_by",user.id);if(r.error)throw new Error("EXAM_DELETE_FAILED");await audit(user.id,"exam_deleted",null,{exam_id:id});return send(req,{ok:true});}
       const publish=b.published===true;
       if(publish){const q=await supabase.from("sesm_questions").select("id",{count:"exact",head:true}).eq("exam_id",id);if(q.error)throw q.error;if((q.count??0)<1)return bad(req,"EXAM_HAS_NO_QUESTIONS",409);}
-      const r=await supabase.from("sesm_exams").update({is_published:publish,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).select().single();
+      const r=await supabase.from("sesm_exams").update({is_published:publish,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()})
+        .eq("id",id).eq("created_by",user.id).select().single();
       if(r.error)throw new Error("EXAM_PUBLISH_FAILED");await audit(user.id,publish?"exam_published":"exam_unpublished",null,{exam_id:id});return send(req,{ok:true,exam:r.data});
     }
     if(action==="questions_list"){
@@ -236,10 +265,8 @@ Deno.serve(async(req:Request)=>{
     }
     if(action==="document_register"){
       const title=text(b.title,180),description=text(b.description,3000),category=text(b.category,80)||"genel",path=text(b.storage_path,500),file=text(b.file_name,255),size=Number(b.file_size);
-      if(title.length<2||!path.startsWith(user.id+"/")||!file.toLowerCase().endsWith(".pdf")||!Number.isInteger(size)||size<1||size>52428800)return bad(req,"DOCUMENT_INPUT_INVALID",400);
-      const folder=path.split("/").slice(0,-1).join("/"),name=path.split("/").at(-1);
-      const objects=await supabase.storage.from(BUCKET).list(folder,{search:name,limit:100});
-      if(objects.error||!(objects.data??[]).some((x:any)=>x.name===name))return bad(req,"DOCUMENT_FILE_NOT_FOUND",404);
+      if(title.length<2||!validatePdfPath(user.id,path,file)||!Number.isInteger(size)||size<1||size>52428800)return bad(req,"DOCUMENT_INPUT_INVALID",400);
+      if(!(await verifyPdfObject(user.id,path,file,size)))return bad(req,"DOCUMENT_FILE_INVALID",400);
       const r=await supabase.from("sesm_education_documents").insert({title,description,category,storage_path:path,file_name:file,file_size:size,mime_type:"application/pdf",uploaded_by:user.id,version:1,is_published:false}).select().single();
       if(r.error)throw new Error("DOCUMENT_REGISTER_FAILED");await audit(user.id,"education_document_uploaded",null,{document_id:r.data.id,title,file_name:file});return send(req,{ok:true,document:r.data},201);
     }
@@ -251,7 +278,8 @@ Deno.serve(async(req:Request)=>{
 
     if(action==="document_replace"){
       const id=text(b.document_id,80),path=text(b.storage_path,500),file=text(b.file_name,255),size=Number(b.file_size);
-      if(!id||!path.startsWith(user.id+"/")||!file.toLowerCase().endsWith(".pdf")||!Number.isInteger(size)||size<1||size>52428800)return bad(req,"DOCUMENT_INPUT_INVALID",400);
+      if(!id||!validatePdfPath(user.id,path,file)||!Number.isInteger(size)||size<1||size>52428800)return bad(req,"DOCUMENT_INPUT_INVALID",400);
+      if(!(await verifyPdfObject(user.id,path,file,size)))return bad(req,"DOCUMENT_FILE_INVALID",400);
       const doc=await supabase.from("sesm_education_documents").select("id,storage_path,version").eq("id",id).maybeSingle();
       if(doc.error||!doc.data)return bad(req,"DOCUMENT_NOT_FOUND",404);
       const parts=path.split("/"),folder=parts.slice(0,-1).join("/"),name=parts.at(-1);
@@ -275,8 +303,12 @@ Deno.serve(async(req:Request)=>{
     }
     if(action==="document_publish"){
       const id=text(b.document_id,80),publish=b.published===true;if(!id)return bad(req,"DOCUMENT_NOT_FOUND",404);
-      const doc=await supabase.from("sesm_education_documents").select("id,storage_path").eq("id",id).maybeSingle();if(doc.error||!doc.data)return bad(req,"DOCUMENT_NOT_FOUND",404);
-      if(publish){const parts=doc.data.storage_path.split("/"),folder=parts.slice(0,-1).join("/"),name=parts.at(-1);const files=await supabase.storage.from(BUCKET).list(folder,{search:name,limit:100});if(files.error||!(files.data??[]).some((x:any)=>x.name===name))return bad(req,"DOCUMENT_FILE_NOT_FOUND",404);}
+      const doc=await supabase.from("sesm_education_documents")
+        .select("id,storage_path,file_name,file_size,uploaded_by").eq("id",id).maybeSingle();
+      if(doc.error||!doc.data)return bad(req,"DOCUMENT_NOT_FOUND",404);
+      if(publish&&(doc.data.uploaded_by!==user.id||!(await verifyPdfObject(
+        user.id,doc.data.storage_path,doc.data.file_name,Number(doc.data.file_size)
+      ))))return bad(req,"DOCUMENT_FILE_INVALID",400);
       const r=await supabase.from("sesm_education_documents").update({is_published:publish,published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).select().single();
       if(r.error)throw new Error("DOCUMENT_PUBLISH_FAILED");await audit(user.id,publish?"education_document_published":"education_document_unpublished",null,{document_id:id});return send(req,{ok:true,document:r.data});
     }

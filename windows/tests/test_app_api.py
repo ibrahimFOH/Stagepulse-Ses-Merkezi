@@ -848,7 +848,10 @@ def test_student_application_lifecycle_and_phone_license_are_wired():
 
     assert 'if (action === "student_application_update")' in edge
     assert 'p_application_status: applicationStatus' in edge
-    assert 'admin.rpc("sesm_review_student_application"' in edge
+    assert "const reviewClient = createClient(" in edge
+    assert 'global: { headers: { Authorization: `Bearer ${token}` } }' in edge
+    assert 'reviewClient.rpc("sesm_review_student_application"' in edge
+    assert 'admin.rpc("sesm_review_student_application"' not in edge
     assert 'sesm_try_link_manual_license' in (root / "supabase" / "migrations" / "20261118151457_sesm_atomic_owner_student_application_review.sql").read_text(encoding="utf-8")
     assert "v_application_status<>'approved'" in (root / "supabase" / "migrations" / "20261118151457_sesm_atomic_owner_student_application_review.sql").read_text(encoding="utf-8")
     assert 'email_verified_at' in edge
