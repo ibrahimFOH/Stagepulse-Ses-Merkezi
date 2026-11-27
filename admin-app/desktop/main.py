@@ -10,7 +10,7 @@ from pathlib import Path
 
 import webview
 
-APP_VERSION = "4.1.6"
+APP_VERSION = "4.1.7"
 HOST = "127.0.0.1"
 
 
