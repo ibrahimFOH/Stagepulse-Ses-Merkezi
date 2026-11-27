@@ -46,9 +46,9 @@ Kaynak sürümü 4.1.7 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağa
 | Bileşen | Kaynak sürümü | Sürümün yönetildiği yer |
 |---|---:|---|
 | Windows Ses Merkezi | 4.1.7 | windows/Merkez.py ve windows/EXE_OLUSTUR.ps1 |
-| Android Ses Merkezi | 4.1.7 (40106) | android/app/build.gradle |
+| Android Ses Merkezi | 4.1.7 (40107) | android/app/build.gradle |
 | Yönetici erişimi (ana uygulama) | 4.1.7 | Ana uygulamanın kimlik doğrulama ve yetki kontrolü |
-| Bağımsız Android Yönetim | 4.1.7 (40106) | admin-app/android/app/build.gradle |
+| Bağımsız Android Yönetim | 4.1.7 (40107) | admin-app/android/app/build.gradle |
 | Bağımsız Windows Yönetim | 4.1.7 | admin-app/desktop/main.py |
 
 4.1.7 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK ve Windows EXE/MSIX doğrulama artifact'ları üretir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
@@ -140,7 +140,7 @@ Windows EXE üretim adımları windows/README_TR.md ve windows/EXE_OLUSTUR.ps1 i
 
 ## CI ve yayın süreci
 
-Android kalite, yönetim APK/EXE, Windows EXE, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.7 / 40106 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
+Android kalite, yönetim APK/EXE, Windows EXE, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.7 / 40107 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
 
 Kaynak depodaki CI artifact'ları test/inceleme çıktısıdır. Stagepulse-Releases deposuna çapraz depo gönderimi ayrı ve açık manuel allow_release=true onayı gerektirir; kaynak depoya push yapılması tek başına GitHub Release etiketi, indirme manifesti veya Stagepulse web sitesini güncellemez.
 
