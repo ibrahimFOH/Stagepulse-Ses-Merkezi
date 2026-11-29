@@ -128,6 +128,9 @@ def test_loopback_server_serves_ui_and_student_pdf_but_not_python_source():
             html = response.read()
             assert response.status == 200
             assert b'Canl' in html
+            csp = response.headers.get('Content-Security-Policy', '')
+            assert "frame-src 'self'" in csp
+            assert "frame-ancestors 'self'" in csp
         with urlopen(base + '/egitim_paketleri/01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf', timeout=3) as response:
             assert response.status == 200
             pdf_bytes = response.read()
