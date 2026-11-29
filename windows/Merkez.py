@@ -29,8 +29,8 @@ from urllib.error import HTTPError, URLError
 from core.acoustic_api import AcousticAnalysisApi
 
 APP_NAME = "Stagepulse Ses Mühendisliği Merkezi"
-# 4.1.7: release metadata synchronized across platforms
-APP_VERSION = "4.1.7"
+# 4.1.8: release metadata synchronized across platforms
+APP_VERSION = "4.1.8"
 SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
 WEBSITE_URL = "https://stagepulse.com.tr"
@@ -1274,7 +1274,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Permissions-Policy", "camera=(), geolocation=(), payment=()")
-        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: http://127.0.0.1:11434 http://localhost:11434 https://*.supabase.co wss://*.supabase.co https://api.groq.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: http://127.0.0.1:11434 http://localhost:11434 https://*.supabase.co wss://*.supabase.co https://api.groq.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
         super().end_headers()
 
     def _allowed_resource(self, request_path: str) -> bool:
