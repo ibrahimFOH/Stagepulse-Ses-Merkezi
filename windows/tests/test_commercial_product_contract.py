@@ -167,8 +167,9 @@ def test_private_source_actions_are_scoped_and_manually_runnable():
     assert 'workflow_run:' not in android
     assert "github.event.workflow_run.conclusion == 'success'" not in android
     assert 'workflow_run:' in release and 'workflow_dispatch:' in release
-    assert 'workflows: ["Android kalite ve testler"]' in release
-    assert "if: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_release == true }}" in release
+    assert 'workflows: ["Android kalite ve testler", "Stagepulse Windows EXE kalite ve derleme", "Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE"]' in release
+    assert "github.event_name == 'workflow_dispatch' && inputs.allow_release == true" in release
+    assert "github.event_name == 'workflow_run'" in release
     assert 'types: [completed]' in release
 
 def test_stagepulse_release_version_is_consistent_across_platforms():
