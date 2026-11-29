@@ -52,8 +52,8 @@ jobs:
           runs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_RUN_HEAD&per_page=100" --jq '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") | .name' | sort -u)"
           required=(
             "Android kalite ve testler"
-            "Windows EXE kalite/build"
-            "Usta Öğretmen Admin APK + EXE"
+            "Stagepulse Windows EXE kalite ve derleme"
+            "Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE"
           )
           for workflow in "${required[@]}"; do
             if ! grep -Fqx -- "$workflow" <<< "$runs"; then
