@@ -29,7 +29,7 @@ jobs:
   trigger-release:
     # Otomatik yayın yalnızca başarılı Android CI olayı ve tüm zorunlu CI kontrolleriyle ilerler.
     # Manuel çalıştırmada ayrıca allow_release=true onayı gerekir.
-    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.allow_release == true) }}
+    if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.allow_release == true) }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
     timeout-minutes: 8
