@@ -1,7 +1,8 @@
 name: Stagepulse Ses Merkezi ana dal kararlı yayın tetikleyicisi
 
 on:
-  # Stable yayın, ana dal Windows derlemesi, PDF üretimi ve öğrenci Android APK testleri başarılı olduktan sonra başlar.
+  # Android kalite/test workflow'u tamamlandığında tetiklenir.
+  # Yayın işi; Android, Windows ve yönetici uygulaması CI kontrolleri başarılıysa ilerler.
   # Derleme commit'inin ana dal atası olması ve sonrasında uygulama kaynaklarının değişmemesi doğrulanır.
   workflow_run:
     workflows: ["Android kalite ve testler"]
@@ -17,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ses-merkezi-auto-release
@@ -25,8 +27,9 @@ concurrency:
 
 jobs:
   trigger-release:
-    # Local CI stays active. Cross-repository release dispatch requires explicit manual approval.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_release == true }}
+    # Otomatik yayın yalnızca başarılı Android CI olayı ve tüm zorunlu CI kontrolleriyle ilerler.
+    # Manuel çalıştırmada ayrıca allow_release=true onayı gerekir.
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.allow_release == true) }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -37,6 +40,28 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_ref || 'main' }}
           fetch-depth: 0
+
+      - name: Zorunlu ana dal CI kontrollerinin tamamını doğrula
+        if: ${{ github.event_name == 'workflow_run' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          runs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_RUN_HEAD&per_page=100" --jq '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") | .name' | sort -u)"
+          required=(
+            "Android kalite ve testler"
+            "Windows EXE kalite/build"
+            "Usta Öğretmen Admin APK + EXE"
+          )
+          for workflow in "${required[@]}"; do
+            if ! grep -Fqx -- "$workflow" <<< "$runs"; then
+              echo "::error::Zorunlu CI başarılı değil veya bulunamadı: $workflow (commit $SOURCE_RUN_HEAD)"
+              exit 1
+            fi
+            echo "CI_OK $workflow"
+          done
 
       - name: Yayın deposu erişim anahtarını doğrula
         shell: bash
