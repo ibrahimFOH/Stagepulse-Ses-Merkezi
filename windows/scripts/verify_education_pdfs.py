@@ -207,6 +207,12 @@ def main() -> int:
                 nonempty = sum(bool(value) for value in page_texts)
                 if nonempty / doc.page_count < 0.80:
                     errors.append(f"Tamamlayıcı PDF metin içermeyen sayfa oranı yüksek: {name} ({nonempty}/{doc.page_count})")
+                visual_page = doc[-1]
+                visual_text = normalized(visual_page.get_text("text"))
+                if normalized("GÖRSEL REFERANS / VISUAL REFERENCE") not in visual_text:
+                    errors.append(f"Tamamlayıcı PDF'nin konuya özel görsel referans sayfası eksik: {name}")
+                if len(visual_page.get_drawings()) < 12:
+                    errors.append(f"Tamamlayıcı PDF'nin vektör şema çizimleri yetersiz: {name}")
                 full_text = normalized("\\n".join(page_texts))
                 if normalized("ÖĞRENCİ SÜRÜMÜ") not in full_text:
                     errors.append(f"Tamamlayıcı PDF öğrenci sürümü işaretini taşımıyor: {name}")
