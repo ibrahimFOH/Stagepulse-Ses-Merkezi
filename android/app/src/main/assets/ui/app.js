@@ -307,11 +307,50 @@ function initCurriculumDownloads(){
  const json=$('downloadCurriculumJson'); if(json&&!json.dataset.bound){json.dataset.bound='1';json.addEventListener('click',()=>{const a=document.createElement('a');a.href='/assets/egitim_paketleri/stagepulse_egitim_katalogu_v1.json';a.download='Stagepulse_Egitim_Katalogu.json';document.body.appendChild(a);a.click();a.remove();});}
 
 }
+
+// Stagepulse Academy video lesson library.
+'use strict';
+const STAGEPULSE_VIDEO_CATALOG_PATH = 'video_lessons.json';
+let stagepulseVideoLessons = [];
+let stagepulseSelectedVideoLesson = '';
+function stagepulseVideoEl(id){return document.getElementById(id);}
+function stagepulseVideoSafe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function stagepulseLoadVideoCatalog(){
+ const response=await fetch(STAGEPULSE_VIDEO_CATALOG_PATH,{cache:'no-store'});
+ if(!response.ok)throw new Error('Video kataloğu alınamadı (HTTP '+response.status+').');
+ const catalog=await response.json();
+ if(!catalog||catalog.version!=='1.0.0'||!Array.isArray(catalog.lessons)||catalog.lessons.length!==20)throw new Error('Video kataloğu biçimi geçersiz; 20 ders bekleniyor.');
+ stagepulseVideoLessons=catalog.lessons;stagepulseRenderVideoLessons();
+}
+function stagepulseVideoUrl(lesson){if(!lesson||!lesson.public_url)return '';try{const url=new URL(lesson.public_url);return url.protocol==='https:'&&url.hostname.endsWith('.supabase.co')?url.href:'';}catch(_){return '';}}
+function stagepulseRenderVideoLessons(){
+ const list=stagepulseVideoEl('videoLessonList');if(!list)return;
+ const ready=stagepulseVideoLessons.filter(x=>Boolean(stagepulseVideoUrl(x))).length;
+ const readyNode=stagepulseVideoEl('videoAcademyReadyCount');if(readyNode)readyNode.textContent=ready+' / '+stagepulseVideoLessons.length+' hazır';
+ const count=stagepulseVideoEl('videoAcademyCount');if(count)count.textContent=stagepulseVideoLessons.length+' ders';
+ list.innerHTML=stagepulseVideoLessons.map((lesson,index)=>'<button type="button" class="video-lesson-item'+(lesson.id===stagepulseSelectedVideoLesson?' active':'')+'" data-video-lesson="'+stagepulseVideoSafe(lesson.id)+'"><strong>'+String(index+1).padStart(2,'0')+'. '+stagepulseVideoSafe(lesson.title)+'</strong><small>'+(stagepulseVideoUrl(lesson)?'Oynatılabilir':'Yükleme bekliyor')+'</small></button>').join('');
+ list.querySelectorAll('[data-video-lesson]').forEach(button=>button.addEventListener('click',()=>stagepulseSelectVideoLesson(button.dataset.videoLesson)));
+}
+function stagepulseSelectVideoLesson(id){
+ const lesson=stagepulseVideoLessons.find(x=>x.id===id);if(!lesson)return;stagepulseSelectedVideoLesson=id;
+ const index=stagepulseVideoLessons.indexOf(lesson),url=stagepulseVideoUrl(lesson),player=stagepulseVideoEl('videoLessonPlayer'),status=stagepulseVideoEl('videoLessonStatus');
+ const title=stagepulseVideoEl('videoLessonTitle'),order=stagepulseVideoEl('videoLessonOrder'),duration=stagepulseVideoEl('videoLessonDuration'),description=stagepulseVideoEl('videoLessonDescription');
+ if(title)title.textContent=lesson.title;if(order)order.textContent='DERS '+String(index+1).padStart(2,'0');if(duration)duration.textContent=lesson.duration_seconds?Math.round(lesson.duration_seconds/60)+' dakika':'Tam ders';if(description)description.textContent=lesson.description||'';
+ if(player){player.pause();player.removeAttribute('src');player.load();if(url){player.src=url;player.load();player.onerror=()=>{if(status)status.textContent='Video dosyasına erişilemedi. Storage dosya yolu doğrulanmalı.';};}}
+ if(status)status.textContent=url?'Video hazır. Oynat düğmesine basarak dersi başlat.':'Bu dersin video dosyası henüz Storage üzerine yüklenmedi. Yükleme tamamlanınca aynı ders oynatılabilir hale gelir. Dosya yolu: '+lesson.storage_path;
+ stagepulseRenderVideoLessons();
+}
+function stagepulseInitVideoAcademy(){
+ const retry=stagepulseVideoEl('videoLessonRetry');if(retry)retry.addEventListener('click',()=>{const lesson=stagepulseVideoLessons.find(x=>x.id===stagepulseSelectedVideoLesson);if(lesson)stagepulseSelectVideoLesson(lesson.id);});
+ stagepulseLoadVideoCatalog().then(()=>{if(stagepulseVideoLessons.length)stagepulseSelectVideoLesson(stagepulseVideoLessons[0].id);}).catch(error=>{const status=stagepulseVideoEl('videoLessonStatus');if(status)status.textContent='Video akademi başlatılamadı: '+error.message;});
+}
+
+
 function initShell(){
   const wave=$('heroWave'); if(wave&&!wave.children.length){for(let i=0;i<47;i++){const b=document.createElement('span');b.style.height=(8+Math.abs(Math.sin(i*.47)*Math.cos(i*.17))*34)+'px';wave.appendChild(b);}}
   $('runtimeBadge').innerHTML=`<i></i>${navigator.onLine?'Yerel motor':'Çevrimdışı'}`;
   setStatus('Yerel çalışma alanı hazır.');
-  initCalculators();initAcoustics();initEarTraining();initMixer();initRtaControls();initWav();initLufs();initCues();initChecklists();initStudent();initDocs();initAssistant();initAccount();initAdminCenter();initSettings();
+  stagepulseInitVideoAcademy();initCalculators();initAcoustics();initEarTraining();initMixer();initRtaControls();initWav();initLufs();initCues();initChecklists();initStudent();initDocs();initAssistant();initAccount();initAdminCenter();initSettings();
   try { window.StagepulseFirstPartyTools?.initAll(); }
   catch (error) { console.error('Stagepulse mühendislik araçları başlatılamadı:', error); setStatus('Bazı saha araçları başlatılamadı.'); }
   if(api() || accountApi()) { apiReady=!!api(); initializeNativeData(); }
