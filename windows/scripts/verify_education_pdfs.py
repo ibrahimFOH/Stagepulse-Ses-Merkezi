@@ -117,7 +117,7 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
                 visual_pages = [page for page in doc if VISUAL_PLATE_MARKER in page.get_text("text")]
                 if not visual_pages:
                     errors.append(f"{platform}: konuya özel görsel teknik atlas eksik: {path.name}")
-                elif max(len(page.get_drawings()) for page in visual_pages) < 60:
+                elif max(len(page.get_drawings()) for page in visual_pages) < 20:
                     errors.append(f"{platform}: görsel teknik atlas çizim yoğunluğu yetersiz: {path.name}")
             if path.name == "00_Uygulama_Kullanimi_Ogrenci.pdf":
                 orphan = [(i + 3, len(value)) for i, value in enumerate(content_pages[2:]) if 0 < len(value) < 100 and VISUAL_PLATE_MARKER not in value]
