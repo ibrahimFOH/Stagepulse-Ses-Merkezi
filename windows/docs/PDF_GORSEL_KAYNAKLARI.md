@@ -16,3 +16,7 @@ Bu fotoğraflar 40 PDF'nin konuya özel görsel atlaslarında, model/marka eşde
 - Dante kartı fotoğrafı, genel ağ mimarisi şemasının yerine geçmez.
 - SPL kalibrasyon fotoğrafı, ölçüm cihazının gerçek kalibrasyonunun yapıldığına dair kanıt değildir.
 - IEM rack fotoğrafı, belirli frekans bandı veya Türkiye'deki güncel RF uygunluğunu göstermez.
+
+## PDF içindeki yerleşim
+
+Her kitap için tek bir A4 görsel sayfası üretilir. Sayfa, ilgili ilk konu anlatımının hemen arkasına konur. Ders metinlerinin üzerine görsel bindirilmez; aynı görsel kitabın sonunda ikinci kez tekrarlanmaz. 28 tamamlayıcı kitapta görsel sayfa 4. sayfadır. 09 SPL/dB 3D Görsel Atlası mevcut çok sayfalı harita atlası olarak korunur.

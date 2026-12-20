@@ -92,3 +92,12 @@ GitHub Actions bu üretimi main üzerinde çalıştırır; PDF'lerde fark varsa 
 - Stüdyo teslimleri gerçek DAW oturumu ve ses dosyalarıyla dinleme/QC testinden geçmeli.
 
 Bu kontroller eğitim materyalinin teknik kapsamını tarif eder; otomatik PDF testi fiziksel donanım yeterliliğini kanıtlamaz.
+
+## Tek sayfalık görsel yerleşim standardı
+
+- Her PDF'de konuya özel tek bir A4 görsel sayfası bulunur. Aynı konuya ait görsel, ders sayfasına yarım panel olarak bindirilmez ve kitabın sonuna ikinci kez kopyalanmaz.
+- 00-08 numaralı ana kitaplarda görsel, karşılık gelen ilk konu anlatımı sayfasının hemen arkasına yerleştirilir. 10-12 konsol kitaplarında görsel, ilgili konsolun ilk model/arayüz bölümünü takip eder.
+- 28 tamamlayıcı PDF'de tek fotoğraflı görsel referans sayfası, ilk konu anlatımını takip eden 4. PDF sayfasıdır. İkinci görsel atlas sayfası oluşturulmaz.
+- 09 SPL/dB 3D Görsel Atlası kendi çok sayfalı harita atlasıdır; mevcut harita sayfaları ve fotoğrafları korunur.
+- Sözlük sayfaları tek görsel sayfa kuralına dahil değildir; üç sayfalık terminoloji eki korunur.
+- Otomatik doğrulama her görselin A4 tek sayfa olduğunu, PDF içindeki konumunu, fotoğraf kaynağını, Windows/Android byte eşitliğini ve tekrar eden atlas bulunmadığını denetler.

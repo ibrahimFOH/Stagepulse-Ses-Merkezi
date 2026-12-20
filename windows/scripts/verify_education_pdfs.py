@@ -115,10 +115,29 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
                 errors.append(f"{platform}: üç Unicode-safe teknik sözlük sayfası eksik veya bozuk: {path.name}")
             if path.name != "09_SPL_dB_3D_Gorsel_Atlasi.pdf":
                 visual_pages = [page for page in doc if VISUAL_PLATE_MARKER in page.get_text("text")]
-                if not visual_pages:
-                    errors.append(f"{platform}: konuya özel görsel teknik atlas eksik: {path.name}")
+                if len(visual_pages) != 1:
+                    errors.append(f"{platform}: tam olarak bir görsel teknik sayfa bekleniyor: {path.name} (bulunan={len(visual_pages)})")
                 elif max(len(page.get_drawings()) for page in visual_pages) < 20:
                     errors.append(f"{platform}: görsel teknik atlas çizim yoğunluğu yetersiz: {path.name}")
+                else:
+                    visual_indices = [i for i, page in enumerate(doc) if VISUAL_PLATE_MARKER in page.get_text("text")]
+                    expected_page = {
+                        "00_Uygulama_Kullanimi_Ogrenci.pdf": 3,
+                        "01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf": 4,
+                        "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf": 4,
+                        "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf": 4,
+                        "04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf": 4,
+                        "05_Canli_Ses_Mikseri_Hizli_Basvuru.pdf": 4,
+                        "06_Ogrenci_Uygulama_Formlari.pdf": 4,
+                        "07_Saha_Olcumu_SPL_Raporlama_Egitimi.pdf": 4,
+                        "08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf": 9,
+                        "10_Midas_M32_Live_Uygulamali_Egitim.pdf": 5,
+                        "11_Yamaha_CL5_Uygulamali_Egitim.pdf": 5,
+                        "12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf": 5,
+                    }[path.name]
+                    if len(visual_indices) != 1 or visual_indices[0] + 1 != expected_page:
+                        actual_page = visual_indices[0] + 1 if visual_indices else 0
+                        errors.append(f"{platform}: görsel doğru ders bölümünün hemen arkasında değil: {path.name} (beklenen={expected_page}, bulunan={actual_page})")
                 if visual_pages and not any(page.get_images(full=True) for page in visual_pages):
                     errors.append(f"{platform}: konuya özel atlas sayfasında gerçek ekipman fotoğrafı eksik: {path.name}")
                 if visual_pages and "Wikimedia Commons" not in "\\n".join(page.get_text("text") for page in visual_pages):
@@ -231,17 +250,23 @@ def main() -> int:
                     page for page in doc
                     if normalized("GÖRSEL REFERANS / VISUAL REFERENCE") in normalized(page.get_text("text"))
                 ]
-                if not visual_pages:
-                    errors.append(f"Tamamlayıcı PDF'nin konuya özel görsel referans sayfası eksik: {name}")
+                if len(visual_pages) != 1:
+                    errors.append(f"Tamamlayıcı PDF'de tam olarak bir görsel sayfa bekleniyor: {name} (bulunan={len(visual_pages)})")
                 elif max(len(page.get_drawings()) for page in visual_pages) < 12:
                     errors.append(f"Tamamlayıcı PDF'nin vektör şema çizimleri yetersiz: {name}")
+                visual_indices = [
+                    i for i, page in enumerate(doc)
+                    if normalized("GÖRSEL REFERANS / VISUAL REFERENCE") in normalized(page.get_text("text"))
+                ]
+                if len(visual_indices) == 1 and visual_indices[0] != 3:
+                    errors.append(f"Tamamlayıcı PDF görseli ilk konu sayfasının hemen arkasında değil: {name} (beklenen=4, bulunan={visual_indices[0] + 1})")
                 if visual_pages and not any(page.get_images(full=True) for page in visual_pages):
                     errors.append(f"Tamamlayıcı PDF'nin konuya özel sayfasında ekipman fotoğrafı eksik: {name}")
                 if visual_pages and "Wikimedia Commons" not in "\\n".join(page.get_text("text") for page in visual_pages):
                     errors.append(f"Tamamlayıcı PDF fotoğraf kaynak/lisans bilgisi eksik: {name}")
                 full_text = normalized("\\n".join(page_texts))
-                if not any(VISUAL_PLATE_MARKER in value for value in page_texts):
-                    errors.append(f"Tamamlayıcı PDF konuya özel görsel teknik atlas taşımıyor: {name}")
+                if any(VISUAL_PLATE_MARKER in value for value in page_texts):
+                    errors.append(f"Tamamlayıcı PDF'de ikinci/tekrarlı görsel atlas sayfası var: {name}")
                 glossary_tail = page_texts[-GLOSSARY_PAGE_COUNT:]
                 if len(glossary_tail) != GLOSSARY_PAGE_COUNT or any(GLOSSARY_MARKER not in value for value in glossary_tail):
                     errors.append(f"Tamamlayıcı PDF üç Unicode-safe teknik sözlük sayfası taşımıyor: {name}")

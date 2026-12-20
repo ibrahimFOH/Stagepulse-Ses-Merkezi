@@ -342,29 +342,100 @@ def overlay(kind,title,top,bottom):
     draw(c,kind,x+14,bottom+16,w-28,h-43);text(c,OVERLAY,x+12,bottom+5,4.4,MUTED);c.save();return b.getvalue()
 
 def main():
+    """Her ana PDF'ye tek bir A4 görsel sayfası ekle; ders metnine görsel bindirme."""
     missing=sorted(set(PLANS)-{p.name for p in OUT.glob("*.pdf")})
     if missing:raise FileNotFoundError("Görsel planı eksik PDF: "+", ".join(missing))
-    stats={"pdfs":0,"plates":0,"overlays":0,"existing_atlas":0,"existing_plates":0}
+
+    # 28 tamamlayıcı kitap kendi tek sayfalık fotoğraflı görsel referansını
+    # add_supplemental_visual_pages.py ile alır. Burada ikinci bir görsel eklenmez.
+    supplemental_files={
+        "Allen_Heath_Avantis_Serisi.pdf","Behringer_WING_Serisi.pdf","Dante_Dijital_Ses_Agi.pdf",
+        "DiGiCo_Quantum_Serisi.pdf","DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf",
+        "Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf","Midas_M32_Serisi_M32_M32Live.pdf",
+        "Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf","Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf",
+        "Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf","Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf",
+        "Modul_5_Zaman_Uzay_Efektleri.pdf","Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf",
+        "Modul_7_Mastering_Ve_Yayin_Standartlari.pdf","Mufredat_Ve_Ders_Plani.pdf",
+        "Pratik_Sinav_Uygulama_Testi.pdf","RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+        "SPL_Olcumu_Ve_Cevresel_Gurultu.pdf","Soundcraft_Si_Impact.pdf",
+        "Stageplot_Teknik_Rider_Input_Patch.pdf","Yamaha_CL_Serisi_CL1_CL3_CL5.pdf",
+        "Yamaha_TF_Serisi_TF1_TF3_TF5.pdf","Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf",
+        "Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf","Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf",
+        "Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf","Yeni_Konu_Monitor_Muhendisligi.pdf",
+        "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf",
+    }
+    # Görsel, eşleşen ilk ana ders bölümünün hemen arkasına konur (1-based).
+    insert_after_page={
+        "00_Uygulama_Kullanimi_Ogrenci.pdf":2,
+        "01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf":3,
+        "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf":3,
+        "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf":3,
+        "04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf":3,
+        "05_Canli_Ses_Mikseri_Hizli_Basvuru.pdf":3,
+        "06_Ogrenci_Uygulama_Formlari.pdf":3,
+        "07_Saha_Olcumu_SPL_Raporlama_Egitimi.pdf":3,
+        "08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf":8,
+        "10_Midas_M32_Live_Uygulamali_Egitim.pdf":4,
+        "11_Yamaha_CL5_Uygulamali_Egitim.pdf":4,
+        "12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf":4,
+    }
+
+    stats={"core_pdfs":0,"inserted_one_page_visuals":0,"replaced_old_visuals":0,
+           "supplemental_skipped":0,"existing_atlas":0}
     for name,data in PLANS.items():
-        path=OUT/name;doc=fitz.open(path);kind=data[0]
-        if kind=="existing":
-            if sum(len(p.get_images(full=True)) for p in doc)<6:raise RuntimeError("09 görsel atlasındaki raster görseller eksik.")
-            stats["existing_atlas"]+=1;doc.close();stats["pdfs"]+=1;continue
-        for i in range(2,doc.page_count):
-            page=doc[i];tx=page.get_text("text")
-            if len(tx.strip())<180 or "TERİM SÖZLÜĞÜ" in tx or "GÖRSEL REFERANS / VISUAL REFERENCE" in tx or PLATE in tx or OVERLAY in tx:continue
-            bottoms=[b[3] for b in page.get_text("blocks") if 24<b[1]<800 and b[3]<800 and len(b[4].strip())>3]
-            if not bottoms:continue
-            free_top=max(max(bottoms)+18,355);free_bottom=785
-            if free_bottom-free_top<165:continue
-            k=page_kind(tx,kind);title=tx.strip().splitlines()[0]
-            ov=overlay(k,title,842-free_top,842-free_bottom)
-            if ov:
-                od=fitz.open(stream=ov,filetype="pdf");page.show_pdf_page(page.rect,od,0,overlay=True);od.close();stats["overlays"]+=1
-        if any(PLATE in p.get_text("text") for p in doc):
-            stats["existing_plates"]+=1
-        else:
-            pd=fitz.open(stream=plate(data),filetype="pdf");doc.insert_pdf(pd);pd.close();stats["plates"]+=1
-        tmp=path.with_name(path.stem+".visual491.tmp.pdf");doc.save(tmp,garbage=4,deflate=True,no_new_id=True,preserve_metadata=True);doc.close();tmp.replace(path);stats["pdfs"]+=1
-    print("VISUAL_ENHANCEMENT_OK",stats);return 0
-if __name__=="__main__":raise SystemExit(main())
+        if name in supplemental_files:
+            stats["supplemental_skipped"]+=1
+            continue
+        path=OUT/name
+        doc=fitz.open(path)
+        if data[0]=="existing":
+            if sum(len(p.get_images(full=True)) for p in doc)<6:
+                doc.close()
+                raise RuntimeError("09 SPL görsel atlasındaki raster görseller eksik.")
+            stats["existing_atlas"]+=1
+            doc.close()
+            continue
+
+        old_indices=[]
+        overlay_pages=[]
+        for i,page in enumerate(doc):
+            tx=page.get_text("text")
+            if PLATE in tx:
+                old_indices.append(i)
+            if OVERLAY in tx:
+                overlay_pages.append(i)
+        if overlay_pages:
+            doc.close()
+            raise RuntimeError(
+                f"{name}: eski sayfa üstü görsel bindirmesi tespit edildi. "
+                "Önce ana üretici betiğiyle temiz PDF yeniden üretilmeli."
+            )
+        for i in reversed(old_indices):
+            doc.delete_page(i)
+
+        after=insert_after_page.get(name)
+        if after is None or after<1 or after>doc.page_count:
+            doc.close()
+            raise RuntimeError(f"{name}: hedef ders sayfası bulunamadı (page={after}).")
+        visual_doc=fitz.open(stream=plate(data),filetype="pdf")
+        doc.insert_pdf(visual_doc,start_at=after)
+        visual_doc.close()
+        if PLATE not in doc[after].get_text("text") or not doc[after].get_images(full=True):
+            doc.close()
+            raise RuntimeError(f"{name}: görsel sayfası fotoğrafı/işaretçisi doğrulanamadı.")
+        tmp=path.with_name(path.stem+".visual_single.tmp.pdf")
+        doc.save(tmp,garbage=4,deflate=True,no_new_id=True,preserve_metadata=True)
+        doc.close()
+        tmp.replace(path)
+        stats["core_pdfs"]+=1
+        stats["inserted_one_page_visuals"]+=1
+        stats["replaced_old_visuals"]+=len(old_indices)
+
+    expected_core=len(PLANS)-len(supplemental_files)-1
+    if stats["core_pdfs"]!=expected_core:
+        raise RuntimeError(f"Ana PDF sayısı uyuşmuyor: {stats['core_pdfs']} / {expected_core}")
+    print("SINGLE_PAGE_VISUALS_OK",stats)
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())

@@ -469,7 +469,7 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
             top -= gap
 
     note_top = top - 12
-    note_height = 90
+    note_height = 120
     pdf.setFillColor(colors.HexColor("#f8f8f6"))
     pdf.setStrokeColor(LINE)
     pdf.roundRect(left + 6, note_top - note_height, content_width - 12, note_height, 6, fill=1, stroke=1)
@@ -479,9 +479,9 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
     pdf.drawImage(
         ImageReader(str(photo_path)),
         left + 18,
-        note_top - note_height + 20,
+        note_top - note_height + 25,
         width=148,
-        height=55,
+        height=78,
         preserveAspectRatio=True,
         anchor="c",
         mask="auto",
@@ -523,6 +523,7 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
 
 
 def main() -> int:
+    """28 supplemental PDFs: exactly one photo-led visual page after chapter one."""
     missing = []
     changed = 0
     for filename, (title, note, steps) in VISUALS.items():
@@ -534,39 +535,48 @@ def main() -> int:
         if photo_name is None:
             raise KeyError(f"Tamamlayıcı PDF için fotoğraf eşlemesi yok: {filename}")
         with pymupdf.open(path) as existing:
-            original_pages = existing.page_count
-            visual_indices = [
+            old_visual_indices = [
                 index for index, page in enumerate(existing)
                 if MARKER in page.get_text("text")
+                or "STAGEPULSE VISUAL PLATE 4.1.9" in page.get_text("text")
             ]
-            if visual_indices:
-                current_pages = [existing[index] for index in visual_indices]
-                if all(
-                    page.get_images(full=True)
-                    and "Wikimedia Commons" in page.get_text("text")
-                    for page in current_pages
-                ):
-                    continue
-            visual_bytes = build_visual_page(title, note, steps, photo_name)
-            insert_at = min(visual_indices) if visual_indices else -1
-            for index in reversed(visual_indices):
+            original_pages = existing.page_count
+            for index in reversed(old_visual_indices):
                 existing.delete_page(index)
+
+            if existing.page_count < 3:
+                raise RuntimeError(
+                    f"{filename}: kapak, içindekiler ve ilk ders sayfası bulunamadı; "
+                    f"mevcut sayfa={existing.page_count}"
+                )
+
+            visual_bytes = build_visual_page(title, note, steps, photo_name)
+            # İlk konu anlatımı sayfası üçüncü sayfadır; görsel onu takip eder.
+            insert_at = 3
             with pymupdf.open(stream=visual_bytes, filetype="pdf") as visual:
-                if insert_at < 0:
-                    existing.insert_pdf(visual)
-                else:
-                    existing.insert_pdf(visual, start_at=insert_at)
-            expected_pages = original_pages if visual_indices else original_pages + 1
+                existing.insert_pdf(visual, start_at=insert_at)
+
+            expected_pages = original_pages - len(old_visual_indices) + 1
             if existing.page_count != expected_pages:
-                raise RuntimeError(f"Görsel sayfa eklenemedi/değiştirilemedi: {filename}")
-            temp = path.with_name(path.stem + ".visual.tmp.pdf")
+                raise RuntimeError(f"Tek sayfalık görsel eklenemedi: {filename}")
+            inserted_page = existing[insert_at]
+            if MARKER not in inserted_page.get_text("text"):
+                raise RuntimeError(f"Tek sayfalık görsel işaretçisi yanlış konumda: {filename}")
+            if not inserted_page.get_images(full=True):
+                raise RuntimeError(f"Tek sayfalık görselde fotoğraf eksik: {filename}")
+            if "Wikimedia Commons" not in inserted_page.get_text("text"):
+                raise RuntimeError(f"Tek sayfalık görsel fotoğraf atfı eksik: {filename}")
+
+            temp = path.with_name(path.stem + ".visual_single.tmp.pdf")
             existing.save(temp, garbage=4, deflate=True, no_new_id=True, preserve_metadata=True)
         temp.replace(path)
         changed += 1
 
     if missing:
         raise FileNotFoundError("Görsel sayfası eklenemeyen PDF'ler: " + ", ".join(missing))
-    print(f"OK: {len(VISUALS)} tamamlayıcı PDF; {changed} konuya özel vektör şema + lisanslı fotoğraf sayfası eklendi.")
+    if changed != 28:
+        raise RuntimeError(f"28 tamamlayıcı PDF bekleniyordu; düzenlenen={changed}")
+    print(f"SINGLE_PAGE_SUPPLEMENTAL_VISUALS_OK: {changed} PDF; her biri tek A4 sayfa ve ders 1'in hemen arkasında.")
     return 0
 
 
