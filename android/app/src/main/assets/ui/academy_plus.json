@@ -1,0 +1,2563 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Stagepulse Resimli Ses Mühendisliği Atlası",
+  "description": "20 görsel konu, 60 uygulama görevi, 60 açıklamalı soru ve 30 hızlı referans kartından oluşan çevrimdışı çalışma paketi.",
+  "content_notice": "Bu paket özgün Stagepulse eğitim içeriğidir. Kişisel çalışma ve tekrar testleri resmî sınav, akreditasyon veya öğretmen onayı değildir.",
+  "modules": [
+    {
+      "id": "sesin_temelleri",
+      "title": "Sesin Temelleri",
+      "level": "L0 · Başlangıç",
+      "order": 1,
+      "objective": "Frekans, genlik, faz, periyot ve dalga boyunu ölçülebilir ses kavramları olarak ayırt et.",
+      "flow": [
+        "Ses kaynağı",
+        "Hava basıncı",
+        "Mikrofon",
+        "Elektrik sinyali"
+      ],
+      "points": [
+        "Frekans (Frequency) saniyedeki çevrim sayısıdır ve Hz ile ifade edilir.",
+        "Genlik (Amplitude) sinyalin büyüklüğünü; faz (Phase) çevrim içindeki konumunu anlatır.",
+        "Aynı frekansta ters polarite, tek başına her durumda bütün faz ilişkilerini açıklamaz."
+      ],
+      "formula": {
+        "label": "Dalga boyu",
+        "expression": "λ = c / f",
+        "note": "20 °C civarında havada c ≈ 343 m/s. Ortam sıcaklığı ve koşulları ses hızını değiştirir."
+      },
+      "worked_example": {
+        "scenario": "20 °C civarında havada 1.000 Hz sinüs dalgası.",
+        "answer": "λ ≈ 0,343 m",
+        "steps": [
+          "c ≈ 343 m/s alınır.",
+          "λ = 343 / 1.000 hesaplanır.",
+          "Dalga boyu yaklaşık 34,3 cm bulunur."
+        ]
+      },
+      "caution": "Frekans tek başına sesin yüksekliğini (loudness) belirlemez; seviye, spektrum, süre ve işitme koşulları da etkilidir.",
+      "pdf_file": "01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf",
+      "video_id": "sesin_temelleri",
+      "tasks": [
+        {
+          "id": "sesin_temelleri_task_1",
+          "title": "Frekans karşılaştırması",
+          "scenario": "250 Hz, 500 Hz ve 1 kHz sinüs tonlarını dinle; perde sırasını yaz.",
+          "deliverable": "Üç frekansın düşükten yükseğe sıralandığı kısa not.",
+          "rubric": "Hz değerini perde algısıyla karıştırmamak; her tonu aynı çalma seviyesinde karşılaştırmak."
+        },
+        {
+          "id": "sesin_temelleri_task_2",
+          "title": "Dalga boyu çizimi",
+          "scenario": "125 Hz ve 1 kHz için yaklaşık dalga boylarını hesapla ve aynı ölçekli şemada göster.",
+          "deliverable": "İki hesap ve ölçek notu içeren şema.",
+          "rubric": "Hava sıcaklığı varsayımını ve c değerini yazmak."
+        },
+        {
+          "id": "sesin_temelleri_task_3",
+          "title": "Faz ve polarite gözlemi",
+          "scenario": "Aynı sinüsün aynı ve ters polariteli iki kopyasını çiz; toplamın ne zaman iptal olacağını açıkla.",
+          "deliverable": "İki dalga çizimi ve kısa açıklama.",
+          "rubric": "İptal koşulunun aynı frekans, genlik ve eşzamanlılık varsayımına bağlı olduğunu belirtmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "sesin_temelleri_q_1",
+          "prompt": "Frekans iki katına çıkarsa, aynı ortamda dalga boyu ne olur?",
+          "options": [
+            "İki katına çıkar",
+            "Yarıya iner",
+            "Değişmez",
+            "Sıfır olur"
+          ],
+          "answer_index": 1,
+          "explanation": "λ = c/f olduğundan c sabitken frekans iki katına çıkarsa dalga boyu yarıya iner."
+        },
+        {
+          "id": "sesin_temelleri_q_2",
+          "prompt": "20 °C civarında havada 1 kHz için yaklaşık dalga boyu hangisidir?",
+          "options": [
+            "3,43 m",
+            "0,343 m",
+            "34,3 m",
+            "0,0343 m"
+          ],
+          "answer_index": 1,
+          "explanation": "343 m/s ÷ 1.000 Hz ≈ 0,343 m."
+        },
+        {
+          "id": "sesin_temelleri_q_3",
+          "prompt": "Faz (Phase) en doğru neyi ifade eder?",
+          "options": [
+            "Sinyalin çevrim içindeki konumunu",
+            "Sadece ses basıncı seviyesini",
+            "Örnekleme bit sayısını",
+            "Hoparlör empedansını"
+          ],
+          "answer_index": 0,
+          "explanation": "Faz, periyodik sinyalin çevrim içindeki açısal/zamansal konumudur."
+        }
+      ]
+    },
+    {
+      "id": "sinyal_akisi_gain",
+      "title": "Sinyal Akışı ve Gain Staging",
+      "level": "L1 · Temel uygulayıcı",
+      "order": 2,
+      "objective": "Kaynağın mikserden çıkışa kadar geçtiği aşamaları takip et ve her aşamada headroom bırak.",
+      "flow": [
+        "Kaynak / Mikrofon",
+        "Preamp / Gain",
+        "Kanal işleme",
+        "Bus / Main / Output"
+      ],
+      "points": [
+        "Gain staging, her aşamada yeterli sinyal-gürültü oranı (SNR) ile kırpılma (clipping) arasında çalışma payı bırakır.",
+        "Kanal fader'ı ile preamp gain aynı kontrol değildir; biri sonraki miks seviyesini, diğeri giriş seviyesini etkiler.",
+        "Dijital sistemlerde 0 dBFS tam ölçektir; aşılması sayısal clipping oluşturur."
+      ],
+      "formula": {
+        "label": "Gerilim oranı ve dB",
+        "expression": "dB = 20 log₁₀(V₂ / V₁)",
+        "note": "Gerilim oranı karşılaştırmasında empedansın aynı olduğu varsayılır. Güç oranında 10 log₁₀ kullanılır."
+      },
+      "worked_example": {
+        "scenario": "Aynı empedanslı devrede gerilim 1 V'tan 2 V'a çıkıyor.",
+        "answer": "+6,02 dB (yaklaşık)",
+        "steps": [
+          "V₂/V₁ = 2/1 = 2.",
+          "20 × log₁₀(2) hesaplanır.",
+          "Sonuç yaklaşık +6,02 dB olur."
+        ]
+      },
+      "caution": "Her mikste sabit tepe değeri hedefi yoktur. Kaynak, sistem, dönüştürücü ve teslim gereksinimine göre headroom belirlenir.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "canli_ses_muhendisligi",
+      "tasks": [
+        {
+          "id": "sinyal_akisi_gain_task_1",
+          "title": "Sinyal yolunu çiz",
+          "scenario": "Mikrofon girişinden ana hoparlör çıkışına kadar kendi konsolundaki sinyal yolunu şemalaştır.",
+          "deliverable": "Input, preamp, channel, bus, main ve fiziksel output içeren akış şeması.",
+          "rubric": "Her bağlantının gerçek konsol menüsü/portuyla doğrulanması."
+        },
+        {
+          "id": "sinyal_akisi_gain_task_2",
+          "title": "Gain staging kaydı",
+          "scenario": "Bir konuşma mikrofonu için line-check sırasında giriş tepe değerlerini, kanal fader'ını ve bus seviyesini kaydet.",
+          "deliverable": "Seviye tablosu ve clipping kontrolü.",
+          "rubric": "Kırmızıya sürmeden yeterli seviye ve headroom bırakmak."
+        },
+        {
+          "id": "sinyal_akisi_gain_task_3",
+          "title": "Arıza noktası bul",
+          "scenario": "Sinyal kaynağından başlayarak sessiz bir kanalı aşama aşama kontrol et; ilk sinyalin kaybolduğu noktayı bul.",
+          "deliverable": "Kontrol sırası ve bulunan hata notu.",
+          "rubric": "Rastgele gain artırmak yerine aşama aşama teşhis."
+        }
+      ],
+      "questions": [
+        {
+          "id": "sinyal_akisi_gain_q_1",
+          "prompt": "Gain staging'in temel amacı nedir?",
+          "options": [
+            "Tüm göstergeleri kırmızıya taşımak",
+            "Aşamalar arasında uygun seviye ve headroom korumak",
+            "Her kanalda aynı preamp değerini kullanmak",
+            "Ana fader'ı sürekli 0 dB'de tutmak"
+          ],
+          "answer_index": 1,
+          "explanation": "Amaç yeterli sinyal-gürültü oranını korurken hiçbir aşamayı gereksiz yere kırpmamaktır."
+        },
+        {
+          "id": "sinyal_akisi_gain_q_2",
+          "prompt": "Dijital sistemde 0 dBFS neyi gösterir?",
+          "options": [
+            "Mikrofonun hassasiyetini",
+            "Tam ölçek dijital seviyeyi",
+            "Hoparlörün empedansını",
+            "Akustik yansımayı"
+          ],
+          "answer_index": 1,
+          "explanation": "0 dBFS dijital sistemin tam ölçek referansıdır; üstüne çıkış sayısal clipping oluşturur."
+        },
+        {
+          "id": "sinyal_akisi_gain_q_3",
+          "prompt": "Preamp gain ve kanal fader'ı için hangisi doğrudur?",
+          "options": [
+            "Her zaman aynı noktayı kontrol ederler",
+            "Preamp giriş seviyesini, fader miks seviyesini etkiler",
+            "Fader phantom power üretir",
+            "Preamp sadece pan kontrolüdür"
+          ],
+          "answer_index": 1,
+          "explanation": "İki kontrol sinyal zincirinin farklı noktalarını etkiler."
+        }
+      ]
+    },
+    {
+      "id": "mikrofonlar",
+      "title": "Mikrofonlar ve Sinyal Zinciri",
+      "level": "L1 · Temel uygulayıcı",
+      "order": 3,
+      "objective": "Mikrofon tipini, polar pattern'i, bağlantıyı ve preamp gereksinimini kaynakla eşleştir.",
+      "flow": [
+        "Ses alanı",
+        "Mikrofon kapsülü",
+        "XLR / RF bağlantı",
+        "Preamp / Kanal"
+      ],
+      "points": [
+        "Dinamik ve kondansatör mikrofonların kapsül yapısı ve güç gereksinimleri farklıdır.",
+        "Polar pattern (yönlülük) mikrofonun farklı açılardan gelen sese duyarlılığını tanımlar.",
+        "Phantom power (+48 V), yalnızca gereksinimi olan ve uyumlu cihazlar kontrol edilerek açılır."
+      ],
+      "formula": {
+        "label": "Yakın alan mesafe değişimi",
+        "expression": "ΔL ≈ 20 log₁₀(r₁ / r₂)",
+        "note": "Basitleştirilmiş serbest alan noktasal kaynak yaklaşımıdır; mikrofon yakınlık etkisi ve oda davranışı ayrı konulardır."
+      },
+      "worked_example": {
+        "scenario": "Konuşmacı ile mikrofon arası mesafe 20 cm'den 10 cm'ye indiriliyor; serbest alan basınç yaklaşımı.",
+        "answer": "Yaklaşık +6 dB",
+        "steps": [
+          "Mesafe oranı 20/10 = 2.",
+          "20 × log₁₀(2) ≈ 6,02 dB.",
+          "Gerçek yakın alan ve yönlülük davranışı bu basit tahminden sapabilir."
+        ]
+      },
+      "caution": "Phantom power açmadan önce mikrofon ve inline cihaz üretici belgelerini kontrol et; dengesiz/kusurlu kablolarda bağlantı sırasına dikkat et.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "mikrofon_sinyal_zinciri",
+      "tasks": [
+        {
+          "id": "mikrofonlar_task_1",
+          "title": "Mikrofon seçimi",
+          "scenario": "Konuşma, davul overhead ve gitar kabini için mikrofon seç; seçim ölçütlerini yaz.",
+          "deliverable": "Kaynak, mikrofon tipi, polar pattern ve mesafe gerekçesi.",
+          "rubric": "Tek bir mikrofonun her kaynağa ideal olduğunu varsaymamak."
+        },
+        {
+          "id": "mikrofonlar_task_2",
+          "title": "Polar pattern testi",
+          "scenario": "Kullanılan bir mikrofonun ön, yan ve arka açılarda ses davranışını kontrollü karşılaştır.",
+          "deliverable": "Açı/mesafe/seviye notlu gözlem tablosu.",
+          "rubric": "Testte mesafe ve kaynak seviyesini sabit tutmak."
+        },
+        {
+          "id": "mikrofonlar_task_3",
+          "title": "Phantom power kontrolü",
+          "scenario": "Sahne patch listesinde +48 V gerektiren ve gerektirmeyen cihazları işaretle.",
+          "deliverable": "Kanal bazlı phantom power kontrol listesi.",
+          "rubric": "Üretici talimatı olmadan bilinmeyen cihazı phantom power'a bağlamamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "mikrofonlar_q_1",
+          "prompt": "Cardioid polar pattern'in temel özelliği hangisidir?",
+          "options": [
+            "Arkadan en yüksek duyarlılık",
+            "Önden yüksek, arkadan daha düşük duyarlılık",
+            "Her yönde tam eşit duyarlılık",
+            "Sadece ultrason algılaması"
+          ],
+          "answer_index": 1,
+          "explanation": "Cardioid mikrofon önden gelen sese daha duyarlıdır; arka tarafta bastırma sağlar."
+        },
+        {
+          "id": "mikrofonlar_q_2",
+          "prompt": "+48 V phantom power ne zaman uygulanmalıdır?",
+          "options": [
+            "Tüm XLR girişlerinde daima",
+            "Yalnızca gerektiren uyumlu cihaz doğrulandığında",
+            "Hoparlör çıkışına",
+            "Her pasif DI kutusuna koşulsuz"
+          ],
+          "answer_index": 1,
+          "explanation": "Mikrofon ve bağlı inline cihazların güç uyumluluğu kontrol edilmelidir."
+        },
+        {
+          "id": "mikrofonlar_q_3",
+          "prompt": "Mikrofon yakınlık etkisi (Proximity Effect) genellikle hangi mikrofonlarda belirgindir?",
+          "options": [
+            "Basınç gradyanlı yönlü mikrofonlarda",
+            "Her çok yönlü mikrofonda aynı düzeyde",
+            "Sadece dijital mikrofonlarda",
+            "Sadece kondenser güç kaynağında"
+          ],
+          "answer_index": 0,
+          "explanation": "Yönlü basınç gradyanlı mikrofonlar yakın mesafede düşük frekans artışı gösterebilir."
+        }
+      ]
+    },
+    {
+      "id": "dijital_mikser",
+      "title": "Dijital Mikser ve Routing",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 4,
+      "objective": "Kanal, bus, subgroup, matrix, DCA ve fiziksel çıkış kavramlarını karıştırmadan yönlendir.",
+      "flow": [
+        "Input / Patch",
+        "Channel Strip",
+        "Mix Bus / DCA",
+        "Matrix / Physical Out"
+      ],
+      "points": [
+        "Bus ses sinyalini toplar; DCA/VCA grubu genellikle atanmış kanal seviyelerini uzaktan kontrol eder, ses toplamaz.",
+        "Matrix, ana mikslerden veya bus'lardan beslenerek bölge/çıkış dağıtımı için kullanılabilir.",
+        "Üretici ve konsol modeline göre terminoloji, patch ve routing sınırları değişebilir."
+      ],
+      "formula": {
+        "label": "Yönlendirme kontrolü",
+        "expression": "Kaynak → Kanal → Bus → Çıkış",
+        "note": "Bu bir seviye formülü değil, sinyal yolu denetim sırasıdır."
+      },
+      "worked_example": {
+        "scenario": "Vokal kanalını FOH ana miksine ve bağımsız monitör bus'ına göndermek.",
+        "answer": "Bir kanal, iki ayrı send/routing yolu",
+        "steps": [
+          "Input patch ve preamp kontrol edilir.",
+          "Kanalın LR/Main ataması doğrulanır.",
+          "Monitör Mix bus send'i istenen pre/post noktada açılır.",
+          "İki fiziksel output'un port patch'i kontrol edilir."
+        ]
+      },
+      "caution": "DCA'yı bus sanma. Kanal DCA'ya atanmış olsa bile ses yolu ayrıca Main, Mix veya Matrix'e yönlendirilmelidir.",
+      "pdf_file": "04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf",
+      "video_id": "dijital_mikser",
+      "tasks": [
+        {
+          "id": "dijital_mikser_task_1",
+          "title": "Konsol blok şeması",
+          "scenario": "Kullandığın dijital mikserin input, channel, bus, matrix ve output blok şemasını çıkar.",
+          "deliverable": "Model/firmware belirtilmiş sinyal akış şeması.",
+          "rubric": "Her işlevi üretici kılavuzundan doğrulamak."
+        },
+        {
+          "id": "dijital_mikser_task_2",
+          "title": "DCA ve Bus ayrımı",
+          "scenario": "Aynı vokal grubunu DCA ve subgroup ile kontrol etme farkını örnekle açıkla.",
+          "deliverable": "İki senaryolu karşılaştırma.",
+          "rubric": "DCA'nın audio summing yapmadığını belirtmek."
+        },
+        {
+          "id": "dijital_mikser_task_3",
+          "title": "Sahne kaydı kontrolü",
+          "scenario": "Bir show dosyasında patch, routing, scene scope ve çıkış portlarını kontrol et.",
+          "deliverable": "Kontrol listesi ve yedek dosya adı.",
+          "rubric": "Show dosyasının gerçek konsolda geri çağrılmasını kontrollü test etmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "dijital_mikser_q_1",
+          "prompt": "DCA/VCA grubu tipik olarak ne yapar?",
+          "options": [
+            "Ses sinyallerini toplayıp yeni bus oluşturur",
+            "Atanmış kanalların seviyelerini ortak kontrol eder",
+            "Dante clock lideri olur",
+            "Phantom power sağlar"
+          ],
+          "answer_index": 1,
+          "explanation": "DCA/VCA bir uzaktan seviye kontrolüdür; bus gibi ses sinyali toplamaz."
+        },
+        {
+          "id": "dijital_mikser_q_2",
+          "prompt": "Matrix'in yaygın kullanım alanı hangisidir?",
+          "options": [
+            "Bölgesel hoparlör/çıkış dağıtımı",
+            "Mikrofon kapsülünü değiştirmek",
+            "RF taraması yapmak",
+            "Örnekleme frekansını duymak"
+          ],
+          "answer_index": 0,
+          "explanation": "Matrix, ana miks veya bus kaynaklarını farklı fiziksel çıkışlara dağıtmak için kullanılabilir."
+        },
+        {
+          "id": "dijital_mikser_q_3",
+          "prompt": "Monitör miksinin FOH fader'ından bağımsız kalması için hangi yaklaşım yaygındır?",
+          "options": [
+            "Pre-fader send kullanmak",
+            "Main LR'yi kapatmak",
+            "DCA'yı output'a bağlamak",
+            "Phantom power'ı açmak"
+          ],
+          "answer_index": 0,
+          "explanation": "Pre-fader send, FOH kanal fader hareketinden bağımsız monitor seviyesi sağlar."
+        }
+      ]
+    },
+    {
+      "id": "eq",
+      "title": "Ekolayzer (EQ) ve Filtreler",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 5,
+      "objective": "Filtre tipi, merkez frekans, gain ve Q ayarlarını kaynağı dinleyerek kontrollü uygula.",
+      "flow": [
+        "Ham kaynak",
+        "HPF / LPF",
+        "Bell / Shelf EQ",
+        "A/B ve seviye eşleme"
+      ],
+      "points": [
+        "High-pass ve low-pass filtreler frekans aralığını sınırlar; eğim dB/octave ile ifade edilir.",
+        "Bell filtresi merkez frekans çevresinde dar/geniş bant değişimi yapar.",
+        "Q, merkez frekans çevresindeki bant genişliğiyle ilişkilidir; dar kesimler genellikle daha yüksek Q kullanır."
+      ],
+      "formula": {
+        "label": "Octave oranı",
+        "expression": "f₂ / f₁ = 2ⁿ",
+        "note": "n oktavlık frekans oranı. Örneğin iki oktav yukarı, frekansı dört katına çıkarır."
+      },
+      "worked_example": {
+        "scenario": "250 Hz'den iki oktav yukarı merkez frekansı bulmak.",
+        "answer": "1.000 Hz",
+        "steps": [
+          "Bir oktav yukarı frekans iki katıdır: 500 Hz.",
+          "İkinci oktavda bir kez daha iki kat: 1.000 Hz.",
+          "İşlem spektrumun logaritmik frekans ölçeğine dayanır."
+        ]
+      },
+      "caution": "EQ kararını yalnızca görsel eğriye göre verme; seviye eşlenmiş A/B dinleme ve bağlam kontrolü yap.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "dinamik_islemciler",
+      "tasks": [
+        {
+          "id": "eq_task_1",
+          "title": "HPF seçimi",
+          "scenario": "Konuşma, bas gitar ve kick için gereksiz düşük frekansların nerede başladığını dinleyerek belirle.",
+          "deliverable": "Kaynak bazlı HPF karar tablosu.",
+          "rubric": "Kaynağın temel frekanslarını yanlışlıkla kesmemek."
+        },
+        {
+          "id": "eq_task_2",
+          "title": "Rezonans bulma",
+          "scenario": "Bir kayıtta dar bant sweep ile rahatsız edici rezonansı bul; kesim öncesi/sonrası A/B kaydet.",
+          "deliverable": "Frekans, Q, gain ve dinleme notu.",
+          "rubric": "Aşırı boost ve seviye farkının kararını yanıltmasını önlemek."
+        },
+        {
+          "id": "eq_task_3",
+          "title": "EQ A/B raporu",
+          "scenario": "Bir kanalın EQ öncesi/sonrası örneğini seviye eşleyerek karşılaştır.",
+          "deliverable": "Kısa rapor ve ayar ekranı görüntüsü.",
+          "rubric": "Yalnızca daha yüksek olan örneği daha iyi sanmamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "eq_q_1",
+          "prompt": "High-pass filter temel olarak ne yapar?",
+          "options": [
+            "Yüksek frekansları tamamen yok eder",
+            "Kesim frekansının altını zayıflatır",
+            "Tüm sinyali geciktirir",
+            "Stereo genişliği artırır"
+          ],
+          "answer_index": 1,
+          "explanation": "High-pass filtre düşük frekansları kesim frekansının altında zayıflatır."
+        },
+        {
+          "id": "eq_q_2",
+          "prompt": "Bell EQ'da Q yükselirse genellikle ne olur?",
+          "options": [
+            "Bant daralır",
+            "Bant sonsuz genişler",
+            "Frekans örnekleme hızı artar",
+            "Kanal sayısı artar"
+          ],
+          "answer_index": 0,
+          "explanation": "Bell filtresinde yüksek Q genellikle daha dar frekans bandı anlamına gelir."
+        },
+        {
+          "id": "eq_q_3",
+          "prompt": "EQ karşılaştırmasında seviye eşleme niçin önemlidir?",
+          "options": [
+            "Daha yüksek sinyal daima daha kaliteli olduğu için",
+            "Ses yüksekliği farkının kalite kararını yanıltmasını önlemek için",
+            "Fazı otomatik düzeltmek için",
+            "Kompresör attack süresini ayarlamak için"
+          ],
+          "answer_index": 1,
+          "explanation": "Seviye farkı, EQ'nun gerçek tonal etkisini değerlendirmeyi zorlaştırır."
+        }
+      ]
+    },
+    {
+      "id": "dinamik_islemciler",
+      "title": "Compressor, Gate ve Dinamikler",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 6,
+      "objective": "Threshold, ratio, attack, release, knee ve gain reduction ilişkisini ses üzerinde açıkla.",
+      "flow": [
+        "Giriş seviyesi",
+        "Threshold / Ratio",
+        "Attack / Release",
+        "Gain Reduction / Output"
+      ],
+      "points": [
+        "Compressor, eşik üstündeki sinyali seçilen oranla dinamik olarak sıkıştırır.",
+        "Attack ve release, kazanç azaltımının zamansal davranışını belirler.",
+        "Gate/expander, eşik altındaki sinyali azaltır; yanlış ayar kelime ve nota başlangıçlarını kesebilir."
+      ],
+      "formula": {
+        "label": "Hard-knee compressor için ideal yaklaşım",
+        "expression": "Çıkış fazlası = (Giriş − Threshold) / Ratio",
+        "note": "Bu basitleştirme eşik üstündeki statik seviyeyi anlatır; attack/release, knee ve detector davranışı gerçek sinyali etkiler."
+      },
+      "worked_example": {
+        "scenario": "Giriş threshold üzerinde 8 dB ve ratio 4:1.",
+        "answer": "Eşik üstünde 2 dB çıkış; yaklaşık 6 dB gain reduction",
+        "steps": [
+          "Giriş fazlası 8 dB'dir.",
+          "8 / 4 = 2 dB çıkış fazlası kalır.",
+          "8 − 2 = 6 dB gain reduction oluşur."
+        ]
+      },
+      "caution": "Gate'i gürültüyü sihirli biçimde silen bir işlemci gibi kullanma; düşük seviyeli istenen detayları ve doğal kuyrukları kesebilir.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "dinamik_islemciler",
+      "tasks": [
+        {
+          "id": "dinamik_islemciler_task_1",
+          "title": "Compressor A/B",
+          "scenario": "Konuşma benzeri sinyalde 2:1, 4:1 ve 8:1 oranlarını seviye eşleyerek dinle.",
+          "deliverable": "Ayar tablosu ve duyulan farklar.",
+          "rubric": "Makeup gain ile yüksekliği eşitlemek."
+        },
+        {
+          "id": "dinamik_islemciler_task_2",
+          "title": "Gate ayar testi",
+          "scenario": "Davul veya konuşma kaynağında threshold, hold ve release değiştirerek kuyruk kaybını gözle.",
+          "deliverable": "Üç ayar ve artefakt notu.",
+          "rubric": "İstenen düşük seviyeli sinyali kapatmamak."
+        },
+        {
+          "id": "dinamik_islemciler_task_3",
+          "title": "Gain reduction kaydı",
+          "scenario": "Farklı giriş seviyelerinde meter üzerindeki gain reduction değerlerini karşılaştır.",
+          "deliverable": "Giriş/çıkış ve GR çizelgesi.",
+          "rubric": "Meter'ın RMS/peak/detector referansını cihaz kılavuzundan doğrulamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "dinamik_islemciler_q_1",
+          "prompt": "4:1 ratio ile threshold üzerinde 8 dB kalan girişin ideal çıkış fazlası yaklaşık kaç dB'dir?",
+          "options": [
+            "8 dB",
+            "4 dB",
+            "2 dB",
+            "0 dB"
+          ],
+          "answer_index": 2,
+          "explanation": "8 dB / 4 = 2 dB eşik üstü çıkış kalır; yaklaşık 6 dB gain reduction oluşur."
+        },
+        {
+          "id": "dinamik_islemciler_q_2",
+          "prompt": "Attack süresi hangi davranışı belirler?",
+          "options": [
+            "Sinyal eşiği aştığında kompresyonun devreye giriş hızını",
+            "Sadece reverb decay süresini",
+            "Dijital örnekleme oranını",
+            "Mikrofon polar pattern'ini"
+          ],
+          "answer_index": 0,
+          "explanation": "Attack, detector'ın eşik aşımına verdiği zamansal tepkidir."
+        },
+        {
+          "id": "dinamik_islemciler_q_3",
+          "prompt": "Gate threshold çok yüksek ayarlanırsa hangi sorun görülebilir?",
+          "options": [
+            "İstenen düşük seviyeli sesler ve kuyruklar kesilebilir",
+            "Sinyal otomatik stereo olur",
+            "Örnekleme frekansı iki katına çıkar",
+            "Phantom power kapanır"
+          ],
+          "answer_index": 0,
+          "explanation": "Gate, threshold altında kalan istenen sinyalleri de bastırabilir."
+        }
+      ]
+    },
+    {
+      "id": "efektler",
+      "title": "Reverb, Delay ve Zaman Tabanlı Efektler",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 7,
+      "objective": "Reverb ve delay parametrelerini kaynak, tempo, miks ve mekânla ilişkilendir.",
+      "flow": [
+        "Dry sinyal",
+        "Send / Insert",
+        "Delay / Reverb",
+        "Return / Mix"
+      ],
+      "points": [
+        "Reverb, çok sayıda yansımanın birleşik algısını; delay, gecikmiş tekrarları üretir.",
+        "Pre-delay, erken yansımaların başlangıç zamanını; decay/RT60, kuyruğun sönümlenmesini etkiler.",
+        "Send/return iş akışı birden fazla kanalın ortak efekt kullanmasını kolaylaştırır."
+      ],
+      "formula": {
+        "label": "Ses yayılım gecikmesi",
+        "expression": "t(ms) = d / c × 1.000",
+        "note": "Havadaki yaklaşık ses hızı 343 m/s alınmıştır; gerçek sistem hizalamasında ölçüm ve cihaz gecikmeleri de hesaba katılır."
+      },
+      "worked_example": {
+        "scenario": "Ses kaynağı ile dinleyici arasında 3,43 m yol farkı.",
+        "answer": "Yaklaşık 10 ms",
+        "steps": [
+          "Hız 343 m/s alınır.",
+          "t = 3,43 / 343 saniye.",
+          "Sonuç 0,01 s yani 10 ms olur."
+        ]
+      },
+      "caution": "Efekt süresini sadece BPM formülünden kopyalama; hece, tempo, akustik kuyruk ve miks yoğunluğunu dinle.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "dinamik_islemciler",
+      "tasks": [
+        {
+          "id": "efektler_task_1",
+          "title": "Tempo delay hesabı",
+          "scenario": "Bir şarkının BPM değerine göre quarter ve eighth delay sürelerini hesapla.",
+          "deliverable": "BPM ve ms içeren tablo.",
+          "rubric": "Efektin gerçek tekrar aralığını DAW/mikserde doğrulamak."
+        },
+        {
+          "id": "efektler_task_2",
+          "title": "Reverb pre-delay karşılaştırması",
+          "scenario": "Konuşma veya vokalde kısa ve uzun pre-delay ayarlarını karşılaştır.",
+          "deliverable": "A/B ses notu ve seçilen değer gerekçesi.",
+          "rubric": "Anlaşılırlık ve kuyruk örtüşmesini kontrol etmek."
+        },
+        {
+          "id": "efektler_task_3",
+          "title": "Send-return kur",
+          "scenario": "İki kanalı ortak reverb return'e gönder; wet/dry ve send seviyelerini kaydet.",
+          "deliverable": "Routing ekranı ve sinyal kontrolü.",
+          "rubric": "Return kanalının feedback/yanlış routing üretmediğini kontrol etmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "efektler_q_1",
+          "prompt": "Pre-delay neyi kontrol eder?",
+          "options": [
+            "Reverb kuyruğunun başlangıcına kadar geçen süreyi",
+            "Mikrofonun phantom gücünü",
+            "Dijital bit derinliğini",
+            "Pan law değerini"
+          ],
+          "answer_index": 0,
+          "explanation": "Pre-delay, doğrudan ses ile reverb kuyruğu arasındaki zaman aralığını etkiler."
+        },
+        {
+          "id": "efektler_q_2",
+          "prompt": "Send/return efekt kullanımının temel avantajı nedir?",
+          "options": [
+            "Birden fazla kanalın ortak efekt işlemcisini kullanabilmesi",
+            "Tüm kanalların mono olması",
+            "Mikrofonun polar pattern'inin değişmesi",
+            "Sinyal örneklemesinin durması"
+          ],
+          "answer_index": 0,
+          "explanation": "Ortak return, işlemciyi paylaşmayı ve wet/dry dengesini ayrı yönetmeyi sağlar."
+        },
+        {
+          "id": "efektler_q_3",
+          "prompt": "Delay süresi 3,43 m yol farkı için yaklaşık kaç ms olur?",
+          "options": [
+            "1 ms",
+            "10 ms",
+            "100 ms",
+            "343 ms"
+          ],
+          "answer_index": 1,
+          "explanation": "343 m/s ses hızı varsayımıyla 3,43 m yaklaşık 0,01 s yani 10 ms'dir."
+        }
+      ]
+    },
+    {
+      "id": "pa_sistem",
+      "title": "PA Sistemleri ve Hoparlör Temelleri",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 8,
+      "objective": "Kaynak, kapsama, mesafe, yönelim ve hoparlör bileşenlerini sistem yaklaşımıyla değerlendir.",
+      "flow": [
+        "Kaynak / Amplifier",
+        "Loudspeaker",
+        "Kapsama alanı",
+        "Dinleyici bölgesi"
+      ],
+      "points": [
+        "Hoparlör kapsaması frekansa ve üretici tasarımına göre değişir; nominal açı tüm bantta aynı davranmayabilir.",
+        "Serbest alan noktasal kaynak yaklaşımı mesafe kaybını kabaca tahmin eder; array ve oda davranışını tek başına açıklamaz.",
+        "Subwoofer yerleşimi, polarite ve zaman hizası birleşik sistem yanıtını etkiler."
+      ],
+      "formula": {
+        "label": "Serbest alan noktasal kaynak mesafe kestirimi",
+        "expression": "L₂ = L₁ − 20 log₁₀(r₂ / r₁)",
+        "note": "Yalnızca ideal serbest alan noktasal kaynak yaklaşımı. Line array, yönlü kaynaklar, oda yansımaları ve çoklu kaynaklar için doğrudan genellenmez."
+      },
+      "worked_example": {
+        "scenario": "İdeal noktasal kaynakta 2 m'den 4 m'ye uzaklaşma.",
+        "answer": "Yaklaşık 6 dB seviye azalması",
+        "steps": [
+          "Mesafe oranı 4/2 = 2.",
+          "20 × log₁₀(2) ≈ 6,02 dB.",
+          "İdeal serbest alan varsayımında yaklaşık 6 dB düşüş beklenir."
+        ]
+      },
+      "caution": "Bu hesap gerçek alan kapsama simülasyonu değildir; üretici polar/GLL verisi, saha ölçümü ve güvenli rigging doğrulaması gerekir.",
+      "pdf_file": "09_SPL_dB_3D_Gorsel_Atlasi.pdf",
+      "video_id": "pa_sistem_muhendisligi",
+      "tasks": [
+        {
+          "id": "pa_sistem_task_1",
+          "title": "Kapsama taslağı",
+          "scenario": "Mekân planında dinleyici alanını ve olası hoparlör konumlarını çiz; kör/örtüşen bölgeleri not et.",
+          "deliverable": "Ölçek ve varsayımlar belirtilmiş üstten görünüş.",
+          "rubric": "Üretici verisi olmadan kapsama açısını kesin sonuç gibi sunmamak."
+        },
+        {
+          "id": "pa_sistem_task_2",
+          "title": "Mesafe seviye tahmini",
+          "scenario": "İki dinleme mesafesi için serbest alan noktasal kaynak kestirimi yap.",
+          "deliverable": "Hesap ve model sınırları.",
+          "rubric": "Sonucun array/kapalı mekân gerçeğini temsil etmediğini yazmak."
+        },
+        {
+          "id": "pa_sistem_task_3",
+          "title": "Sistem ekipman kontrolü",
+          "scenario": "PA, sub, fill ve amfi/DSP yollarını ekipman listesi ve patch ile eşleştir.",
+          "deliverable": "Kanal/çıkış eşleştirme listesi.",
+          "rubric": "Güç, yük, rigging ve kablo güvenliğini yetkili ekipçe kontrol etmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "pa_sistem_q_1",
+          "prompt": "İdeal noktasal kaynakta mesafe iki katına çıkarsa yaklaşık seviye değişimi nedir?",
+          "options": [
+            "+3 dB",
+            "−6 dB",
+            "−12 dB",
+            "0 dB"
+          ],
+          "answer_index": 1,
+          "explanation": "Serbest alanda basınç seviyesi yaklaşık 20 log10(r2/r1) kadar azalır; iki kat mesafede yaklaşık −6 dB."
+        },
+        {
+          "id": "pa_sistem_q_2",
+          "prompt": "Nominal hoparlör kapsama açısı için hangisi doğrudur?",
+          "options": [
+            "Her frekansta kesin aynıdır",
+            "Frekans ve üretici tasarımına göre değişebilir",
+            "Oda hacmini tek başına belirler",
+            "Amplifier gücünden bağımsız olarak hep 180°'dir"
+          ],
+          "answer_index": 1,
+          "explanation": "Kapsama yönlülüğü frekansa bağlıdır ve üretici polar verisiyle değerlendirilmelidir."
+        },
+        {
+          "id": "pa_sistem_q_3",
+          "prompt": "Subwoofer/Top entegrasyonunda hangi üç konu kritiktir?",
+          "options": [
+            "Renk, marka ve kasa yüzeyi",
+            "Polarite, zaman hizası ve crossover",
+            "USB hızı, ekran çözünürlüğü ve pil",
+            "Sadece ana fader seviyesi"
+          ],
+          "answer_index": 1,
+          "explanation": "Sub-top birleşimi polarite, gecikme ve crossover etkileşimine duyarlıdır."
+        }
+      ]
+    },
+    {
+      "id": "sistem_hizalama",
+      "title": "Sistem Tuning, Faz ve Zaman Hizalama",
+      "level": "L4 · İleri mühendislik uygulaması",
+      "order": 9,
+      "objective": "Ölçüm referansını, zaman farkını, polariteyi ve crossover etkileşimini doğrula.",
+      "flow": [
+        "Referans mikrofon",
+        "Transfer Function",
+        "Gecikme / Polarite",
+        "Doğrulama ve kayıt"
+      ],
+      "points": [
+        "Zaman hizası yalnızca geometrik mesafeden ibaret değildir; DSP, filtreler, transdüser ve ölçüm zinciri gecikme ekler.",
+        "Transfer Function ölçümü referans/measurement kanal ilişkisini gerektirir; güvenilirlik için coherence ve doğru routing kontrol edilir.",
+        "Polarity invert anahtarı, bütün karmaşık faz davranışını düzeltmez."
+      ],
+      "formula": {
+        "label": "Geometrik yol farkından ilk delay kestirimi",
+        "expression": "Δt(ms) = Δd / c × 1.000",
+        "note": "Başlangıç kestirimidir. Son ayar ölçüm, filtre fazı, cihaz gecikmesi ve dinleme alanıyla doğrulanmalıdır."
+      },
+      "worked_example": {
+        "scenario": "Fill hoparlör yolu ana PA'dan 5,15 m daha kısa.",
+        "answer": "Yaklaşık 15 ms geometrik gecikme kestirimi",
+        "steps": [
+          "Yol farkı 5,15 m olarak alınır.",
+          "5,15 / 343 = 0,0150 s.",
+          "İlk delay tahmini yaklaşık 15 ms olur; ölçümle doğrulanır."
+        ]
+      },
+      "caution": "Tek nokta ölçümü tüm dinleme alanının uyumlu olduğunu kanıtlamaz. Ölçüm mikrofonu kalibrasyonu ve sistem güvenliği kontrol edilmelidir.",
+      "pdf_file": "08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf",
+      "video_id": "sistem_tasarimi",
+      "tasks": [
+        {
+          "id": "sistem_hizalama_task_1",
+          "title": "Delay başlangıç hesabı",
+          "scenario": "PA ve fill arasındaki yol farkını ölç; geometrik delay kestirimi çıkar.",
+          "deliverable": "Ölçü, c değeri, ms hesabı ve varsayım.",
+          "rubric": "Son değerin ölçümle teyit gerektirdiğini belirtmek."
+        },
+        {
+          "id": "sistem_hizalama_task_2",
+          "title": "Transfer Function hazırlığı",
+          "scenario": "Referans ve measurement girişlerini, routing ve loopback kontrolünü yaz.",
+          "deliverable": "Ölçüm öncesi bağlantı şeması.",
+          "rubric": "Yanlış kanal eşlemesi ve clipping olmaması."
+        },
+        {
+          "id": "sistem_hizalama_task_3",
+          "title": "Crossover A/B doğrulaması",
+          "scenario": "İki kaynağın crossover bölgesinde ayrı ve birlikte ölçüm/dinleme karşılaştırması yap.",
+          "deliverable": "Grafik veya ekran görüntüsü ve yorum.",
+          "rubric": "Polarite değişimini ölçüm kanıtı olmadan kesin çözüm ilan etmemek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "sistem_hizalama_q_1",
+          "prompt": "Geometrik yol farkından hesaplanan delay ne olarak kullanılmalıdır?",
+          "options": [
+            "Kesin nihai değer",
+            "Ölçümle doğrulanacak ilk kestirim",
+            "Amplifier gain değeri",
+            "Reverb decay değeri"
+          ],
+          "answer_index": 1,
+          "explanation": "Geometrik hesap başlangıç noktasıdır; sistem ve filtre gecikmeleri ölçümde doğrulanmalıdır."
+        },
+        {
+          "id": "sistem_hizalama_q_2",
+          "prompt": "Transfer Function ölçümünde coherence ne için yararlıdır?",
+          "options": [
+            "İlişkili ölçüm verisinin güvenilirliğini değerlendirmek",
+            "Mikrofonun rengini belirlemek",
+            "Konsol sahnesini kaydetmek",
+            "Subwoofer gücünü artırmak"
+          ],
+          "answer_index": 0,
+          "explanation": "Coherence, referans ile ölçüm arasındaki ilişki kalitesine dair bilgi sağlar."
+        },
+        {
+          "id": "sistem_hizalama_q_3",
+          "prompt": "Polarity invert hangi durumda tek başına yeterli olmayabilir?",
+          "options": [
+            "Filtreler ve akustik yol farklı faz davranışı oluşturduğunda",
+            "Kanalın adı değiştiğinde",
+            "Konsol ekranı kapandığında",
+            "Mikrofon kablosu etiketlendiğinde"
+          ],
+          "answer_index": 0,
+          "explanation": "Polarite tersleme, frekansa bağlı faz ilişkilerinin tümünü otomatik çözmez."
+        }
+      ]
+    },
+    {
+      "id": "monitor_iem",
+      "title": "Monitör ve IEM Mühendisliği",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 10,
+      "objective": "Sanatçı ihtiyacını güvenli, bağımsız ve yönetilebilir wedge/IEM miksine dönüştür.",
+      "flow": [
+        "Sanatçı talebi",
+        "Monitor bus",
+        "Wedge / IEM",
+        "Line-check / Güvenlik"
+      ],
+      "points": [
+        "Monitor miksleri genellikle bağımsız Mix bus'larda hazırlanır; pre-fader send FOH hareketinden bağımsızlık sağlayabilir.",
+        "IEM sistemlerinde RF koordinasyonu, anten yerleşimi, limiter ve güvenli kulaklık seviyesi önemlidir.",
+        "Talkback, ambience ve yedek planı sahne iletişimini iyileştirir."
+      ],
+      "formula": {
+        "label": "İş akışı",
+        "expression": "Talep → Bus → Output → Dinleme kontrolü",
+        "note": "Her sanatçının öncelik listesi, kulaklık/wedge tipi ve sahne düzeni ayrı kaydedilir."
+      },
+      "worked_example": {
+        "scenario": "Vokalistin kendi sesini ve click'i IEM'de istemesi, FOH miksinin değişmemesi.",
+        "answer": "Bağımsız pre-fader monitor bus ve doğru IEM transmitter routing",
+        "steps": [
+          "Vokal ve click girişleri doğrulanır.",
+          "İlgili Mix bus'a pre-fader send açılır.",
+          "Bus fiziksel output üzerinden IEM transmitter'a yönlendirilir.",
+          "Sanatçıyla düşük seviyeden başlayarak limiter ve balans doğrulanır."
+        ]
+      },
+      "caution": "IEM seviyesini güvenli başlat; kulaklık çıkışını veya transmitter gücünü kontrolsüz yükseltme. Uzun süre yüksek SPL işitme hasarı riski taşır.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "monitor_iem",
+      "tasks": [
+        {
+          "id": "monitor_iem_task_1",
+          "title": "Monitor input list",
+          "scenario": "En az dört sahne girdisi için sanatçı öncelikleri ve monitor bus planı oluştur.",
+          "deliverable": "Kanal/bus/sanatçı matrisi.",
+          "rubric": "FOH ve monitor kontrol noktalarını ayırmak."
+        },
+        {
+          "id": "monitor_iem_task_2",
+          "title": "IEM güvenlik kontrolü",
+          "scenario": "IEM zincirinde transmitter, receiver, kulaklık, limiter ve yedek pil adımlarını listele.",
+          "deliverable": "İmzalanabilir kontrol listesi.",
+          "rubric": "Sıfır seviyeden başlayıp güvenli ses testi yapmak."
+        },
+        {
+          "id": "monitor_iem_task_3",
+          "title": "Soundcheck talep kaydı",
+          "scenario": "Bir sanatçı monitor isteğini değişiklik sırasıyla kaydet ve show sonrası arşivle.",
+          "deliverable": "Tarih/sahne/kanal değişikliği kaydı.",
+          "rubric": "Sözlü talebi net ve teyitli hale getirmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "monitor_iem_q_1",
+          "prompt": "FOH fader hareketinden bağımsız monitor miks için yaygın seçim hangisidir?",
+          "options": [
+            "Pre-fader send",
+            "Main LR mute",
+            "DCA mute",
+            "FX return"
+          ],
+          "answer_index": 0,
+          "explanation": "Pre-fader send, monitor send seviyesini FOH kanal fader'ından bağımsız tutabilir."
+        },
+        {
+          "id": "monitor_iem_q_2",
+          "prompt": "IEM sisteminde limiter'in önemli amacı nedir?",
+          "options": [
+            "Aşırı kulaklık seviyesini sınırlamaya yardımcı olmak",
+            "RF frekansını iki katına çıkarmak",
+            "Mikrofon polar pattern'ini değiştirmek",
+            "Delay süresini sıfırlamak"
+          ],
+          "answer_index": 0,
+          "explanation": "Limiter, ani ve yüksek seviyelerin kulaklığa ulaşmasını sınırlayan koruma katmanıdır."
+        },
+        {
+          "id": "monitor_iem_q_3",
+          "prompt": "Monitor soundcheck için en iyi başlangıç yaklaşımı hangisidir?",
+          "options": [
+            "Her şeyi maksimum açmak",
+            "Düşük seviyeden başlamak ve sanatçı talebini adım adım doğrulamak",
+            "Tüm bus'ları aynı yapmak",
+            "Ana PA'yı kapatıp kayıt almak"
+          ],
+          "answer_index": 1,
+          "explanation": "Düşük seviyeden başlayıp her kaynağı kontrollü eklemek daha güvenlidir."
+        }
+      ]
+    },
+    {
+      "id": "rf_kablosuz",
+      "title": "RF, Kablosuz Mikrofon ve IEM",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 11,
+      "objective": "Yasal frekans aralığını doğrula, RF taraması yap ve kablosuz sistem koordinasyonunu belgelemeyi öğren.",
+      "flow": [
+        "Bölge / Bant kontrolü",
+        "RF Scan",
+        "Koordinasyon",
+        "Anten / Test / Yedek"
+      ],
+      "points": [
+        "Frekans planı cihaz modeli, donanım aralığı, ülke mevzuatı ve mevcut spektruma bağlıdır.",
+        "Intermodulation ürünleri birden fazla vericinin etkileşiminden doğabilir; koordinasyon araçları ve gerçek RF taraması gerekir.",
+        "Anten dağıtımı, koaksiyel kayıp, görüş hattı ve transmitter yerleşimi performansı etkiler."
+      ],
+      "formula": {
+        "label": "RF planı ön kontrolü",
+        "expression": "Cihaz aralığı ∩ izinli bant ∩ temiz spektrum",
+        "note": "Bu kesişim ön elemedir; her frekansın sahada çalışacağını garanti etmez."
+      },
+      "worked_example": {
+        "scenario": "Sahnede 6 kablosuz mikrofon ve 4 IEM vericisi.",
+        "answer": "Toplam 10 verici için ortak tarama ve koordinasyon planı",
+        "steps": [
+          "Bölge/ülke ve her cihazın frekans aralığı doğrulanır.",
+          "Sahada RF scan alınır.",
+          "Mikrofon ve IEM vericileri aynı koordinasyon planında değerlendirilir.",
+          "Ana ve yedek frekanslar test edilip kaydedilir."
+        ]
+      },
+      "caution": "RF koordinasyon çıktısı yasal frekans tahsisi veya spektrum analizörünün yerine geçmez. Türkiye'de izinli bantlar güncel resmi kaynaklardan kontrol edilmelidir.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "rf_kablosuz_task_1",
+          "title": "Cihaz envanteri",
+          "scenario": "Sahnedeki tüm kablosuz cihazların marka/model, band ve kanal aralığını kaydet.",
+          "deliverable": "Verici envanter tablosu.",
+          "rubric": "Model varyantını üretici etiketinden doğrulamak."
+        },
+        {
+          "id": "rf_kablosuz_task_2",
+          "title": "RF tarama raporu",
+          "scenario": "Etkinlik öncesi tarama al; ana/yedek frekans ve anten konumunu kaydet.",
+          "deliverable": "Tarih, konum, scan ve koordinasyon raporu.",
+          "rubric": "İzinli frekans aralığını güncel resmi kaynaktan teyit etmek."
+        },
+        {
+          "id": "rf_kablosuz_task_3",
+          "title": "Drop-out teşhisi",
+          "scenario": "RF kesilmesinde pil, anten, koaksiyel, görüş hattı ve girişim adımlarını sırala.",
+          "deliverable": "Teşhis karar ağacı.",
+          "rubric": "Rastgele frekans değiştirmeden önce bulguları kaydetmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "rf_kablosuz_q_1",
+          "prompt": "RF koordinasyonu öncesi ilk doğrulama hangisidir?",
+          "options": [
+            "Sadece pil rengi",
+            "Ülke/bölge ve cihazın gerçek frekans aralığı",
+            "Hoparlör gücü",
+            "Mikserin ekran parlaklığı"
+          ],
+          "answer_index": 1,
+          "explanation": "Yasal bant ve cihaz varyantı bilinmeden kullanılabilir frekans planı kurulamaz."
+        },
+        {
+          "id": "rf_kablosuz_q_2",
+          "prompt": "Intermodulation neden önemlidir?",
+          "options": [
+            "Vericiler arası etkileşim yeni istenmeyen frekanslar oluşturabilir",
+            "Sinyali otomatik stereo yapar",
+            "Mikrofon diyaframını büyütür",
+            "SPL metreyi kalibre eder"
+          ],
+          "answer_index": 0,
+          "explanation": "Birden çok RF taşıyıcısı birlikte çalışırken etkileşim ürünleri oluşabilir."
+        },
+        {
+          "id": "rf_kablosuz_q_3",
+          "prompt": "RF drop-out teşhisinde iyi yaklaşım hangisidir?",
+          "options": [
+            "Gücü hemen maksimum yapmak",
+            "Tarama, anten, kablo, pil ve görüş hattını sistematik kontrol etmek",
+            "Mikser EQ'sunu değiştirmek",
+            "Tüm alıcıları aynı frekansa almak"
+          ],
+          "answer_index": 1,
+          "explanation": "Sorun kaynağını bulmak için RF zinciri ve saha koşulları sırayla kontrol edilmelidir."
+        }
+      ]
+    },
+    {
+      "id": "dante_aglari",
+      "title": "Dante ve Dijital Ses Ağları",
+      "level": "L4 · İleri mühendislik uygulaması",
+      "order": 12,
+      "objective": "Ağ topolojisi, IP adresleme, clock lideri, sample rate ve multicast/routing davranışını tanı.",
+      "flow": [
+        "Audio cihazları",
+        "Ethernet Switch",
+        "PTP Clock / Network",
+        "Subscription / Routing"
+      ],
+      "points": [
+        "Dante ağında clock senkronizasyonu ve cihazların uyumlu sample rate ayarları önemlidir.",
+        "Ağ topolojisi, switch özellikleri, QoS, IGMP ve kablolama performansı etkileyebilir.",
+        "Bir cihazın görünmesi, subscription'ın ve sesin doğru aktığı anlamına gelmez."
+      ],
+      "formula": {
+        "label": "Ağ kontrol sırası",
+        "expression": "Link → IP → Clock → Subscription → Audio",
+        "note": "Her aşama ayrı doğrulanır; ping başarısı tek başına ses akışını kanıtlamaz."
+      },
+      "worked_example": {
+        "scenario": "Yeni Dante cihazı Controller'da görünüyor ama abonelik sesi taşımıyor.",
+        "answer": "Önce link/IP/clock/sample rate ve subscription uyumunu doğrula.",
+        "steps": [
+          "Kablo ve switch port link'i kontrol edilir.",
+          "IP subnet ve cihazın görüldüğü doğrulanır.",
+          "Clock leader ve sample rate uyumu incelenir.",
+          "Transmit/receive subscription ve audio meter kontrol edilir."
+        ]
+      },
+      "caution": "Canlı ağda IP/DHCP, clock veya switch ayarını plansız değiştirme. Önce topoloji ve geri dönüş planını kaydet.",
+      "pdf_file": "Dante_Dijital_Ses_Agi.pdf",
+      "video_id": "dante_aglari",
+      "tasks": [
+        {
+          "id": "dante_aglari_task_1",
+          "title": "Ağ topolojisi çiz",
+          "scenario": "FOH, stagebox, DSP, kayıt ve redundant bağlantıyı topolojide göster.",
+          "deliverable": "Port/VLAN/IP/clock notları bulunan ağ şeması.",
+          "rubric": "Redundant ve primary yolları karıştırmamak."
+        },
+        {
+          "id": "dante_aglari_task_2",
+          "title": "Clock denetimi",
+          "scenario": "Dante Controller'da clock leader, sync ve sample rate değerlerini kaydet.",
+          "deliverable": "Önce/sonra ekran kaydı veya not.",
+          "rubric": "Bütün cihazların uyumlu sample rate kullanması."
+        },
+        {
+          "id": "dante_aglari_task_3",
+          "title": "Ses akış testi",
+          "scenario": "Bir transmitter/receiver subscription oluştur; kanal meter ve hoparlör çıkışını doğrula.",
+          "deliverable": "Kaynak/hedef/kanal ve test sonucu.",
+          "rubric": "Güvenli düşük seviyede test edip mevcut routing'i yedeklemek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "dante_aglari_q_1",
+          "prompt": "Dante ağında PTP/clock senkronizasyonu ne işe yarar?",
+          "options": [
+            "Cihazların dijital ses örnekleme zamanını eşlemek",
+            "Mikrofon kapsülünü değiştirmek",
+            "Hoparlörün empedansını ölçmek",
+            "Kanal EQ'sunu düzleştirmek"
+          ],
+          "answer_index": 0,
+          "explanation": "Dijital ses cihazlarının ortak zaman referansında çalışması gerekir."
+        },
+        {
+          "id": "dante_aglari_q_2",
+          "prompt": "Dante Controller'da cihazın görünmesi neyi garanti etmez?",
+          "options": [
+            "Cihazın ağda keşfedildiğini",
+            "Subscription ve audio akışının doğru olduğunu",
+            "Cihaz adının görüntülendiğini",
+            "IP bilgisinin listelenmesini"
+          ],
+          "answer_index": 1,
+          "explanation": "Keşif, abonelik ve gerçek ses akışının çalıştığını tek başına doğrulamaz."
+        },
+        {
+          "id": "dante_aglari_q_3",
+          "prompt": "Dante sorun giderme sırası için en tutarlı seçenek hangisidir?",
+          "options": [
+            "EQ → Reverb → Pan → Fader",
+            "Link → IP → Clock → Subscription → Audio",
+            "Limiter → Gate → Compressor → Delay",
+            "SPL → RT60 → dB → Wavelength"
+          ],
+          "answer_index": 1,
+          "explanation": "Katmanları sırayla kontrol etmek ağ ve ses akışı sorunlarını ayırır."
+        }
+      ]
+    },
+    {
+      "id": "akustik_mekan",
+      "title": "Akustik ve Mekân Ses Sistemleri",
+      "level": "L4 · İleri mühendislik uygulaması",
+      "order": 13,
+      "objective": "Yansıma, soğurma, RT60, oda modu ve mekân yerleşimi kavramlarını ayırt et.",
+      "flow": [
+        "Kaynak",
+        "Doğrudan ses",
+        "Yansıma / Soğurma",
+        "Dinleme noktası"
+      ],
+      "points": [
+        "RT60, ses seviyesinin 60 dB düşmesi için gereken sönümleme süresidir.",
+        "Oda geometrisi ve sınır yüzeyleri yansıma, modal dağılım ve erken yansımaları etkiler.",
+        "Sabine eşitliği yaklaşık ve yaygın bir ilk kestirimdir; dağılım ve frekans davranışı varsayımlarına sahiptir."
+      ],
+      "formula": {
+        "label": "Sabine ilk kestirimi (metrik)",
+        "expression": "RT60 ≈ 0,161 × V / A",
+        "note": "V: m³ cinsinden hacim; A: m² sabin cinsinden eşdeğer soğurma alanı. Frekans ve oda koşulları sonucu değiştirir."
+      },
+      "worked_example": {
+        "scenario": "Hacim 300 m³, eşdeğer soğurma alanı 60 m² sabin.",
+        "answer": "RT60 ≈ 0,805 s",
+        "steps": [
+          "0,161 × 300 = 48,3.",
+          "48,3 / 60 = 0,805.",
+          "Bu yaklaşık bir ilk tahmindir; saha ölçümü yerine geçmez."
+        ]
+      },
+      "caution": "Tek bir RT60 sayısı tüm frekans bantlarını açıklamaz; ölçüm yöntemi, gürültü tabanı ve oda kullanım durumu kaydedilmelidir.",
+      "pdf_file": "09_SPL_dB_3D_Gorsel_Atlasi.pdf",
+      "video_id": "akustik_mekan",
+      "tasks": [
+        {
+          "id": "akustik_mekan_task_1",
+          "title": "Mekân keşfi",
+          "scenario": "Mekân ölçülerini, yüzeyleri, sahne ve dinleme alanını kaydet.",
+          "deliverable": "Ölçülü plan ve yüzey envanteri.",
+          "rubric": "Ölçülmeyen boyutu tahmin olarak işaretlemek."
+        },
+        {
+          "id": "akustik_mekan_task_2",
+          "title": "RT60 ilk hesabı",
+          "scenario": "Verilen hacim/soğurma verileriyle Sabine kestirimi yap.",
+          "deliverable": "Bant/varsayım notlu hesap.",
+          "rubric": "Sonucun saha ölçümü olmadığını belirtmek."
+        },
+        {
+          "id": "akustik_mekan_task_3",
+          "title": "Erken yansıma incelemesi",
+          "scenario": "Dinleme alanında olası sert yansıma yüzeylerini ve kontrol adımlarını işaretle.",
+          "deliverable": "Yansıma kaynakları planı.",
+          "rubric": "Akustik işlem önerisini ölçüm ve kullanım amacıyla ilişkilendirmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "akustik_mekan_q_1",
+          "prompt": "RT60 neyi ifade eder?",
+          "options": [
+            "Sinyalin peak değerini",
+            "Ses seviyesinin 60 dB düşmesi için gereken sönümleme süresini",
+            "Hoparlörün crossover frekansını",
+            "Mikrofonun polar pattern'ini"
+          ],
+          "answer_index": 1,
+          "explanation": "RT60, oda akustiğinde ses enerjisinin 60 dB düşmesi için gereken süreyi ifade eder."
+        },
+        {
+          "id": "akustik_mekan_q_2",
+          "prompt": "Sabine bağıntısında hangi iki temel girdi kullanılır?",
+          "options": [
+            "Hacim ve eşdeğer soğurma alanı",
+            "Sample rate ve bit depth",
+            "Gain ve pan",
+            "RF kanal sayısı ve pil süresi"
+          ],
+          "answer_index": 0,
+          "explanation": "Metrik Sabine kestirimi oda hacmi ve eşdeğer soğurma alanına dayanır."
+        },
+        {
+          "id": "akustik_mekan_q_3",
+          "prompt": "RT60 değerini tek başına raporlamak niçin yetersiz olabilir?",
+          "options": [
+            "Frekans bantları ve ölçüm koşulları farklı sonuç verebilir",
+            "Oda hiçbir zaman değişmez",
+            "Mikrofon markası önem taşımaz",
+            "dB birimi kullanılmaz"
+          ],
+          "answer_index": 0,
+          "explanation": "Akustik sönümleme frekansla değişir; ölçüm yöntemi ve oda koşulları belirtilmelidir."
+        }
+      ]
+    },
+    {
+      "id": "spl_guvenlik",
+      "title": "SPL Ölçümü ve İşitme Güvenliği",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 14,
+      "objective": "Ağırlıklandırma, zaman sabiti, Leq, peak ve ölçüm belirsizliğini raporla.",
+      "flow": [
+        "Ölçüm mikrofonu",
+        "Kalibrasyon kontrolü",
+        "A / C / Z ve zaman",
+        "Leq / Max / Peak raporu"
+      ],
+      "points": [
+        "dB SPL, referans basıncı 20 µPa olan akustik basınç seviyesidir.",
+        "Leq, zaman içindeki ses enerjisinin eşdeğer sürekli seviyesidir; dB değerlerinin aritmetik ortalaması değildir.",
+        "A/C/Z weighting, Fast/Slow zaman davranışı ve peak ölçümü farklı soruları yanıtlar."
+      ],
+      "formula": {
+        "label": "Enerji ortalamalı Leq (örneklenmiş)",
+        "expression": "Leq = 10 log₁₀[(1/T) Σ tᵢ · 10^(Lᵢ/10)]",
+        "note": "tᵢ süre payıdır; örneklerin toplam süreye oranı kullanılmalıdır. Ölçüm standardı ve cihaz ayarı ayrıca raporlanır."
+      },
+      "worked_example": {
+        "scenario": "Eşit süreyle 90 dB ve 93 dB seviyelerinde kalan iki aralık.",
+        "answer": "Leq ≈ 91,25 dB",
+        "steps": [
+          "Enerji ortalaması: 10log10((10^9 + 10^9,3)/2).",
+          "İki değerin aritmetik ortalaması alınmaz.",
+          "Sonuç yaklaşık 91,25 dB'dir."
+        ]
+      },
+      "caution": "Kalibrasyonsuz telefon veya uygulama IEC sınıfı ölçer değildir. Güvenli maruziyet ve mevzuat kararlarında uygun, kalibre ölçüm ekipmanı kullan.",
+      "pdf_file": "07_Saha_Olcumu_SPL_Raporlama_Egitimi.pdf",
+      "video_id": "ses_guvenligi",
+      "tasks": [
+        {
+          "id": "spl_guvenlik_task_1",
+          "title": "Ölçüm protokolü",
+          "scenario": "Mikrofon konumu, kalibratör, weighting, time weighting ve ölçüm süresini tanımla.",
+          "deliverable": "Ölçüm protokol formu.",
+          "rubric": "Ölçüm öncesi/sonrası kalibrasyon kontrolü yazmak."
+        },
+        {
+          "id": "spl_guvenlik_task_2",
+          "title": "Leq hesaplama",
+          "scenario": "Farklı sürelerdeki iki veya üç SPL örneği için enerji ortalamalı Leq hesapla.",
+          "deliverable": "Adım adım formül ve sonuç.",
+          "rubric": "Süre ağırlıklarını ve birimleri doğru kullanmak."
+        },
+        {
+          "id": "spl_guvenlik_task_3",
+          "title": "Saha SPL raporu",
+          "scenario": "Bir etkinlik için ölçüm noktaları, LAeq, maksimum ve peak değerlerini belgeleyen rapor taslağı hazırla.",
+          "deliverable": "Ölçüm noktası haritası ve sonuç tablosu.",
+          "rubric": "Cihaz sınıfı, kalibrasyon ve belirsizlik sınırını belirtmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "spl_guvenlik_q_1",
+          "prompt": "Leq için hangi ortalama yaklaşımı kullanılır?",
+          "options": [
+            "dB değerlerinin aritmetik ortalaması",
+            "Enerji ortalaması",
+            "En yüksek değerin iki katı",
+            "En düşük değerin çıkarılması"
+          ],
+          "answer_index": 1,
+          "explanation": "Leq, ses enerjisinin zaman boyunca ortalamasını logaritmik ölçekte ifade eder."
+        },
+        {
+          "id": "spl_guvenlik_q_2",
+          "prompt": "A-weighting genellikle hangi amaçla kullanılır?",
+          "options": [
+            "İnsan işitme hassasiyetine yakın ağırlıklandırılmış seviye değerlendirmesi",
+            "Sadece DC voltaj ölçümü",
+            "RF sinyal taraması",
+            "Hoparlör empedansını ölçmek"
+          ],
+          "answer_index": 0,
+          "explanation": "A-ağırlıklandırma insan işitme hassasiyetine yaklaşık uyum sağlamak üzere kullanılır."
+        },
+        {
+          "id": "spl_guvenlik_q_3",
+          "prompt": "Ölçüm raporunda hangisi bulunmalıdır?",
+          "options": [
+            "Sadece tek bir dB sayısı",
+            "Cihaz, kalibrasyon, weighting, ölçüm süresi ve konum",
+            "Yalnızca operatörün tahmini",
+            "Sadece hoparlör markası"
+          ],
+          "answer_index": 1,
+          "explanation": "Sonucun yorumlanabilmesi için ölçüm koşulları ve cihaz bilgileri gerekir."
+        }
+      ]
+    },
+    {
+      "id": "sahne_operasyonu",
+      "title": "Etkinlik ve Sahne Operasyonu",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 15,
+      "objective": "Rider, stageplot, input list, patch, line-check ve show akışını operasyon planına dönüştür.",
+      "flow": [
+        "Rider / Stageplot",
+        "Input / Patch",
+        "Line-check / Soundcheck",
+        "Show / Changeover / Kapanış"
+      ],
+      "points": [
+        "Teknik rider, stageplot ve input list birbirini doğrulamalı; revizyon tarihi ve sorumlular kayıt altına alınmalıdır.",
+        "Line-check sinyal yolunu doğrular; soundcheck müzikal denge ve performans kararlarını kapsar.",
+        "Güç, kablo rotası, rigging, acil çıkış ve işitme güvenliği operasyon planının parçasıdır."
+      ],
+      "formula": {
+        "label": "Operasyon kontrol kapıları",
+        "expression": "Plan → Güvenlik → Patch → Test → Show → Arşiv",
+        "note": "Her aşamanın sorumlusu ve onay kanıtı belirlenmelidir."
+      },
+      "worked_example": {
+        "scenario": "16 input, 4 wedge ve 2 IEM bulunan küçük sahne.",
+        "answer": "Input list + patch + 6 ayrı monitor mix/çıkış eşleştirmesi",
+        "steps": [
+          "Rider ve stageplot sürümleri eşleştirilir.",
+          "Input ve mikrofon/DI listesi hazırlanır.",
+          "Monitor bus ve fiziksel output patch'i kaydedilir.",
+          "Line-check ve sanatçı soundcheck sırası planlanır."
+        ]
+      },
+      "caution": "Rigging, elektrik ve yangın güvenliği yetkin personel tarafından doğrulanmalıdır; kontrol listesi fiziksel incelemenin yerine geçmez.",
+      "pdf_file": "Stageplot_Teknik_Rider_Input_Patch.pdf",
+      "video_id": "etkinlik_sahne",
+      "tasks": [
+        {
+          "id": "sahne_operasyonu_task_1",
+          "title": "Rider çapraz kontrolü",
+          "scenario": "Rider, stageplot ve input list arasında ekipman/kanal/monitör farklarını bul.",
+          "deliverable": "Fark ve çözüm listesi.",
+          "rubric": "Belge sürümü ve tarihini kontrol etmek."
+        },
+        {
+          "id": "sahne_operasyonu_task_2",
+          "title": "Soundcheck planı",
+          "scenario": "Line-check, monitor soundcheck, FOH soundcheck ve changeover zaman çizelgesi çıkar.",
+          "deliverable": "Saat, sorumlu ve kontrol adımları.",
+          "rubric": "Güvenlik önceliklerini soundcheck süresinden bağımsız ele almak."
+        },
+        {
+          "id": "sahne_operasyonu_task_3",
+          "title": "Saha kapanış raporu",
+          "scenario": "Etkinlik sonrası ekipman, arıza, kayıp, show dosyası ve SPL notlarını kaydet.",
+          "deliverable": "Kapanış raporu ve arşiv klasörü.",
+          "rubric": "Olay ve değişiklikleri tarih/sorumlu ile kaydetmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "sahne_operasyonu_q_1",
+          "prompt": "Line-check'in temel amacı nedir?",
+          "options": [
+            "Müzikal miks kararını sonlandırmak",
+            "Her girişin doğru sinyal verdiğini doğrulamak",
+            "Seyirciye kapı açmak",
+            "Sahne ışığını odaklamak"
+          ],
+          "answer_index": 1,
+          "explanation": "Line-check, input ve sinyal yolunun çalıştığını doğrulamaya odaklanır."
+        },
+        {
+          "id": "sahne_operasyonu_q_2",
+          "prompt": "Teknik rider ile stageplot arasında çelişki bulunursa ne yapılmalıdır?",
+          "options": [
+            "Rastgele birini seçmek",
+            "Sorumluyla güncel sürümü doğrulayıp revizyonu kaydetmek",
+            "İki belgeyi de silmek",
+            "Soundcheck sırasında tahmin etmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Operasyon öncesi çelişki çözülmeli ve tek güncel sürüm kullanılmalıdır."
+        },
+        {
+          "id": "sahne_operasyonu_q_3",
+          "prompt": "Sahne güvenliği hangi aşamada kontrol edilmelidir?",
+          "options": [
+            "Yalnızca show bittikten sonra",
+            "Kurulum ve operasyon boyunca, yetkili ekipçe",
+            "Sadece PDF üzerinde",
+            "Sadece ses kontrolünde"
+          ],
+          "answer_index": 1,
+          "explanation": "Elektrik, rigging, kablo rotası ve acil erişim gerçek sahada kontrol edilmelidir."
+        }
+      ]
+    },
+    {
+      "id": "kayit_daw",
+      "title": "Kayıt Zinciri ve DAW",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 16,
+      "objective": "Giriş zinciri, örnekleme, bit derinliği, kayıt organizasyonu ve teslim güvenliğini kur.",
+      "flow": [
+        "Mikrofon / DI",
+        "Preamp / Converter",
+        "DAW Track",
+        "Edit / Export / Backup"
+      ],
+      "points": [
+        "Nyquist-Shannon örnekleme teoremi, bant sınırlı sinyalin örnekleme frekansıyla temsil edilebilirliğini açıklar.",
+        "Bit depth, dijital örnek değerlerinin dinamik aralığı ve quantization çözünürlüğüyle ilişkilidir.",
+        "Kayıt organizasyonunda sample rate, bit depth, kanal isimleri, dosya yedekleri ve proje versiyonu kayıt altına alınır."
+      ],
+      "formula": {
+        "label": "Nyquist frekansı",
+        "expression": "fₙ = fₛ / 2",
+        "note": "Anti-alias filtreleme ve sistem bant genişliği şarttır; teorik Nyquist değeri pratik frekans yanıtını garanti etmez."
+      },
+      "worked_example": {
+        "scenario": "48 kHz sample rate ile kaydedilen proje.",
+        "answer": "Nyquist frekansı 24 kHz",
+        "steps": [
+          "fₛ = 48.000 örnek/s.",
+          "fₙ = 48.000 / 2.",
+          "Teorik Nyquist sınırı 24.000 Hz olur."
+        ]
+      },
+      "caution": "Örnekleme oranını artırmak kötü mikrofon yerleşimini düzeltmez. Kayıt sırasında clipping, hatalı clock ve eksik yedekler ayrıca kontrol edilir.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "kayit_daw_task_1",
+          "title": "Kayıt zinciri kur",
+          "scenario": "Mikrofon, preamp, converter ve DAW girişini bağlantı şemasıyla yaz.",
+          "deliverable": "Kanal isimli kayıt zinciri.",
+          "rubric": "Clock ve giriş kaynağını doğrulamak."
+        },
+        {
+          "id": "kayit_daw_task_2",
+          "title": "Proje şablonu",
+          "scenario": "Örnekleme/bit derinliği, tempo, kanal adları, dosya düzeni ve yedek klasörü oluştur.",
+          "deliverable": "DAW şablonu ve ekran görüntüsü.",
+          "rubric": "Proje açılıp yeniden kaydedildiğinde medya kaybı olmaması."
+        },
+        {
+          "id": "kayit_daw_task_3",
+          "title": "Kayıt QC",
+          "scenario": "Kayıt edilen dosyada clipping, kanal eksikliği, sessizlik, tıklama ve dosya formatını kontrol et.",
+          "deliverable": "QC raporu.",
+          "rubric": "Son export'u yeniden açıp baştan sona kontrol etmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "kayit_daw_q_1",
+          "prompt": "48 kHz sample rate için teorik Nyquist frekansı nedir?",
+          "options": [
+            "12 kHz",
+            "24 kHz",
+            "48 kHz",
+            "96 kHz"
+          ],
+          "answer_index": 1,
+          "explanation": "Nyquist frekansı örnekleme frekansının yarısıdır."
+        },
+        {
+          "id": "kayit_daw_q_2",
+          "prompt": "Bit depth en doğrudan neyle ilişkilidir?",
+          "options": [
+            "Örnek değerinin quantization çözünürlüğüyle",
+            "Mikrofonun polar pattern'iyle",
+            "Hoparlör kapsama açısıyla",
+            "RF verici gücüyle"
+          ],
+          "answer_index": 0,
+          "explanation": "Bit depth, dijital genlik değerlerinin temsil çözünürlüğünü etkiler."
+        },
+        {
+          "id": "kayit_daw_q_3",
+          "prompt": "Kayıt tesliminden önce hangisi zorunlu QC adımıdır?",
+          "options": [
+            "Export'u yeniden açıp dinlemek",
+            "Sadece dosya adını görmek",
+            "Sadece waveform ekranına bakmak",
+            "Kaynağı silmek"
+          ],
+          "answer_index": 0,
+          "explanation": "Export dosyasının yeniden açılıp dinlenmesi dosya bütünlüğünü ve içerik hatalarını yakalar."
+        }
+      ]
+    },
+    {
+      "id": "miksaj",
+      "title": "Miksaj Stratejisi ve Dengeleme",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 17,
+      "objective": "Miks kararlarını seviye, spektrum, zaman, panorama ve bağlam üzerinden ver.",
+      "flow": [
+        "Referans dinleme",
+        "Seviye / Pan",
+        "Tonal / Dinamik denge",
+        "Mono / Translation QC"
+      ],
+      "points": [
+        "Miksin ilk temeli kaynak seçimi, seviye dengesi ve düzenlemedir; işlemci eklemek her sorunu çözmez.",
+        "Panorama, spektral ayrışma ve zaman ilişkileri birlikte değerlendirilmelidir.",
+        "Referans karşılaştırmasında loudness/level matching ve aynı dinleme koşulları gerekir."
+      ],
+      "formula": {
+        "label": "A/B seviye farkı",
+        "expression": "ΔdB = L_A − L_B",
+        "note": "Karşılaştırma sırasında peak değil algılanan/uygun ölçüm referansını da dikkate al; ölçüt teslim amacına bağlıdır."
+      },
+      "worked_example": {
+        "scenario": "İki miks versiyonundan biri 2 dB daha yüksek.",
+        "answer": "A/B öncesi karşılaştırma seviyesini eşitle",
+        "steps": [
+          "A ve B'nin uygun loudness/peak metrikleri kaydedilir.",
+          "Dinleme düzeyi karşılaştırma için eşitlenir.",
+          "Ton, transient, stereo ve çeviri kararı tekrar verilir."
+        ]
+      },
+      "caution": "Daha yüksek versiyon otomatik olarak daha iyi değildir. Kulak yorgunluğu ve monitör seviyesi kararları etkileyebilir.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "miksaj_task_1",
+          "title": "Static mix",
+          "scenario": "Bir oturumda önce yalnızca fader ve pan kullanarak denge kur.",
+          "deliverable": "İlk miks dosyası ve seviye notu.",
+          "rubric": "İşlemci eklemeden önce kaynak ve düzeni değerlendirmek."
+        },
+        {
+          "id": "miksaj_task_2",
+          "title": "Mono kontrol",
+          "scenario": "Miksi mono dinle; kaybolan veya incelenen öğeleri not et.",
+          "deliverable": "Mono uyum raporu.",
+          "rubric": "Polarite ve stereo efekt nedenlerini ayırmak."
+        },
+        {
+          "id": "miksaj_task_3",
+          "title": "Referans kıyaslama",
+          "scenario": "Ticari referansla kendi miksini benzer algılanan seviyede karşılaştır.",
+          "deliverable": "Referans seçimi ve üç karar notu.",
+          "rubric": "Loudness farkını kalite farkı sanmamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "miksaj_q_1",
+          "prompt": "Miksin ilk kararlarından biri hangisidir?",
+          "options": [
+            "Kaynak ve seviye dengesi",
+            "Master bus'a maksimum limiter",
+            "Bütün kanalları aynı EQ yapmak",
+            "Her kanalı stereo genişletmek"
+          ],
+          "answer_index": 0,
+          "explanation": "Kaynak seçimi ve seviye dengesi, daha sonraki işlem kararlarından önce gelir."
+        },
+        {
+          "id": "miksaj_q_2",
+          "prompt": "Mono kontrolü hangi sorunu ortaya çıkarabilir?",
+          "options": [
+            "Faz iptali ve stereo uyumsuzluğu",
+            "RF kanal tahsisi",
+            "Dante clock lideri",
+            "Mikrofon phantom gereksinimi"
+          ],
+          "answer_index": 0,
+          "explanation": "Stereo işlemler mono toplamada bazı frekansların zayıflamasına neden olabilir."
+        },
+        {
+          "id": "miksaj_q_3",
+          "prompt": "Referansla A/B karşılaştırmasında seviye eşleme neden gerekir?",
+          "options": [
+            "Yüksek olanı otomatik seçmek için",
+            "Loudness farkının tonal kalite kararını yanıltmasını önlemek için",
+            "Sample rate'i değiştirmek için",
+            "Pan law kaldırmak için"
+          ],
+          "answer_index": 1,
+          "explanation": "Seviye farkı duyusal değerlendirmeyi etkiler; karşılaştırma olabildiğince eşit koşulda yapılmalıdır."
+        }
+      ]
+    },
+    {
+      "id": "mastering",
+      "title": "Mastering ve Yayın Standartları",
+      "level": "L4 · İleri mühendislik uygulaması",
+      "order": 18,
+      "objective": "Integrated loudness, true peak, codec payı, dither ve teslim spesifikasyonlarını ayırt et.",
+      "flow": [
+        "Mix premaster",
+        "Loudness / True Peak",
+        "Format / Dither",
+        "Teslim / QC"
+      ],
+      "points": [
+        "LUFS, program loudness değerlendirmesinde kullanılır; sample peak ile true peak aynı ölçüt değildir.",
+        "True peak, örnekler arası tepeyi tahmin ederek codec/yeniden örnekleme kaynaklı aşımı değerlendirmeye yardımcı olur.",
+        "Dither, daha düşük bit derinliğine indirgerken quantization hatasını yönetmek için uygulanır; her export'ta rastgele eklenmez."
+      ],
+      "formula": {
+        "label": "Loudness farkı",
+        "expression": "ΔLU = LUFS₂ − LUFS₁",
+        "note": "Teslim hedefi platform, yayın standardı ve müşteri spesifikasyonuna göre belirlenir; tek evrensel hedef yoktur."
+      },
+      "worked_example": {
+        "scenario": "Premaster −16 LUFS-I, teslim talebi −14 LUFS-I.",
+        "answer": "Yaklaşık +2 LU kazanç artışı gerekir; true peak ayrıca kontrol edilir.",
+        "steps": [
+          "Hedef ile mevcut loudness farkı −14 − (−16) = +2 LU.",
+          "Gain/limiting ayarı kontrollü değerlendirilir.",
+          "True peak ve dinamik değişim ölçülür; yalnızca loudness sayısına göre teslim edilmez."
+        ]
+      },
+      "caution": "Her platform için tek bir LUFS ve true-peak hedefi olduğunu varsayma; yayın/teslim şartnamesini kontrol et.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "mastering_task_1",
+          "title": "Teslim şartnamesi",
+          "scenario": "Bir teslim senaryosu için format, sample rate, bit depth, LUFS ve true-peak şartlarını yaz.",
+          "deliverable": "Müşteri teslim spesifikasyonu.",
+          "rubric": "Platformun güncel teknik şartını kaynakla doğrulamak."
+        },
+        {
+          "id": "mastering_task_2",
+          "title": "True peak QC",
+          "scenario": "Bir mix export'ta sample peak ve true peak değerlerini karşılaştır.",
+          "deliverable": "Ölçüm ekranı ve sonuç notu.",
+          "rubric": "Codec/oversampling varsayımını belirtmek."
+        },
+        {
+          "id": "mastering_task_3",
+          "title": "Dither kararı",
+          "scenario": "24-bit'ten 16-bit teslim senaryosunda dither yaklaşımını açıkla.",
+          "deliverable": "Teslim zinciri ve dither kararı.",
+          "rubric": "Aynı bit derinliğinde gereksiz tekrar dither uygulamamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "mastering_q_1",
+          "prompt": "LUFS ölçümü en çok neyi değerlendirmek için kullanılır?",
+          "options": [
+            "Program loudness algısını",
+            "Kablo direncini",
+            "RF anten kazancını",
+            "Mikrofon empedansını"
+          ],
+          "answer_index": 0,
+          "explanation": "LUFS, program loudness ölçümünde kullanılan logaritmik loudness birimidir."
+        },
+        {
+          "id": "mastering_q_2",
+          "prompt": "True peak ile sample peak arasındaki fark nedir?",
+          "options": [
+            "Aynı şeydir",
+            "True peak örnekler arası tepeyi de tahmin eder",
+            "Sample peak sadece analog çıkışta kullanılır",
+            "True peak oda RT60 değeridir"
+          ],
+          "answer_index": 1,
+          "explanation": "True peak, örneklenmiş dalga formunun örnek noktaları arasındaki tepeyi tahmin eder."
+        },
+        {
+          "id": "mastering_q_3",
+          "prompt": "Dither en çok hangi durumda kullanılır?",
+          "options": [
+            "Bit derinliği düşürülürken quantization hatasını yönetmek için",
+            "Her kanalda EQ yapmak için",
+            "Sample rate'i yükseltmek için",
+            "RF frekansını değiştirmek için"
+          ],
+          "answer_index": 0,
+          "explanation": "Dither, bit derinliği azaltımında quantization distorsiyonunu yönetmek için kullanılır."
+        }
+      ]
+    },
+    {
+      "id": "ariza_teshis",
+      "title": "Ekipman Bakımı ve Arıza Teşhisi",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 19,
+      "objective": "Arıza belirtilerini sinyal zinciri, bağlantı, güç ve yapılandırma katmanlarına ayır.",
+      "flow": [
+        "Belirtiyi kaydet",
+        "Kaynağa dön",
+        "Aşama aşama test",
+        "Çözüm / Önlem / Kayıt"
+      ],
+      "points": [
+        "İlk müdahale rastgele ayar değiştirmek değil, belirtiyi tekrar üretmek ve başlangıç koşulunu kaydetmektir.",
+        "Kablo, güç, mute, patch, clock, routing ve yazılım sürümü ayrı ayrı kontrol edilir.",
+        "Canlı işte yedek ve güvenli geri dönüş planı bulunmalıdır."
+      ],
+      "formula": {
+        "label": "Arıza izolasyonu",
+        "expression": "Kaynak → Kablo → Giriş → İşleme → Bus → Çıkış → Yük",
+        "note": "Her aşamada sinyalin varlığı ve seviye durumu ölçülerek arıza bölgesi daraltılır."
+      },
+      "worked_example": {
+        "scenario": "Bir kanalın meter'ı hareket ediyor fakat hoparlörden ses gelmiyor.",
+        "answer": "Kanal sonrası routing, bus, mute, output patch ve fiziksel çıkış kontrol edilir.",
+        "steps": [
+          "Meter'ın hangi noktada hareket ettiği belirlenir.",
+          "Channel Main/Bus ataması ve mute kontrol edilir.",
+          "Bus/Matrix meter ve output patch kontrol edilir.",
+          "Amfi/DSP, kablo ve hoparlör bağlantısı yetkili ekipçe doğrulanır."
+        ]
+      },
+      "caution": "Elektrik, amfi ve rigging arızalarında enerjiyi kesme ve yetkili teknik personel prosedürünü izle; canlı sistemde korumaları devre dışı bırakma.",
+      "pdf_file": "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf",
+      "video_id": "elektronik_servis",
+      "tasks": [
+        {
+          "id": "ariza_teshis_task_1",
+          "title": "Arıza karar ağacı",
+          "scenario": "Sinyali olmayan bir kanal için kaynaktan hoparlöre kontrol ağacı hazırla.",
+          "deliverable": "En az yedi kontrol aşamalı karar ağacı.",
+          "rubric": "Her aşamada ölçülebilir doğrulama adımı tanımlamak."
+        },
+        {
+          "id": "ariza_teshis_task_2",
+          "title": "Intermittent fault raporu",
+          "scenario": "Aralıklı kesilen kablo/bağlantı arızasını tekrar üretme ve kayıt yöntemini yaz.",
+          "deliverable": "Belirti, koşul, test ve çözüm raporu.",
+          "rubric": "Arızayı yük altındayken tehlikeli şekilde test etmemek."
+        },
+        {
+          "id": "ariza_teshis_task_3",
+          "title": "Bakım planı",
+          "scenario": "Mikrofon, kablo, DI, RF ve konsol için periyodik bakım planı oluştur.",
+          "deliverable": "Sorumlu/tarih/kriter içeren bakım çizelgesi.",
+          "rubric": "Bakım sonrası işlev testini kaydetmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "ariza_teshis_q_1",
+          "prompt": "Sinyal kaybı teşhisinde en iyi ilk yaklaşım hangisidir?",
+          "options": [
+            "Rastgele EQ ve gain değiştirmek",
+            "Kaynağa dönüp aşamaları sırayla doğrulamak",
+            "Tüm cihazları yeniden başlatmak",
+            "Master fader'ı maksimuma almak"
+          ],
+          "answer_index": 1,
+          "explanation": "Sinyal zinciri adım adım takip edilerek ilk kayıp noktası bulunmalıdır."
+        },
+        {
+          "id": "ariza_teshis_q_2",
+          "prompt": "Meter hareket ediyor ama hoparlörde ses yoksa sonraki kontrol hangisi olabilir?",
+          "options": [
+            "Kanal sonrası routing, bus ve output patch",
+            "Mikrofon rengi",
+            "Oda duvarının boyası",
+            "Sample rate'in otomatik artırılması"
+          ],
+          "answer_index": 0,
+          "explanation": "Meter'ın hangi aşamada hareket ettiği önemlidir; sonraki routing ve fiziksel çıkış incelenir."
+        },
+        {
+          "id": "ariza_teshis_q_3",
+          "prompt": "Bakım kaydında hangi bilgi bulunmalıdır?",
+          "options": [
+            "Yalnızca cihazın markası",
+            "Belirti, test, işlem, tarih ve sorumlu",
+            "Sadece tahmini arıza",
+            "Yalnızca fotoğraf"
+          ],
+          "answer_index": 1,
+          "explanation": "İzlenebilir bakım için olayın ve uygulanan işlemin kaydı gerekir."
+        }
+      ]
+    },
+    {
+      "id": "teknik_dokumantasyon",
+      "title": "Teknik Dokümantasyon ve Rider",
+      "level": "L2 · Saha uygulayıcısı",
+      "order": 20,
+      "objective": "Teknik gereksinimi sürümlü, anlaşılır ve sahada kullanılabilir belgelere dönüştür.",
+      "flow": [
+        "İhtiyaç / Rider",
+        "Stageplot / Input",
+        "Patch / RF / Monitor",
+        "Revizyon / Onay / Arşiv"
+      ],
+      "points": [
+        "Bir teknik belgenin sahibi, sürümü, tarihi ve revizyon geçmişi açık olmalıdır.",
+        "Input list, stageplot, patch ve monitor planı aynı kanal/ekipman adlarını kullanmalıdır.",
+        "Ölçüm ve saha raporunda yöntem, araç, konum ve varsayımlar belirtilmelidir."
+      ],
+      "formula": {
+        "label": "Doküman izlenebilirliği",
+        "expression": "Belge adı + Sürüm + Tarih + Sorumlu + Revizyon",
+        "note": "Bu alanlar farklı ekiplerin aynı güncel dokümanla çalışmasını sağlar."
+      },
+      "worked_example": {
+        "scenario": "Sanatçı line-up değiştiriyor ve bir mikrofon/monitör isteği ekleniyor.",
+        "answer": "Yeni sürüm yayınla, etkilenen input/patch/monitor bağlantılarını birlikte güncelle.",
+        "steps": [
+          "Revizyon talebi ve sorumlusu kaydedilir.",
+          "Input list ve stageplot eşleştirilir.",
+          "Patch ve monitor bus güncellenir.",
+          "Eski sürüm arşivlenir; ekip yeni sürümü teyit eder."
+        ]
+      },
+      "caution": "Eski dosyayı sessizce üzerine yazma; revizyon ve onay geçmişi korunmalıdır.",
+      "pdf_file": "Stageplot_Teknik_Rider_Input_Patch.pdf",
+      "video_id": "teknik_dokumantasyon",
+      "tasks": [
+        {
+          "id": "teknik_dokumantasyon_task_1",
+          "title": "Rider paketi",
+          "scenario": "Bir etkinlik için rider, stageplot, input list ve patch belgesi hazırla.",
+          "deliverable": "Birbirine bağlı dört belge.",
+          "rubric": "Kanal adları ve sürümler arasında tutarlılık."
+        },
+        {
+          "id": "teknik_dokumantasyon_task_2",
+          "title": "Revizyon takibi",
+          "scenario": "Bir değişiklik talebi geldiğinde hangi dosyaların güncelleneceğini belirle.",
+          "deliverable": "Revizyon günlüğü.",
+          "rubric": "Eski sürümü arşivlemek."
+        },
+        {
+          "id": "teknik_dokumantasyon_task_3",
+          "title": "Saha raporu",
+          "scenario": "Gerçek bir sistem kontrolünde kullanılan cihaz, yöntem, konum ve sonucu raporla.",
+          "deliverable": "Teknik rapor taslağı.",
+          "rubric": "Varsayım ve ölçüm sonucunu birbirinden ayırmak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "teknik_dokumantasyon_q_1",
+          "prompt": "Teknik dokümanda sürüm ve tarih neden bulunmalıdır?",
+          "options": [
+            "Dosya boyutunu artırmak için",
+            "Ekipte herkesin güncel belgeyi kullanmasını sağlamak için",
+            "PDF'yi daha koyu yapmak için",
+            "Mikseri otomatik patch etmek için"
+          ],
+          "answer_index": 1,
+          "explanation": "Sürüm/tarih, çelişkili belgelerin aynı anda kullanılmasını önler."
+        },
+        {
+          "id": "teknik_dokumantasyon_q_2",
+          "prompt": "Rider değişikliği hangi belgeleri etkileyebilir?",
+          "options": [
+            "Yalnızca logo dosyasını",
+            "Input list, stageplot, patch ve monitor planını",
+            "Sadece e-posta imzasını",
+            "Yalnızca fatura satırını"
+          ],
+          "answer_index": 1,
+          "explanation": "Teknik değişiklikler birden fazla operasyon belgesine yansıtılmalıdır."
+        },
+        {
+          "id": "teknik_dokumantasyon_q_3",
+          "prompt": "Saha raporunda ölçüm yöntemi neden yazılmalıdır?",
+          "options": [
+            "Sonucun tekrar değerlendirilebilmesi için",
+            "Sadece sayfa dolsun diye",
+            "Cihaz markası gizlensin diye",
+            "Ses seviyesini artırmak için"
+          ],
+          "answer_index": 0,
+          "explanation": "Yöntem ve koşul olmadan sayısal sonuçların yorumu sınırlıdır."
+        }
+      ]
+    },
+    {
+      "id": "yazilimlar_uzak",
+      "title": "Ses Mühendisliği Yazılımları ve İş Akışı",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 21,
+      "objective": "DAW, ölçüm yazılımı, konsol editörü ve dosya yönetimini güvenli iş akışına bağla.",
+      "flow": [
+        "Proje / Sürüm",
+        "Yazılım / Donanım",
+        "Export / Rapor",
+        "Yedek / Geri yükleme"
+      ],
+      "points": [
+        "Yazılım sürümü, cihaz firmware'i ve proje dosyası uyumu operasyon öncesi kontrol edilmelidir.",
+        "Preset/show dosyaları yedeklenmeli ve kritik değişiklikler geri döndürülebilir olmalıdır.",
+        "Yazılım ölçümü, donanım kalibrasyonu ve saha doğrulaması yerine geçmez."
+      ],
+      "formula": {
+        "label": "Sürüm kaydı",
+        "expression": "Uygulama + Sürüm + Firmware + Proje + Tarih",
+        "note": "Uyumluluk sorunlarını teşhis etmek ve değişikliği geri almak için temel metadata."
+      },
+      "worked_example": {
+        "scenario": "Konsol editörü güncellendi, mevcut show dosyasının uyumu belirsiz.",
+        "answer": "Kopya proje üzerinde açılış testi ve gerçek konsolda doğrulama.",
+        "steps": [
+          "Orijinal show dosyası salt okunur kopyalanır.",
+          "Firmware/editor sürümü kaydedilir.",
+          "Kopya proje test cihazında açılır.",
+          "Konsol üzerinde routing, scene ve output kontrolü yapılır."
+        ]
+      },
+      "caution": "Canlı show öncesi otomatik yazılım/firmware güncellemesi yapma; yedek ve geri dönüş planı olmadan sürüm değiştirme.",
+      "pdf_file": "00_Uygulama_Kullanimi_Ogrenci.pdf",
+      "video_id": "yazilimlar",
+      "tasks": [
+        {
+          "id": "yazilimlar_uzak_task_1",
+          "title": "Yazılım envanteri",
+          "scenario": "Kullanılan DAW, editör, measurement ve firmware sürümlerini listele.",
+          "deliverable": "Sürüm ve lisans envanteri.",
+          "rubric": "Sürüm bilgilerini uygulamanın gerçek About ekranından almak."
+        },
+        {
+          "id": "yazilimlar_uzak_task_2",
+          "title": "Show dosyası yedekleme",
+          "scenario": "Örnek bir show/proje dosyasını sürümleyerek yedekle ve geri yükleme testi yap.",
+          "deliverable": "Yedek, checksum veya doğrulama kaydı.",
+          "rubric": "Yedek dosyanın açılabildiğini test etmek."
+        },
+        {
+          "id": "yazilimlar_uzak_task_3",
+          "title": "Teslim otomasyonu",
+          "scenario": "Proje klasörlerini, export adlarını ve arşiv yapısını standartlaştır.",
+          "deliverable": "Tekrarlanabilir klasör şablonu.",
+          "rubric": "Ham kayıt ve işlenmiş teslimi ayrı saklamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "yazilimlar_uzak_q_1",
+          "prompt": "Firmware/yazılım güncellemesi öncesi ne yapılmalıdır?",
+          "options": [
+            "Canlı show sırasında güncellemek",
+            "Yedek, sürüm uyumu ve geri dönüş planı hazırlamak",
+            "Orijinal dosyayı silmek",
+            "Tüm ayarları sıfırlamak"
+          ],
+          "answer_index": 1,
+          "explanation": "Güncelleme öncesi çalışan sistem ve projeler için geri dönüş yolu olmalıdır."
+        },
+        {
+          "id": "yazilimlar_uzak_q_2",
+          "prompt": "Ölçüm yazılımı tek başına neyi garanti etmez?",
+          "options": [
+            "Ekranda grafik çizilmesini",
+            "Donanım kalibrasyonu ve saha doğruluğunu",
+            "Veri kaydını",
+            "Dosya açılmasını"
+          ],
+          "answer_index": 1,
+          "explanation": "Yazılımın grafiği, mikrofon ve ölçüm zincirinin kalibrasyonunu garanti etmez."
+        },
+        {
+          "id": "yazilimlar_uzak_q_3",
+          "prompt": "Show file yedeği nasıl doğrulanır?",
+          "options": [
+            "Dosya adının varlığına bakarak",
+            "Kopyayı geri yükleyip kritik routing/scene alanlarını açarak",
+            "Sadece boyutuna bakarak",
+            "Orijinali silerek"
+          ],
+          "answer_index": 1,
+          "explanation": "Gerçek geri yükleme testi, yedek dosyanın kullanılabilir olduğunu doğrular."
+        }
+      ]
+    },
+    {
+      "id": "elektronik_servis",
+      "title": "Elektronik Temeller ve Teknik Servis",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 22,
+      "objective": "Bağlantı, empedans, güç, koruma ve bakım kavramlarını güvenli servis sırasına bağla.",
+      "flow": [
+        "Besleme / Güç",
+        "Elektronik devre",
+        "Koruma / DSP",
+        "Transdüser / Yük"
+      ],
+      "points": [
+        "Empedans, frekansa bağlı olabilir; nominal hoparlör empedansı basit DC direnç ölçümüyle aynı değildir.",
+        "Amfi yükü ve hoparlör bağlantısı üretici sınırlarına göre doğrulanmalıdır.",
+        "Elektriksel servis ve iç donanım müdahalesi yetkin personel ve enerjisiz güvenli prosedür gerektirir."
+      ],
+      "formula": {
+        "label": "Güç, gerilim ve direnç (basit direnç yükü)",
+        "expression": "P = V² / R",
+        "note": "Saf dirençli yük varsayımıdır; ses sistemlerinde empedans karmaşıktır ve gerçek AC güç hesabı daha kapsamlıdır."
+      },
+      "worked_example": {
+        "scenario": "Saf dirençli 8 Ω yük üzerinde 20 V RMS.",
+        "answer": "50 W (ideal direnç varsayımı)",
+        "steps": [
+          "P = V²/R.",
+          "20² / 8 = 400/8.",
+          "Sonuç 50 W olur; hoparlörün gerçek empedans eğrisi farklıdır."
+        ]
+      },
+      "caution": "Bu eğitim hesabı, hoparlörün tüm frekanslarda 8 Ω sabit direnç olduğu anlamına gelmez. Enerjili cihazın içini açma.",
+      "pdf_file": "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf",
+      "video_id": "elektronik_servis",
+      "tasks": [
+        {
+          "id": "elektronik_servis_task_1",
+          "title": "Yük kontrolü",
+          "scenario": "Bir amfi kanalının üretici yük aralığı ile bağlanacak hoparlörleri eşleştir.",
+          "deliverable": "Amfi/kanal/yük tablosu.",
+          "rubric": "Paralel bağlantı eşdeğer empedansını doğru hesaplamak."
+        },
+        {
+          "id": "elektronik_servis_task_2",
+          "title": "Konnektör denetimi",
+          "scenario": "XLR, TRS, speakON ve güç kablosu pin/hat eşleştirmesini üreticiye göre doğrula.",
+          "deliverable": "Pinout ve test formu.",
+          "rubric": "Güç ve sinyal konnektörlerini karıştırmamak."
+        },
+        {
+          "id": "elektronik_servis_task_3",
+          "title": "Servis sınırı",
+          "scenario": "Bir arıza senaryosunda operatörün yapabileceği ve servis teknisyenine bırakılacak işlemleri ayır.",
+          "deliverable": "Güvenli müdahale sınırları listesi.",
+          "rubric": "Cihazı enerjisiz bırakma ve yetkili servis prosedürüne uyma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "elektronik_servis_q_1",
+          "prompt": "Hoparlörün nominal 8 Ω empedansı neyi ifade eder?",
+          "options": [
+            "Her frekansta 8 Ω saf direnç olduğunu",
+            "Nominal AC yük sınıfını; gerçek empedansın frekansla değişebileceğini",
+            "DC besleme değerini",
+            "SPL hassasiyetini"
+          ],
+          "answer_index": 1,
+          "explanation": "Hoparlör empedansı frekansla değişebilir; nominal değer yük sınıflandırmasıdır."
+        },
+        {
+          "id": "elektronik_servis_q_2",
+          "prompt": "P = V²/R eşitliği hangi varsayımda doğrudan kullanılabilir?",
+          "options": [
+            "Saf dirençli yükte RMS gerilim için",
+            "Her karmaşık hoparlör yükünde her frekansta",
+            "Sadece RF taşıyıcılarında",
+            "Sadece dB SPL hesaplarında"
+          ],
+          "answer_index": 0,
+          "explanation": "Eşitlik basit dirençli yük varsayımıyla kullanılır."
+        },
+        {
+          "id": "elektronik_servis_q_3",
+          "prompt": "Cihaz içi elektrik arızasında doğru yaklaşım hangisidir?",
+          "options": [
+            "Enerjiliyken kapağı açmak",
+            "Yetkin personelin enerjisiz güvenli servis prosedürünü uygulaması",
+            "Koruma devresini köprülemek",
+            "Rastgele sigorta değerini büyütmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Elektriksel servis tehlikelidir; korumaları devre dışı bırakmadan yetkin servis gerekir."
+        }
+      ]
+    },
+    {
+      "id": "yayincilik",
+      "title": "Yayıncılık, Podcast ve Dijital Ses",
+      "level": "L3 · İleri uygulayıcı",
+      "order": 23,
+      "objective": "Konuşma zinciri, yayın loudness'i, kayıt kalitesi ve yayın teslimini denetle.",
+      "flow": [
+        "Mikrofon / Oda",
+        "Preamp / Processing",
+        "Playout / Encoder",
+        "Platform / Arşiv"
+      ],
+      "points": [
+        "Konuşma anlaşılırlığı; oda, mikrofon mesafesi, pop/plosive kontrolü ve dinamik işlemeyle birlikte değerlendirilir.",
+        "Yayın zincirinde loudness, true peak ve codec teslim koşulları proje spesifikasyonuna göre ayarlanır.",
+        "Çift sistem kayıt, yedek kaynak ve dosya isimlendirme yayın sürekliliğini artırır."
+      ],
+      "formula": {
+        "label": "Örnekleme ve bit hızı (PCM)",
+        "expression": "Bitrate = fₛ × bit depth × channel count",
+        "note": "Sıkıştırılmamış PCM için teorik bit hızıdır; dosya container overhead'i ve sıkıştırılmış codec hesapları farklıdır."
+      },
+      "worked_example": {
+        "scenario": "48 kHz, 24-bit, stereo PCM ses.",
+        "answer": "2.304.000 bit/s yani 2,304 Mbit/s",
+        "steps": [
+          "48.000 × 24 × 2 = 2.304.000 bit/s.",
+          "8'e bölünürse 288.000 byte/s olur.",
+          "Dosya boyutuna metadata ve container ek yükü dahil değildir."
+        ]
+      },
+      "caution": "Yayın hedefi için güncel platform ve müşteri şartnamesini kullan; internet yayını ses standardını tek bir LUFS sayısına indirgeme.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "yayin_dijital",
+      "tasks": [
+        {
+          "id": "yayincilik_task_1",
+          "title": "Podcast kayıt zinciri",
+          "scenario": "Konuşma kaydı için oda, mikrofon, monitoring ve yedek kayıt planla.",
+          "deliverable": "Bağlantı şeması ve kayıt kontrol listesi.",
+          "rubric": "Çift kayıt yolunun gerçek bağımsızlığı."
+        },
+        {
+          "id": "yayincilik_task_2",
+          "title": "PCM bitrate hesabı",
+          "scenario": "48 kHz/24-bit stereo kaydın teorik PCM bit hızını hesapla.",
+          "deliverable": "Formül ve birim dönüşümü.",
+          "rubric": "bit/s ile byte/s ayrımını korumak."
+        },
+        {
+          "id": "yayincilik_task_3",
+          "title": "Yayın teslim QC",
+          "scenario": "Final dosyasında loudness, true peak, format ve içerik başlangıç/bitişini kontrol et.",
+          "deliverable": "Teslim QC raporu.",
+          "rubric": "Güncel teslim şartnamesi ve codec'i belirtmek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "yayincilik_q_1",
+          "prompt": "48 kHz / 24-bit / stereo PCM teorik bitrate'i nedir?",
+          "options": [
+            "1,152 Mbit/s",
+            "2,304 Mbit/s",
+            "4,8 Mbit/s",
+            "24 Mbit/s"
+          ],
+          "answer_index": 1,
+          "explanation": "48.000 × 24 × 2 = 2.304.000 bit/s."
+        },
+        {
+          "id": "yayincilik_q_2",
+          "prompt": "Podcast anlaşılırlığını etkileyen temel unsurlardan biri hangisidir?",
+          "options": [
+            "Mikrofon mesafesi ve oda yansımaları",
+            "Dosya ikon rengi",
+            "Konsolun kasa boyası",
+            "Sadece bit depth"
+          ],
+          "answer_index": 0,
+          "explanation": "Konuşma kalitesi kaynak, oda ve mikrofon yerleşimiyle başlar."
+        },
+        {
+          "id": "yayincilik_q_3",
+          "prompt": "Yayın dosyası final kontrolünde hangisi yapılmalıdır?",
+          "options": [
+            "Dosyayı yeniden açıp baştan sona dinlemek",
+            "Sadece export penceresini kapatmak",
+            "Ham kaydı silmek",
+            "Tüm kanalları tek tarafa panlamak"
+          ],
+          "answer_index": 0,
+          "explanation": "Teslim dosyası gerçek oynatma zincirinde kontrol edilmelidir."
+        }
+      ]
+    },
+    {
+      "id": "yapay_zeka",
+      "title": "Yapay Zekâ ve Geleceğin Ses İş Akışları",
+      "level": "L5 · İleri mühendislik pratiği",
+      "order": 24,
+      "objective": "AI destekli araçların faydasını, hata riskini, veri gizliliğini ve insan doğrulamasını yönet.",
+      "flow": [
+        "Ham veri / Kayıt",
+        "AI önerisi",
+        "Mühendis doğrulaması",
+        "Sürümlü teslim"
+      ],
+      "points": [
+        "AI çıktısı ölçüm, lisans, güvenlik ve teknik doğruluk açısından insan tarafından doğrulanmalıdır.",
+        "Müşteri kaydı ve kişisel veri, açık yetki olmadan üçüncü taraf servislere yüklenmemelidir.",
+        "Otomasyon tekrar edilebilirliği artırır; yanlış varsayımı daha hızlı çoğaltma riskini de taşır."
+      ],
+      "formula": {
+        "label": "İnsan doğrulama kapısı",
+        "expression": "Girdi → Öneri → Kaynak kontrolü → Test → Onay",
+        "note": "AI çıktısı karar desteğidir; saha ölçümü, üretici belgesi ve operatör sorumluluğunu ortadan kaldırmaz."
+      },
+      "worked_example": {
+        "scenario": "AI, bir miks için 3 dB high-shelf boost öneriyor.",
+        "answer": "Öneriyi referans, seviye eşlenmiş A/B ve spektrum/dinleme ile doğrula.",
+        "steps": [
+          "Kaynağın sorunu dinlenerek tanımlanır.",
+          "Öneri ayrı kopyaya uygulanır.",
+          "A/B seviyesi eşlenir ve mono/translation test edilir.",
+          "Gerekçe ve nihai ayar proje notuna yazılır."
+        ]
+      },
+      "caution": "Gizli müşteri kayıtlarını izin ve sözleşme olmadan harici AI servisine gönderme; model önerisini teknik onay olarak sunma.",
+      "pdf_file": "00_Uygulama_Kullanimi_Ogrenci.pdf",
+      "video_id": "yapay_zeka",
+      "tasks": [
+        {
+          "id": "yapay_zeka_task_1",
+          "title": "AI çıktı denetimi",
+          "scenario": "Bir AI miks/ölçüm önerisini kaynak, ölçüm ve dinleme ile kontrol et.",
+          "deliverable": "Öneri, kanıt, karar ve gerekçe kaydı.",
+          "rubric": "Öneriyi otomatik uygulamamak."
+        },
+        {
+          "id": "yapay_zeka_task_2",
+          "title": "Veri gizliliği akışı",
+          "scenario": "Müşteri ses dosyaları için izin, saklama, paylaşım ve silme politikasını yaz.",
+          "deliverable": "Veri işleme kontrol listesi.",
+          "rubric": "Açık rıza/iş sözleşmesi ve hizmet sağlayıcı koşullarını kontrol etmek."
+        },
+        {
+          "id": "yapay_zeka_task_3",
+          "title": "Otomasyon test planı",
+          "scenario": "Tekrarlanan bir ses iş akışı için giriş, beklenen çıktı, hata ve insan onayı testlerini tanımla.",
+          "deliverable": "Test senaryosu tablosu.",
+          "rubric": "Hata halinde güvenli manuel geri dönüş tanımlamak."
+        }
+      ],
+      "questions": [
+        {
+          "id": "yapay_zeka_q_1",
+          "prompt": "AI tarafından verilen miks önerisi nasıl ele alınmalıdır?",
+          "options": [
+            "Otomatik kesin doğru kabul edilmeli",
+            "Kaynak, ölçüm ve dinleme ile doğrulanmalı",
+            "Üretici belgesinin yerine kullanılmalı",
+            "Müşteri izni olmadan yayınlanmalı"
+          ],
+          "answer_index": 1,
+          "explanation": "AI önerisi karar desteğidir; mühendis doğrulaması ve gerekçe gerekir."
+        },
+        {
+          "id": "yapay_zeka_q_2",
+          "prompt": "Müşteri ses dosyası harici AI servisine yüklenmeden önce ne kontrol edilir?",
+          "options": [
+            "Dosyanın ismi",
+            "İzin, sözleşme, veri gizliliği ve servis koşulları",
+            "Waveform rengi",
+            "Sample rate'in tam sayı olması"
+          ],
+          "answer_index": 1,
+          "explanation": "Kayıtlar ve kişisel veriler yetki ve sözleşme olmadan üçüncü taraflara gönderilmemelidir."
+        },
+        {
+          "id": "yapay_zeka_q_3",
+          "prompt": "Otomasyon tasarımında güvenli geri dönüş neden gerekir?",
+          "options": [
+            "Yalnızca ekranı güzelleştirmek için",
+            "Hata halinde manuel ve kontrollü iş akışına dönebilmek için",
+            "Daha fazla bildirim çıkarmak için",
+            "Sınav sorularını azaltmak için"
+          ],
+          "answer_index": 1,
+          "explanation": "Otomasyon hatası operasyonu kilitlememeli; kontrollü geri dönüş yolu bulunmalıdır."
+        }
+      ]
+    }
+  ],
+  "reference_cards": [
+    {
+      "id": "ref_01",
+      "category": "Sinyal",
+      "title": "Gain staging",
+      "principle": "Her aşamada yeterli seviye ve headroom bırak; kırmızıya dayanma.",
+      "check": "Giriş, kanal, bus ve çıkış meter'larını ayrı kontrol et.",
+      "limit": "Dijital 0 dBFS tam ölçektir; aşımı clipping üretir."
+    },
+    {
+      "id": "ref_02",
+      "category": "Sinyal",
+      "title": "dBFS / dBu / dBV / dB SPL",
+      "principle": "Bunlar farklı referanslara sahip birimlerdir; birbirinin yerine kullanılamaz.",
+      "check": "Her ölçümde referansı ve cihaz kalibrasyonunu yaz.",
+      "limit": "Tek başına dB sayısı referans belirtilmeden eksiktir."
+    },
+    {
+      "id": "ref_03",
+      "category": "Sinyal",
+      "title": "Phantom power",
+      "principle": "+48 V yalnızca ihtiyaç duyan uyumlu cihazlarda kullanılır.",
+      "check": "Mikrofon ve inline cihaz belgelerini kontrol et.",
+      "limit": "Bilinmeyen cihazı koşulsuz phantom'a bağlama."
+    },
+    {
+      "id": "ref_04",
+      "category": "Mikrofon",
+      "title": "Cardioid",
+      "principle": "Önden daha duyarlı, arkadan daha az duyarlı yönlü pattern.",
+      "check": "Kaynağı mikrofonun ön ekseninde tut; arka null açısını kontrollü kullan.",
+      "limit": "Oda yansıması ve sahne yerleşimi gerçek bastırmayı etkiler."
+    },
+    {
+      "id": "ref_05",
+      "category": "Mikrofon",
+      "title": "Proximity effect",
+      "principle": "Yönlü mikrofonlarda yakın mesafe düşük frekans artışı oluşturabilir.",
+      "check": "Mesafeyi ve açıyı kaydederek A/B dinle.",
+      "limit": "Her polar pattern'de aynı davranışı bekleme."
+    },
+    {
+      "id": "ref_06",
+      "category": "Konsol",
+      "title": "DCA ≠ Bus",
+      "principle": "DCA uzaktan seviye kontrolüdür; audio summing bus değildir.",
+      "check": "Grup kontrolü ve gerçek sinyal yolunu ayrı doğrula.",
+      "limit": "DCA ataması çıkış routing'i kurmaz."
+    },
+    {
+      "id": "ref_07",
+      "category": "Konsol",
+      "title": "Pre-fader monitor",
+      "principle": "Pre-fader send, FOH kanal fader'ından bağımsız monitor seviyesi sağlayabilir.",
+      "check": "Send point'in pre/post konumunu doğrula.",
+      "limit": "Konsol modeline ve send tap ayarına bak."
+    },
+    {
+      "id": "ref_08",
+      "category": "EQ",
+      "title": "HPF",
+      "principle": "Kesim frekansının altındaki içeriği zayıflatır.",
+      "check": "Konuşma ve rumble sorunlarında kontrollü kullan.",
+      "limit": "Temel nota bölgesini gereksiz kesme."
+    },
+    {
+      "id": "ref_09",
+      "category": "EQ",
+      "title": "Q",
+      "principle": "Bell filtresinde Q artışı çoğunlukla daha dar bant anlamına gelir.",
+      "check": "Küçük kesimlerle dinle ve seviye eşle.",
+      "limit": "Filtre topolojisi ve cihaz algoritması değişebilir."
+    },
+    {
+      "id": "ref_10",
+      "category": "Dinamik",
+      "title": "Compressor ratio",
+      "principle": "Eşik üstü seviye artışının ne kadarının çıkışa geçeceğini belirler.",
+      "check": "Threshold, ratio ve GR meter'ı birlikte oku.",
+      "limit": "Attack/release gerçek transient davranışını değiştirir."
+    },
+    {
+      "id": "ref_11",
+      "category": "Dinamik",
+      "title": "Gate threshold",
+      "principle": "Eşik altındaki sinyali azaltır.",
+      "check": "Kaynak kuyruğunu ve düşük seviyeli heceleri dinle.",
+      "limit": "Aşırı gate doğal sesleri kesebilir."
+    },
+    {
+      "id": "ref_12",
+      "category": "Efekt",
+      "title": "Pre-delay",
+      "principle": "Doğrudan ses ile reverb kuyruğu arasındaki süreyi ayarlar.",
+      "check": "Konuşma/vokalde anlaşılırlıkla birlikte değerlendir.",
+      "limit": "Uzun pre-delay her zaman daha iyi değildir."
+    },
+    {
+      "id": "ref_13",
+      "category": "Efekt",
+      "title": "Delay ms",
+      "principle": "Ses yolu farkının zamansal karşılığını yaklaşık hesaplar.",
+      "check": "t(ms)=d/343×1000 ilk kestirimini kullan.",
+      "limit": "DSP ve akustik gecikmeleri ayrıca ölç."
+    },
+    {
+      "id": "ref_14",
+      "category": "PA",
+      "title": "−6 dB / mesafe",
+      "principle": "İdeal serbest alanda noktasal kaynağın mesafesi iki katına çıkınca yaklaşık 6 dB düşüş kestirilir.",
+      "check": "Model varsayımını rapora ekle.",
+      "limit": "Line array veya oda için genel kural değildir."
+    },
+    {
+      "id": "ref_15",
+      "category": "PA",
+      "title": "Polar veri",
+      "principle": "Hoparlör yönlülüğü frekans ve açıya bağlıdır.",
+      "check": "Üretici polar/GLL verisini ve saha ölçümünü birlikte değerlendir.",
+      "limit": "Nominal açı tam bant garantisi değildir."
+    },
+    {
+      "id": "ref_16",
+      "category": "Hizalama",
+      "title": "Transfer Function",
+      "principle": "Referans ve ölçüm kanalı ilişkisinden sistem davranışını inceler.",
+      "check": "Routing, coherence ve mikrofon konumunu kontrol et.",
+      "limit": "Tek nokta ölçümü tüm alanı temsil etmez."
+    },
+    {
+      "id": "ref_17",
+      "category": "Hizalama",
+      "title": "Polarity",
+      "principle": "Polarite tersleme sinyal işaretini değiştirir.",
+      "check": "Ayrı ve birlikte ölçüm/dinleme yap.",
+      "limit": "Frekansa bağlı faz problemlerini tek başına çözmez."
+    },
+    {
+      "id": "ref_18",
+      "category": "Monitor",
+      "title": "IEM limiter",
+      "principle": "Kulaklık zincirinde aşırı seviyeyi sınırlamaya yardımcı olur.",
+      "check": "Düşük seviyeden başla ve limiter ayarını doğrula.",
+      "limit": "İşitme güvenliğini yalnızca limiter'a bırakma."
+    },
+    {
+      "id": "ref_19",
+      "category": "RF",
+      "title": "RF scan",
+      "principle": "Sahadaki mevcut spektrumu görmeye yardımcı olur.",
+      "check": "Etkinlik alanında ve güncel cihaz konumunda tarama al.",
+      "limit": "Tarama yasal frekans izni değildir."
+    },
+    {
+      "id": "ref_20",
+      "category": "RF",
+      "title": "Anten yerleşimi",
+      "principle": "Görüş hattı, anten ayrımı ve koaksiyel kayıp önemlidir.",
+      "check": "Antenleri üretici önerisine göre yerleştir.",
+      "limit": "Metal engel ve verici yakınlığını kontrol et."
+    },
+    {
+      "id": "ref_21",
+      "category": "Dante",
+      "title": "Clock leader",
+      "principle": "Ağdaki cihazların örnekleme zamanını eşler.",
+      "check": "Clock status ve sample rate uyumunu doğrula.",
+      "limit": "Cihazın görünmesi sesin aktığını göstermez."
+    },
+    {
+      "id": "ref_22",
+      "category": "Dante",
+      "title": "Subscription",
+      "principle": "Transmit/receive kanalları arasında ses yönlendirmesi kurar.",
+      "check": "Kaynak, hedef ve meter'ı adım adım kontrol et.",
+      "limit": "IP bağlantısı tek başına subscription değildir."
+    },
+    {
+      "id": "ref_23",
+      "category": "Akustik",
+      "title": "RT60",
+      "principle": "Seviyenin 60 dB düşmesi için gereken sönümleme süresidir.",
+      "check": "Frekans bantlarıyla birlikte raporla.",
+      "limit": "Tek bir geniş bant değer yetersiz olabilir."
+    },
+    {
+      "id": "ref_24",
+      "category": "Akustik",
+      "title": "Sabine",
+      "principle": "RT60 ≈ 0,161×V/A metrik ilk kestirimidir.",
+      "check": "Hacmi ve eşdeğer soğurmayı doğru birimle yaz.",
+      "limit": "Dağılım ve frekans koşulları sonucu değiştirir."
+    },
+    {
+      "id": "ref_25",
+      "category": "SPL",
+      "title": "Leq",
+      "principle": "Zaman boyunca enerji eşdeğeri seviyeyi verir.",
+      "check": "Süre ağırlıklı enerji ortalaması hesapla.",
+      "limit": "dB aritmetik ortalaması değildir."
+    },
+    {
+      "id": "ref_26",
+      "category": "SPL",
+      "title": "Kalibrasyon",
+      "principle": "Ölçüm öncesi ve sonrası referans kontrolü yapılır.",
+      "check": "Kalibratör, mikrofon ve cihaz zincirini kaydet.",
+      "limit": "Telefon uygulaması IEC sınıf ölçer değildir."
+    },
+    {
+      "id": "ref_27",
+      "category": "Kayıt",
+      "title": "Nyquist",
+      "principle": "Teorik üst frekans örnekleme hızının yarısıdır.",
+      "check": "fN=fs/2 hesabını yap.",
+      "limit": "Anti-alias filtre ve gerçek bant genişliği gerekir."
+    },
+    {
+      "id": "ref_28",
+      "category": "Kayıt",
+      "title": "Bit depth",
+      "principle": "Dijital genlik quantization çözünürlüğünü etkiler.",
+      "check": "Teslim bit derinliğini şartnameye göre seç.",
+      "limit": "Sample rate ile aynı şey değildir."
+    },
+    {
+      "id": "ref_29",
+      "category": "Mastering",
+      "title": "True peak",
+      "principle": "Örnekler arası tepeyi tahmin eder.",
+      "check": "Sample peak ile birlikte ölç.",
+      "limit": "Codec sonrası tepe değişebilir."
+    },
+    {
+      "id": "ref_30",
+      "category": "Servis",
+      "title": "Arıza izolasyonu",
+      "principle": "Sinyali kaynaktan çıkışa kadar aşama aşama izle.",
+      "check": "İlk sinyal kaybı noktasını bul ve kaydet.",
+      "limit": "Elektrik/rigging müdahalesi yetkili ekip işidir."
+    }
+  ]
+}
