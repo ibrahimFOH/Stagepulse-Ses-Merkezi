@@ -51,11 +51,11 @@ PHOTO_BY_FILE = {
     "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf": "mixer.jpg",
 }
 PHOTO_CREDIT = {
-    "mixer.jpg": "AudioMixer.jpg · Morningfrost · Public Domain",
-    "mic.jpg": "Studio microphone · Jonathan Velasquez · CC0 1.0",
-    "spl_calibration.jpg": "Soundlevelmetercalibration.jpg · U.S. Government · Public Domain",
-    "dante.jpg": "Dante interface.jpg · Morningfrost · CC0 1.0",
-    "iem.jpg": "IEM Rack.jpg · PhilyG · Public Domain",
+    "mixer.jpg": "Morningfrost · Public Domain",
+    "mic.jpg": "Jonathan Velasquez · CC0 1.0",
+    "spl_calibration.jpg": "U.S. Government · Public Domain",
+    "dante.jpg": "Morningfrost · CC0 1.0",
+    "iem.jpg": "PhilyG · Public Domain",
 }
 MARKER = "GÖRSEL REFERANS / VISUAL REFERENCE"
 INK = colors.HexColor("#17191d")
@@ -469,7 +469,7 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
             top -= gap
 
     note_top = top - 12
-    note_height = 78
+    note_height = 90
     pdf.setFillColor(colors.HexColor("#f8f8f6"))
     pdf.setStrokeColor(LINE)
     pdf.roundRect(left + 6, note_top - note_height, content_width - 12, note_height, 6, fill=1, stroke=1)
@@ -480,8 +480,8 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
         ImageReader(str(photo_path)),
         left + 18,
         note_top - note_height + 20,
-        width=132,
-        height=46,
+        width=148,
+        height=55,
         preserveAspectRatio=True,
         anchor="c",
         mask="auto",
@@ -489,27 +489,26 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
     pdf.setFont("VisualSP-Bold", 5.5)
     pdf.setFillColor(GOLD)
     pdf.drawString(left + 18, note_top - 12, "EKİPMAN FOTOĞRAFI · TEMSİLİ")
-    pdf.setFont("VisualSP", 4.7)
+    pdf.setFont("VisualSP", 5.1)
     pdf.setFillColor(GREY)
-    pdf.drawString(left + 18, note_top - note_height + 9, "Wikimedia Commons · " + PHOTO_CREDIT[photo_name][:52])
+    pdf.drawString(left + 18, note_top - note_height + 9, "Wikimedia Commons · " + PHOTO_CREDIT[photo_name])
     draw_paragraph(
         pdf,
         "Uygulama kontrolü",
         STEP_STYLE,
-        left + 165,
+        left + 190,
         note_top - 12,
-        content_width - 183,
+        content_width - 208,
     )
     draw_paragraph(
         pdf,
-        "Her adımda kaynak, yönlendirme, seviye ve fiziksel/işitsel sonucu ayrı doğrula. "
-        "Ekrandaki meter hareketi tek başına fiziksel çıkışın, RF bağlantısının veya güvenli "
-        "SPL seviyesinin kanıtı değildir. Fotoğraf temsilidir; marka/model, güncel cihaz "
-        "yapılandırması veya saha ölçümünün yerine geçmez. Üretici belgesi ve saha prosedürünü esas al.",
+        "Kaynağı, yönlendirmeyi ve fiziksel sonucu ayrı doğrula. Meter hareketi tek başına çıkış, "
+        "RF bağlantısı veya güvenli SPL kanıtı değildir. Fotoğraf temsilidir; marka/model ve saha "
+        "ölçümünün yerine geçmez. Üretici belgesi ve saha prosedürünü esas al.",
         NOTE_STYLE,
-        left + 165,
+        left + 190,
         note_top - 34,
-        content_width - 183,
+        content_width - 208,
     )
 
     pdf.setStrokeColor(GOLD)
