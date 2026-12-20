@@ -522,6 +522,56 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo
     return buffer.getvalue()
 
 
+def remove_legacy_visual_overlays(doc) -> int:
+    """Remove only the full-page XObject layer previously added over teaching pages."""
+    removed = 0
+    for page in doc:
+        text = page.get_text("text")
+        if "STAGEPULSE VISUAL OVERLAY 4.1.9" not in text:
+            continue
+
+        # PyMuPDF show_pdf_page stores the overlay as an fzFrm* XObject and
+        # appends a tiny content stream such as: q /fzFrm0 Do Q.
+        xobjects = page.get_xobjects()
+        frame_names = {
+            item[1] for item in xobjects
+            if item[2] == 0 and item[1].startswith("fzFrm")
+        }
+        if not frame_names:
+            raise RuntimeError("Eski görsel üst katmanı bulundu ancak XObject kaynağı çözülemedi.")
+
+        overlay_streams = []
+        for xref in page.get_contents():
+            stream = doc.xref_stream(xref) or b""
+            if any((b"/" + name.encode("ascii") + b" Do") in stream for name in frame_names):
+                overlay_streams.append(xref)
+        if not overlay_streams:
+            raise RuntimeError("Eski görsel üst katmanı bulundu ancak çağıran içerik akışı yok.")
+
+        kept_streams = [xref for xref in page.get_contents() if xref not in overlay_streams]
+        if not kept_streams:
+            raise RuntimeError("Görsel katmanı kaldırılırsa ders sayfası içeriksiz kalacak.")
+
+        doc.xref_set_key(
+            page.xref,
+            "Contents",
+            "[" + " ".join(f"{xref} 0 R" for xref in kept_streams) + "]",
+        )
+
+        # The legacy overlay was the only top-level XObject on these generated pages.
+        remaining_top_level = [
+            item for item in xobjects
+            if item[2] == 0 and item[1] not in frame_names
+        ]
+        if not remaining_top_level:
+            doc.xref_set_key(page.xref, "Resources/XObject", "<<>>")
+
+        if "STAGEPULSE VISUAL OVERLAY 4.1.9" in page.get_text("text"):
+            raise RuntimeError("Eski görsel katmanı kaldırma doğrulamasından geçemedi.")
+        removed += 1
+    return removed
+
+
 def main() -> int:
     """28 supplemental PDFs: exactly one photo-led visual page after chapter one."""
     missing = []
@@ -535,6 +585,7 @@ def main() -> int:
         if photo_name is None:
             raise KeyError(f"Tamamlayıcı PDF için fotoğraf eşlemesi yok: {filename}")
         with pymupdf.open(path) as existing:
+            removed_overlays = remove_legacy_visual_overlays(existing)
             old_visual_indices = [
                 index for index, page in enumerate(existing)
                 if MARKER in page.get_text("text")
@@ -572,6 +623,7 @@ def main() -> int:
         temp.replace(path)
         changed += 1
 
+    print(f"LEGACY_VISUAL_OVERLAYS_REMOVED: {removed_overlays} pages in final processed PDF")
     if missing:
         raise FileNotFoundError("Görsel sayfası eklenemeyen PDF'ler: " + ", ".join(missing))
     if changed != 28:

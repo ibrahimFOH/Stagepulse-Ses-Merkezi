@@ -267,6 +267,8 @@ def main() -> int:
                 full_text = normalized("\\n".join(page_texts))
                 if any(VISUAL_PLATE_MARKER in value for value in page_texts):
                     errors.append(f"Tamamlayıcı PDF'de ikinci/tekrarlı görsel atlas sayfası var: {name}")
+                if any("STAGEPULSE VISUAL OVERLAY 4.1.9" in value for value in page_texts):
+                    errors.append(f"Tamamlayıcı PDF'de eski sayfa üstü görsel katmanı kaldı: {name}")
                 glossary_tail = page_texts[-GLOSSARY_PAGE_COUNT:]
                 if len(glossary_tail) != GLOSSARY_PAGE_COUNT or any(GLOSSARY_MARKER not in value for value in glossary_tail):
                     errors.append(f"Tamamlayıcı PDF üç Unicode-safe teknik sözlük sayfası taşımıyor: {name}")
