@@ -119,6 +119,10 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
                     errors.append(f"{platform}: konuya özel görsel teknik atlas eksik: {path.name}")
                 elif max(len(page.get_drawings()) for page in visual_pages) < 20:
                     errors.append(f"{platform}: görsel teknik atlas çizim yoğunluğu yetersiz: {path.name}")
+                if visual_pages and not any(page.get_images(full=True) for page in visual_pages):
+                    errors.append(f"{platform}: konuya özel atlas sayfasında gerçek ekipman fotoğrafı eksik: {path.name}")
+                if visual_pages and "Wikimedia Commons" not in "\\n".join(page.get_text("text") for page in visual_pages):
+                    errors.append(f"{platform}: ekipman fotoğrafı kaynak/lisans bilgisi eksik: {path.name}")
             if path.name == "00_Uygulama_Kullanimi_Ogrenci.pdf":
                 orphan = [(i + 3, len(value)) for i, value in enumerate(content_pages[2:]) if 0 < len(value) < 100 and VISUAL_PLATE_MARKER not in value]
                 if orphan:
@@ -231,6 +235,10 @@ def main() -> int:
                     errors.append(f"Tamamlayıcı PDF'nin konuya özel görsel referans sayfası eksik: {name}")
                 elif max(len(page.get_drawings()) for page in visual_pages) < 12:
                     errors.append(f"Tamamlayıcı PDF'nin vektör şema çizimleri yetersiz: {name}")
+                if visual_pages and not any(page.get_images(full=True) for page in visual_pages):
+                    errors.append(f"Tamamlayıcı PDF'nin konuya özel sayfasında ekipman fotoğrafı eksik: {name}")
+                if visual_pages and "Wikimedia Commons" not in "\\n".join(page.get_text("text") for page in visual_pages):
+                    errors.append(f"Tamamlayıcı PDF fotoğraf kaynak/lisans bilgisi eksik: {name}")
                 full_text = normalized("\\n".join(page_texts))
                 if not any(VISUAL_PLATE_MARKER in value for value in page_texts):
                     errors.append(f"Tamamlayıcı PDF konuya özel görsel teknik atlas taşımıyor: {name}")

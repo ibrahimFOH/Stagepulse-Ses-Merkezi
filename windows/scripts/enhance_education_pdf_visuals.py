@@ -11,11 +11,29 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"egitim_paketleri"
 PLATE="STAGEPULSE VISUAL PLATE 4.1.9"
 OVERLAY="STAGEPULSE VISUAL OVERLAY 4.1.9"
+PHOTO_DIR=ROOT/"ui"/"assets"/"pdf_photos"
+PHOTO_BY_KIND={
+    "learning":"mixer.jpg","acoustics":"mic.jpg","live":"mixer.jpg",
+    "studio":"mic.jpg","console":"mixer.jpg","forms":"mixer.jpg",
+    "spl":"spl_calibration.jpg","rta":"spl_calibration.jpg",
+    "network":"dante.jpg","rf":"iem.jpg","stageplot":"mixer.jpg",
+    "maintenance":"mixer.jpg","safety":"spl_calibration.jpg",
+    "monitor":"iem.jpg","daw":"mic.jpg","dynamics":"mixer.jpg",
+    "fx":"mic.jpg","master":"mixer.jpg","mix":"mixer.jpg",
+}
+PHOTO_CREDIT={
+    "mixer.jpg":("AudioMixer.jpg","Morningfrost · Public Domain"),
+    "mic.jpg":("Silver and black studio microphone condenser.jpg","Jonathan Velasquez · CC0 1.0"),
+    "spl_calibration.jpg":("Soundlevelmetercalibration.jpg","U.S. Government work · Public Domain"),
+    "dante.jpg":("Dante interface.jpg","Morningfrost · CC0 1.0"),
+    "iem.jpg":("IEM Rack.jpg","PhilyG · Public Domain"),
+}
 INK=colors.HexColor("#17191D"); DARK=colors.HexColor("#202733")
 GOLD=colors.HexColor("#B99143"); PALE=colors.HexColor("#F5F1E7")
 PAPER=colors.HexColor("#FBFAF7"); GREY=colors.HexColor("#59616B")
@@ -260,7 +278,19 @@ def plate(data):
     c.setFillColor(PAPER);c.rect(0,0,W,H,fill=1,stroke=0);c.setFillColor(DARK);c.rect(0,H-68,W,68,fill=1,stroke=0);c.setFillColor(GOLD);c.rect(0,H-68,7,68,fill=1,stroke=0)
     text(c,"STAGEPULSE  •  SES MÜHENDİSLİĞİ AKADEMİSİ",34,H-24,7.8,GOLD,True);text(c,"GÖRSEL TEKNİK ATLAS / VISUAL TECHNICAL PLATE",34,H-44,7.3,WHITE,True)
     c.setFillColor(INK);c.setFont("SPVB",15);c.drawString(34,H-98,title);text(c,note[:125],34,H-115,7,GREY)
-    panel(c,30,390,W-60,290);text(c,"SİSTEM / KAVRAM ŞEMASI",46,660,7.2,GOLD,True);draw(c,kind,45,405,W-90,225)
+    # Fotoğraf paneli gerçek ekipman örneğini gösterir; model/marka eşdeğerliği iddia etmez.
+    panel(c,30,390,160,290);panel(c,200,390,W-230,290)
+    photo_name=PHOTO_BY_KIND.get(kind)
+    if not photo_name or not (PHOTO_DIR/photo_name).is_file():
+        raise FileNotFoundError(f"PDF görsel fotoğrafı eksik: {kind} -> {photo_name}")
+    photo_path=PHOTO_DIR/photo_name
+    c.drawImage(ImageReader(str(photo_path)),42,438,width=136,height=195,
+                preserveAspectRatio=True,anchor="c",mask="auto")
+    photo_title,photo_credit=PHOTO_CREDIT[photo_name]
+    text(c,"GERÇEK EKİPMAN FOTOĞRAFI",42,423,5.7,GOLD,True)
+    text(c,photo_title[:34],42,411,4.6,GREY)
+    text(c,photo_credit[:38],42,401,4.5,GREY)
+    text(c,"SİSTEM / KAVRAM ŞEMASI",216,660,7.2,GOLD,True);draw(c,kind,210,405,W-250,225)
     panel(c,30,132,(W-74)/2,238);panel(c,(W+14)/2,132,(W-74)/2,238)
     text(c,"TEKNİK GRAFİK / KARAKTERİSTİK",44,351,6.6,GOLD,True);text(c,"SAHADA KONTROL / DOĞRULAMA",(W+28)/2,351,6.6,GOLD,True)
     x=44;y=158;w=(W-98)/2;h=166
@@ -285,7 +315,7 @@ def plate(data):
     rx=(W+28)/2+12;rw=(W-74)/2-24
     for i,(num,t) in enumerate([("01","Kaynağı ve cihazı doğrula"),("02","Birim / port / ayarı doğrula"),("03","Sonucu ölç veya dinle"),("04","Kanıtı kaydet ve sınırı yaz")]):
         yy=310-i*43;c.setFillColor(PALE if i%2==0 else WHITE);c.setStrokeColor(LINE);c.roundRect(rx,yy,rw,32,5,fill=1,stroke=1);c.setFillColor(GOLD);c.circle(rx+15,yy+16,9,fill=1,stroke=0);text(c,num,rx+15,yy+14,5.4,WHITE,True,True);text(c,t,rx+31,yy+13,5.8,INK,True)
-    c.setStrokeColor(GOLD);c.line(32,66,W-32,66);text(c,"STAGEPULSE • ÖZGÜN VEKTÖR EĞİTİM GÖRSELİ",34,50,6.2,GREY);text(c,"Şema/örnek; gerçek cihaz yapılandırması ve saha ölçümüyle doğrula.",34,38,5.7,GREY);c.setFillColor(GOLD);c.setFont("SPVB",6.4);c.drawRightString(W-34,50,PLATE);c.save();return buf.getvalue()
+    c.setStrokeColor(GOLD);c.line(32,66,W-32,66);text(c,"STAGEPULSE • TEKNİK ŞEMA + LİSANSLI EKİPMAN FOTOĞRAFI",34,50,6.0,GREY);text(c,"Fotoğraf temsili örnektir; marka/model doğrulaması ve saha ölçümü yerine geçmez.",34,38,5.4,GREY);c.setFillColor(GOLD);c.setFont("SPVB",6.4);c.drawRightString(W-34,50,PLATE);c.save();return buf.getvalue()
 
 def page_kind(page_text,default):
     h=" ".join(page_text.splitlines()[:7]).casefold()
