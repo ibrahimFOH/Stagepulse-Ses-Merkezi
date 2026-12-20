@@ -65,6 +65,8 @@ def test_academy_plus_javascript_and_bootstrap_are_identical_on_windows_and_andr
     android_js = (ANDROID_UI / "academy_plus.js").read_bytes()
     assert win_js == android_js
     assert b"function startQuiz" in win_js
+    assert b"function printBook" in win_js
+    assert b"apxPrintBook" in win_js
     assert b"data-apx-task" in win_js
     assert b"saveStudentProfile(false)" in win_js
     assert b"stagepulseSelectVideoLesson" in win_js

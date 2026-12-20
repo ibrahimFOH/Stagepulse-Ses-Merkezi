@@ -12,6 +12,7 @@ Stagepulse Akademi'nin ek görsel çalışma katmanı Windows ve Android uygulam
 - Mevcut 20 derslik Video Akademi ve öğrenci PDF kitaplığına bağlantı
 - Kişisel modül/görev işaretleri, kanıt notları ve son 20 test sonucu
 - Dalga boyu, geometrik delay ve gerilim oranı için eğitim amaçlı hesaplayıcılar
+- Tüm modülleri, çözümlü örnekleri, uygulama görevlerini, cevap açıklamalarını ve referans kartlarını kapsayan yazdırılabilir atlas
 
 ## Dosya eşleşmesi
 
