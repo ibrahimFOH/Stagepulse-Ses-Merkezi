@@ -1274,7 +1274,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Permissions-Policy", "camera=(), geolocation=(), payment=()")
-        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: http://127.0.0.1:11434 http://localhost:11434 https://*.supabase.co wss://*.supabase.co https://api.groq.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: http://127.0.0.1:11434 http://localhost:11434 https://*.supabase.co wss://*.supabase.co https://raw.githubusercontent.com https://api.groq.com; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
         super().end_headers()
 
     def _allowed_resource(self, request_path: str) -> bool:
