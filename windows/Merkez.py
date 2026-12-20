@@ -1284,6 +1284,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
             decoded = "/ui/index.html"
         target = (RESOURCE_ROOT / decoded.lstrip("/")).resolve()
         allowed_roots = (UI_ROOT.resolve(), TOOLS_ROOT.resolve())
+        allowed_video_catalog = (UI_ROOT / "video_lessons.json").resolve()
         allowed_doc_paths = {
             (DOCS_ROOT / filename).resolve()
             for filename, _title in EDUCATIONAL_DOCS
@@ -1298,6 +1299,7 @@ class LocalHandler(SimpleHTTPRequestHandler):
             any(root == target or root in target.parents for root in allowed_roots)
             or target in allowed_doc_paths
             or target in allowed_pdf_paths
+            or target == allowed_video_catalog
         )
 
     def do_GET(self) -> None:
