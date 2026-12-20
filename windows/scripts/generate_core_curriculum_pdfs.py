@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Stagepulse 4.1.6: üretilebilir, Türkçe ve uygulama odaklı 01-07 öğrenci PDF'leri."""
+"""Stagepulse 4.1.8: üretilebilir, Türkçe ve uygulama odaklı 01-07 öğrenci PDF'leri."""
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -27,6 +27,8 @@ styles.add(ParagraphStyle(name='Cover',fontName='SPB',fontSize=24,leading=30,tex
 styles.add(ParagraphStyle(name='Sub',fontName='SP',fontSize=10,leading=15,textColor=GREY,alignment=TA_CENTER,spaceAfter=7))
 styles.add(ParagraphStyle(name='H1x',fontName='SPB',fontSize=16,leading=21,textColor=INK,spaceBefore=6,spaceAfter=7,keepWithNext=True))
 styles.add(ParagraphStyle(name='H2x',fontName='SPB',fontSize=10.5,leading=14,textColor=GOLD,spaceBefore=6,spaceAfter=3,keepWithNext=True))
+styles.add(ParagraphStyle(name='DiagramNode',fontName='SPB',fontSize=6.8,leading=8.5,textColor=INK,alignment=TA_CENTER))
+styles.add(ParagraphStyle(name='DiagramArrow',fontName='SPB',fontSize=11,leading=12,textColor=GOLD,alignment=TA_CENTER))
 styles.add(ParagraphStyle(name='Bodyx',fontName='SP',fontSize=8.6,leading=12.2,textColor=INK,spaceAfter=5))
 styles.add(ParagraphStyle(name='Smallx',fontName='SP',fontSize=7.2,leading=9.5,textColor=GREY,spaceAfter=3))
 styles.add(ParagraphStyle(name='Callx',fontName='SPB',fontSize=8.3,leading=11.5,textColor=INK,backColor=PALE,borderColor=GOLD,borderWidth=.6,borderPadding=7,spaceBefore=4,spaceAfter=7))
@@ -34,16 +36,70 @@ from append_bilingual_glossary import bilingualize_markup
 P=lambda t,s='Bodyx':Paragraph(bilingualize_markup(t),styles[s])
 def footer(c,d):
  c.saveState(); w,h=A4; c.setStrokeColor(GOLD); c.setLineWidth(.65); c.line(16*mm,14*mm,w-16*mm,14*mm)
- c.setFont('SP',7); c.setFillColor(GREY); c.drawString(16*mm,8*mm,'STAGEPULSE · SES MÜHENDİSLİĞİ MERKEZİ · v4.1.6'); c.drawRightString(w-16*mm,8*mm,f'Sayfa {d.page}'); c.restoreState()
+ c.setFont('SP',7); c.setFillColor(GREY); c.drawString(16*mm,8*mm,'STAGEPULSE · SES MÜHENDİSLİĞİ MERKEZİ · v4.1.8'); c.drawRightString(w-16*mm,8*mm,f'Sayfa {d.page}'); c.restoreState()
 def table(rows,widths):
  data=[[P(str(v),'Smallx') for v in row] for row in rows]
  t=Table(data,colWidths=widths,repeatRows=1)
  t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),PALE),('GRID',(0,0),(-1,-1),.35,LINE),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
  return t
+def diagram_nodes(title, goal):
+    key = (title + ' ' + goal).casefold()
+    if any(term in key for term in ('rf', 'kablosuz', 'anten')):
+        return ['RF verici', 'RF ortamı', 'Anten / alıcı', 'Link kontrolü', 'Yedek kanal']
+    if any(term in key for term in ('spl', 'ölçüm', 'laeq', 'rta', 'desibel', 'db')):
+        return ['Kalibrasyon', 'Ölçüm noktası', 'Ağırlık / süre', 'Kayıt', 'Rapor']
+    if any(term in key for term in ('monitor', 'monitör', 'kulak içi', 'iem')):
+        return ['Sanatçı talebi', 'Pre-fader send', 'Monitor bus', 'Fiziksel çıkış', 'Wedge / IEM']
+    if any(term in key for term in ('sub', 'crossover', 'delay', 'faz')):
+        return ['Top', 'Sub', 'Zaman / faz', 'Crossover', 'Toplam kontrol']
+    if any(term in key for term in ('mikrofon', 'patch', 'line check', 'stage plot', 'rider', 'kaynak')):
+        return ['Kaynak', 'Kablo / port', 'Input patch', 'Kanal meter', 'Çıkış']
+    if any(term in key for term in ('akustik', 'yansıma', 'oda')):
+        return ['Kaynak', 'Doğrudan ses', 'Yansıma', 'Mikrofon', 'Analiz']
+    if any(term in key for term in ('studio', 'stüdyo', 'daw', 'miks', 'master')):
+        return ['Kayıt', 'Edit', 'Mix', 'Master', 'QC / export']
+    if any(term in key for term in ('güven', 'risk', 'elektrik', 'işitme')):
+        return ['Risk analizi', 'İzolasyon', 'Kontrol', 'Onay', 'Kayıt']
+    if any(term in key for term in ('konsol', 'mikser', 'bus', 'dca', 'routing', 'gain')):
+        return ['Input', 'Preamp', 'Channel', 'Bus / Matrix', 'Output']
+    return ['Hedef', 'Plan', 'Uygula', 'Kanıtla', 'Değerlendir']
+
+
+def visual_flow(title, goal):
+    nodes = diagram_nodes(title, goal)
+    cells = []
+    widths = []
+    for index, label in enumerate(nodes):
+        cells.append(P(label, 'DiagramNode'))
+        widths.append(29 * mm)
+        if index < len(nodes) - 1:
+            cells.append(P('›', 'DiagramArrow'))
+            widths.append(7.75 * mm)
+    diagram = Table([cells], colWidths=widths, hAlign='LEFT')
+    commands = [
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 2),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 2),
+        ('TOPPADDING', (0, 0), (-1, -1), 7),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
+    ]
+    for col in range(0, len(cells), 2):
+        commands.extend([
+            ('BACKGROUND', (col, 0), (col, 0), PALE),
+            ('BOX', (col, 0), (col, 0), 0.6, GOLD),
+        ])
+    diagram.setStyle(TableStyle(commands))
+    return [P('Şematik iş akışı', 'H2x'), diagram, Spacer(1, 4)]
+
+
 def lesson(n,title,goal,explain,practice,checks,case,question):
- out=[P(f'{n}. {title}','H1x'),P('<b>Öğrenme hedefi:</b> '+goal),P('Teknik anlatım','H2x'),P(explain),P('Uygulama görevi','H2x')]
- out += [P('• '+practice)]
- out += [P('Kontrol listesi','H2x')]+[P('□ '+x) for x in checks]
+ check_items = [checks] if isinstance(checks, str) else list(checks or [])
+ if any(not isinstance(item, str) or not item.strip() for item in check_items):
+  raise TypeError(f'{n}. {title}: kontrol listesi metin maddelerinden oluşmalıdır.')
+ out=[P(f'{n}. {title}','H1x'),P('<b>Öğrenme hedefi:</b> '+goal)]
+ out += visual_flow(title, goal)
+ out += [P('Teknik anlatım','H2x'),P(explain),P('Uygulama görevi','H2x'),P('• '+practice),P('Kontrol listesi','H2x')]
+ out += [P('□ '+item) for item in check_items]
  out += [P('Saha vakası','H2x'),P(case),P('<b>Kendini değerlendir:</b> '+question,'Callx')]
  return out
 MANUALS=[
@@ -130,12 +186,12 @@ MANUALS=[
 ]}
 ]
 def build(m):
- story=[Spacer(1,24*mm),P('STAGEPULSE','Sub'),P(m['title'],'Cover'),P(m['sub'],'Sub'),P('Öğrenci ders kitabı · Sürüm 4.1.6','Sub'),Spacer(1,8*mm),P('<b>Çalışma yöntemi:</b> Konuyu oku, formülü/akışı elle doğrula, uygulamayı gerçek veya kontrollü test ortamında yap, sonucu ve sınırlarını kaydet.','Callx'),P('<b>Önemli:</b> Bu belge üretici kılavuzu, akredite ölçüm, elektrik/rigging yetkisi veya mevzuat uygunluk belgesi değildir. Model/firmware ve saha koşullarını ayrıca doğrula.','Callx'),PageBreak()]
+ story=[Spacer(1,24*mm),P('STAGEPULSE','Sub'),P(m['title'],'Cover'),P(m['sub'],'Sub'),P('Öğrenci ders kitabı · Sürüm 4.1.8','Sub'),Spacer(1,8*mm),P('<b>Çalışma yöntemi:</b> Konuyu oku, formülü/akışı elle doğrula, uygulamayı gerçek veya kontrollü test ortamında yap, sonucu ve sınırlarını kaydet.','Callx'),P('<b>Önemli:</b> Bu belge üretici kılavuzu, akredite ölçüm, elektrik/rigging yetkisi veya mevzuat uygunluk belgesi değildir. Model/firmware ve saha koşullarını ayrıca doğrula.','Callx'),PageBreak()]
  story += [P('İçindekiler ve öğrenme planı','H1x'),table([['Bölüm','Konu']]+[[str(i+1),c[0]] for i,c in enumerate(m['chapters'])],[18*mm,130*mm]),Spacer(1,7),P('Her bölüm sonunda uygulama kanıtı ve öz değerlendirme üret. Kritik güvenlik hatası varsa görev tamamlanmış sayılmaz.','Bodyx'),PageBreak()]
  for i,c in enumerate(m['chapters'],1):
   story += lesson(i,*c)
  story += [P('Bitirme görevi ve değerlendirme','H1x'),P('Öğrenci, bu kitapta yer alan en az üç uygulamayı gerçek donanımda veya açıkça belirtilmiş kontrollü simülasyonda tamamlar. Her görev için tarih, kullanılan cihaz/yazılım sürümü, bağlantı şeması, ölçüm/ekran görüntüsü, sonuç ve sınırlama notu teslim edilir.'),table([['Değerlendirme alanı','Puan'],['Hazırlık ve plan','15'],['Teknik doğruluk ve yöntem','25'],['Güvenlik ve risk kontrolü','25'],['Uygulama kanıtı ve rapor','20'],['İletişim ve teslim disiplini','15'],['Toplam','100']],[110*mm,38*mm]),P('Başarı ölçütü: en az 80/100 ve sıfır kritik güvenlik hatası. Eğitmen onayı olmadan L5/usta yeterliliği verilmez.','Callx'),P('Kaynak ve doğrulama notu','H2x'),P('Teknik değerler üretici kılavuzları, ilgili IEC/ISO/ITU/EBU belgeleri ve güncel ulusal düzenlemelerle doğrulanmalıdır. Bu kitap genel eğitim materyalidir; standardın tam metnini veya üretici dokümanını ikame etmez.','Bodyx')]
- doc=SimpleDocTemplate(str(OUT/m['file']),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=16*mm,bottomMargin=20*mm,title=m['title']+' - Stagepulse v4.1.6',author='Stagepulse',invariant=1)
+ doc=SimpleDocTemplate(str(OUT/m['file']),pagesize=A4,rightMargin=17*mm,leftMargin=17*mm,topMargin=16*mm,bottomMargin=20*mm,title=m['title']+' - Stagepulse v4.1.8',author='Stagepulse',invariant=1)
  doc.build(story,onFirstPage=footer,onLaterPages=footer)
  print(m['file'],(OUT/m['file']).stat().st_size)
 if __name__=='__main__':

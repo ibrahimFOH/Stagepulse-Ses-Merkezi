@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """41 öğrenci PDF'sinin ders içeriğini, görsel sözlüğünü ve platform eşitliğini denetler."""
 from pathlib import Path
+import re
 import sys
 import pymupdf
 
@@ -17,6 +18,20 @@ AND = ROOT / "android" / "app" / "src" / "main" / "assets" / "egitim_paketleri"
 
 # append_bilingual_glossary.py: 98 terim, sayfa başına 44 terim, toplam 3 sözlük sayfası.
 GLOSSARY_PAGE_COUNT = 3
+VISUAL_FLOW_REQUIRED = {
+    '00_Uygulama_Kullanimi_Ogrenci.pdf',
+    '01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf',
+    '02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf',
+    '03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf',
+    '04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf',
+    '05_Canli_Ses_Mikseri_Hizli_Basvuru.pdf',
+    '06_Ogrenci_Uygulama_Formlari.pdf',
+    '07_Saha_Olcumu_SPL_Raporlama_Egitimi.pdf',
+    '08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf',
+    '10_Midas_M32_Live_Uygulamali_Egitim.pdf',
+    '11_Yamaha_CL5_Uygulamali_Egitim.pdf',
+    '12_Allen_Heath_Avantis_Uygulamali_Egitim.pdf',
+}
 
 # Anahtarlar yalnızca asıl ders sayfalarında aranır; ortak sözlük sayfaları kapsam kanıtı sayılmaz.
 EXPECTED = {
@@ -107,6 +122,22 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
             if missing:
                 errors.append(f"{platform}: kitaba özgü ders içeriği eksik {path.name}: {missing}")
 
+            if path.name in VISUAL_FLOW_REQUIRED and not any(label in searchable for label in ('şematik iş akışı', 'öğrenme döngüsü', 'ölçüm zinciri')):
+                errors.append(f"{platform}: zorunlu teknik akış şeması eksik: {path.name}")
+
+            checklist_lines = [line.strip() for line in main_text.splitlines() if line.strip().startswith('□')]
+            one_letter_run = 0
+            max_one_letter_run = 0
+            for line in checklist_lines:
+                label = line.lstrip('□').strip()
+                if len(label) <= 1:
+                    one_letter_run += 1
+                    max_one_letter_run = max(max_one_letter_run, one_letter_run)
+                else:
+                    one_letter_run = 0
+            if max_one_letter_run >= 4:
+                errors.append(f"{platform}: kontrol listesi karakter karakter bölünmüş: {path.name} (ardışık {max_one_letter_run} tek karakterli madde)")
+
             glossary_ratios = [
                 rendered_ink_ratio(doc[index])
                 for index in range(doc.page_count - GLOSSARY_PAGE_COUNT, doc.page_count)
@@ -117,6 +148,11 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
                         f"{platform}: sözlük sayfası görsel olarak boş: {path.name} "
                         f"(sözlük sayfası {offset}, görünür içerik oranı {ratio:.5f})"
                     )
+
+            if path.name == '09_SPL_dB_3D_Gorsel_Atlasi.pdf':
+                image_count = sum(len(page.get_images(full=True)) for page in doc)
+                if image_count < 4:
+                    errors.append(f"{platform}: görsel atlasın raster grafik/fotoğraf içeriği eksik: {path.name} ({image_count} görsel nesnesi)")
 
             if "stagepulse" not in normalized("\n".join(pages)):
                 errors.append(f"{platform}: marka/başlık metni eksik: {path.name}")

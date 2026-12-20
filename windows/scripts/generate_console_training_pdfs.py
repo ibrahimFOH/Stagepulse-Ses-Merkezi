@@ -52,6 +52,8 @@ styles.add(ParagraphStyle(name='TableHeadSP', fontName='StageSans-Bold', fontSiz
 styles.add(ParagraphStyle(name='TableCellSP', fontName='StageSans', fontSize=8.0, leading=11, textColor=INK))
 styles.add(ParagraphStyle(name='TOCSP', fontName='StageSans', fontSize=9.2, leading=15, textColor=INK, leftIndent=8, spaceAfter=3))
 styles.add(ParagraphStyle(name='CenterSP', fontName='StageSans', fontSize=10, leading=15, alignment=TA_CENTER, textColor=INK, spaceAfter=8))
+styles.add(ParagraphStyle(name='DiagramNodeSP', fontName='StageSans-Bold', fontSize=6.8, leading=8.5, alignment=TA_CENTER, textColor=INK))
+styles.add(ParagraphStyle(name='DiagramArrowSP', fontName='StageSans-Bold', fontSize=11, leading=12, alignment=TA_CENTER, textColor=GOLD_DARK))
 
 
 def P(text, style='BodySP'):
@@ -114,11 +116,51 @@ def cover_flow(title, subtitle, console, duration, focus):
       P('Önemli sınır: Bu belge, üreticinin resmî kullanım kılavuzunun yerine geçmez. Mikrofon, phantom power, patch, scene recall, ağ ve RF işlemlerinde sahne sorumlusu ile onaylı çalışma prosedürünü izleyin.', 'CalloutSP'), PageBreak()]
     return flow
 
+def diagram_nodes(title, objective):
+    key = (title + ' ' + objective).casefold()
+    if any(term in key for term in ('rf', 'kablosuz', 'anten')):
+        return ['RF verici', 'RF ortamı', 'Anten / alıcı', 'Link kontrolü', 'Yedek kanal']
+    if any(term in key for term in ('monitor', 'monitör', 'kulak içi', 'iem')):
+        return ['Sanatçı talebi', 'Pre-fader send', 'Monitor bus', 'Fiziksel çıkış', 'Wedge / IEM']
+    if any(term in key for term in ('sub', 'crossover', 'delay', 'faz')):
+        return ['Top', 'Sub', 'Zaman / faz', 'Crossover', 'Toplam kontrol']
+    if any(term in key for term in ('mikrofon', 'patch', 'input', 'stagebox', 'aes50', 'dante')):
+        return ['Kaynak', 'Kablo / port', 'Input patch', 'Kanal meter', 'Çıkış']
+    if any(term in key for term in ('güven', 'risk', 'elektrik', 'güç')):
+        return ['Risk analizi', 'İzolasyon', 'Kontrol', 'Onay', 'Kayıt']
+    return ['Input', 'Preamp', 'Channel', 'Bus / Matrix', 'Output']
+
+
+def lesson_flow(title, objective):
+    labels = diagram_nodes(title, objective)
+    cells = []
+    widths = []
+    for index, label in enumerate(labels):
+        cells.append(P(label, 'DiagramNodeSP'))
+        widths.append(29 * mm)
+        if index < len(labels) - 1:
+            cells.append(P('›', 'DiagramArrowSP'))
+            widths.append(7.75 * mm)
+    diagram = Table([cells], colWidths=widths, hAlign='LEFT')
+    commands = [('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('LEFTPADDING', (0, 0), (-1, -1), 2),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 2), ('TOPPADDING', (0, 0), (-1, -1), 7),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 7)]
+    for col in range(0, len(cells), 2):
+        commands.extend([('BACKGROUND', (col, 0), (col, 0), PALE), ('BOX', (col, 0), (col, 0), .6, GOLD)])
+    diagram.setStyle(TableStyle(commands))
+    return [P('Şematik iş akışı', 'H2SP'), diagram]
+
+
 def lesson(title, objective, explain, practice, checklist, failure, question):
-    flow=[P(title,'H1SP'), P('<b>Bu bölümün hedefi:</b> '+objective,'BodySP'), P('Teknik açıklama','H2SP'), P(explain,'BodySP'), P('Uygulama','H2SP')]
+    checklist_items = [checklist] if isinstance(checklist, str) else list(checklist or [])
+    if any(not isinstance(item, str) or not item.strip() for item in checklist_items):
+        raise TypeError(f'{title}: kontrol listesi metin maddelerinden oluşmalıdır.')
+    flow=[P(title,'H1SP'), P('<b>Bu bölümün hedefi:</b> '+objective,'BodySP')]
+    flow += lesson_flow(title, objective)
+    flow += [P('Teknik açıklama','H2SP'), P(explain,'BodySP'), P('Uygulama','H2SP')]
     flow += [bullet(x) for x in practice]
     flow += [P('Kontrol listesi','H2SP')]
-    flow += [bullet('□ '+x) for x in checklist]
+    flow += [bullet('□ '+x) for x in checklist_items]
     flow += [P('Sahada sık görülen hata','H2SP'), P(failure,'BodySP'), P('<b>Kendini değerlendir:</b> '+question,'CalloutSP'), PageBreak()]
     return flow
 

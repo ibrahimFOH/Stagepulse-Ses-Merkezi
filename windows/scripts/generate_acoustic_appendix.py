@@ -32,8 +32,33 @@ styles.add(ParagraphStyle(name='Callout',fontName=REG,fontSize=8.6,leading=12,te
 styles.add(ParagraphStyle(name='Danger',fontName=BOLD,fontSize=8.6,leading=12,textColor=RED,backColor=colors.HexColor('#f8eeec'),borderColor=colors.HexColor('#d8a49f'),borderWidth=.65,borderPadding=7,spaceBefore=4,spaceAfter=7))
 styles.add(ParagraphStyle(name='Cell',fontName=REG,fontSize=7.2,leading=9.2,textColor=INK))
 styles.add(ParagraphStyle(name='CellHead',fontName=BOLD,fontSize=7.2,leading=9.2,textColor=INK))
+styles.add(ParagraphStyle(name='FlowNodeSP',fontName=BOLD,fontSize=6.9,leading=8.8,textColor=INK,alignment=TA_CENTER))
+styles.add(ParagraphStyle(name='FlowArrowSP',fontName=BOLD,fontSize=12,leading=13,textColor=GOLD,alignment=TA_CENTER))
 from append_bilingual_glossary import bilingualize_markup
 P=lambda x,s='BodySP': Paragraph(bilingualize_markup(x),styles[s])
+def visual_flow_diagram(labels, node_style, arrow_style, pale, gold):
+    cells = []
+    widths = []
+    for index, label in enumerate(labels):
+        cells.append(P(label, node_style))
+        widths.append(27 * mm)
+        if index < len(labels) - 1:
+            cells.append(P('›', arrow_style))
+            widths.append(8 * mm)
+    diagram = Table([cells], colWidths=widths, hAlign='LEFT')
+    commands = [
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 2),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 2),
+        ('TOPPADDING', (0, 0), (-1, -1), 7),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
+    ]
+    for col in range(0, len(cells), 2):
+        commands.extend([('BACKGROUND', (col, 0), (col, 0), pale), ('BOX', (col, 0), (col, 0), 0.6, gold)])
+    diagram.setStyle(TableStyle(commands))
+    return diagram
+
+
 story=[]
 
 def table(rows, widths, header=True):
@@ -46,10 +71,10 @@ def table(rows, widths, header=True):
     t.setStyle(TableStyle(cmds)); return t
 
 # Cover
-story += [Spacer(1,27*mm),P('STAGEPULSE','Sub'),P('SPL, ALAN BOYUTLANDIRMA<br/>VE GERÇEK ZAMANLI RTA','Cover'),P('Öğrenci teknik uygulama eki · Sürüm 4.1.6','Sub'),Spacer(1,8*mm)]
+story += [Spacer(1,27*mm),P('STAGEPULSE','Sub'),P('SPL, ALAN BOYUTLANDIRMA<br/>VE GERÇEK ZAMANLI RTA','Cover'),P('Öğrenci teknik uygulama eki · Sürüm 4.1.8','Sub'),Spacer(1,8*mm)]
 cover=Table([[P('<b>NE İÇİN?</b><br/>dB/SPL hesaplarını doğru yorumlamak, dinleyici alanını geometrik olarak değerlendirmek ve RTA grafiğini güvenli kullanmak.','Cell')],[P('<b>NE DEĞİL?</b><br/>Bu belge tek başına sistem tasarım raporu, kalibre edilmiş ses seviyesi ölçer, akustik simülasyon veya mevzuata uygunluk belgesi değildir.','Cell')],[P('<b>KULLANIM SIRASI</b><br/>Dersi oku → örnek hesabı elle kontrol et → uygulamada aynı girdileri kullan → varsayımları kontrol et → gerektiğinde gerçek ölçümle doğrula.','Cell')]],colWidths=[150*mm])
 cover.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),PALE),('BOX',(0,0),(-1,-1),.7,GOLD),('INNERGRID',(0,0),(-1,-1),.4,LIGHT),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),10),('RIGHTPADDING',(0,0),(-1,-1),10),('TOPPADDING',(0,0),(-1,-1),9),('BOTTOMPADDING',(0,0),(-1,-1),9)]))
-story += [cover,Spacer(1,15*mm),P('Sürüm 4.1.6 · Öğrenci çalışma nüshası · 29 Ekim 2026','Sub'),PageBreak()]
+story += [cover,Spacer(1,4*mm),P('Ölçüm zinciri','H2SP'),visual_flow_diagram(['Kalibratör','Mikrofon / giriş','RTA / ölçer','Ölçüm noktaları','Teknik rapor'],'FlowNodeSP','FlowArrowSP',PALE,GOLD),Spacer(1,4*mm),P('Sürüm 4.1.8 · Öğrenci çalışma nüshası','Sub'),PageBreak()]
 
 story += [P('1. dB, ses basıncı ve SPL','H1SP'),P('Desibel logaritmik bir oran gösterimidir. dB tek başına referansı söylemez: dBFS dijital tam ölçeğe, dBu 0,775 V RMS referansına, dB SPL ise havadaki ses basıncı referansına bağlıdır. Birimler birbirinin yerine kullanılamaz.'),P('Ses basıncı seviyesi formülü','H2SP'),P('<b>Lp = 20 × log10(pRMS / p0)</b><br/>Havada standart referans basınç p0 = 20 µPa = 0,00002 Pa RMS. Ters dönüşüm: <b>pRMS = p0 × 10^(Lp/20)</b>.'),table([
 ['Örnek','İşlem','Sonuç'],
@@ -140,7 +165,7 @@ def footer(canvas, doc):
     canvas.saveState(); w,h=A4
     canvas.setStrokeColor(GOLD); canvas.setLineWidth(.6); canvas.line(17*mm,15*mm,w-17*mm,15*mm)
     canvas.setFont(REG,7); canvas.setFillColor(GREY)
-    canvas.drawString(17*mm,9*mm,'STAGEPULSE · SPL / ALAN / RTA · Öğrenci teknik eki · v4.1.6')
+    canvas.drawString(17*mm,9*mm,'STAGEPULSE · SPL / ALAN / RTA · Öğrenci teknik eki · v4.1.8')
     canvas.drawRightString(w-17*mm,9*mm,f'Sayfa {doc.page}')
     canvas.restoreState()
 
