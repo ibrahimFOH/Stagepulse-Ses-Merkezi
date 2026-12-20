@@ -67,8 +67,8 @@ jobs:
           python windows/scripts/generate_acoustic_appendix.py
           python windows/scripts/generate_spl_visual_atlas.py
           python windows/scripts/generate_console_training_pdfs.py
-          python windows/scripts/add_supplemental_visual_pages.py
           python windows/scripts/download_pdf_photo_assets.py
+          python windows/scripts/add_supplemental_visual_pages.py
           python windows/scripts/enhance_education_pdf_visuals.py
           python windows/scripts/rebuild_bilingual_glossaries.py
           find windows/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/pdf-after.sha256"
