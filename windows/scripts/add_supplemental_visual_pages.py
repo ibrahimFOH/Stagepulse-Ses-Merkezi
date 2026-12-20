@@ -14,10 +14,49 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "egitim_paketleri"
+PHOTO_DIR = ROOT / "ui" / "assets" / "pdf_photos"
+PHOTO_BY_FILE = {
+    "Allen_Heath_Avantis_Serisi.pdf": "mixer.jpg",
+    "Behringer_WING_Serisi.pdf": "mixer.jpg",
+    "Dante_Dijital_Ses_Agi.pdf": "dante.jpg",
+    "DiGiCo_Quantum_Serisi.pdf": "mixer.jpg",
+    "DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf": "mixer.jpg",
+    "Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf": "mixer.jpg",
+    "Midas_M32_Serisi_M32_M32Live.pdf": "mixer.jpg",
+    "Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf": "mic.jpg",
+    "Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf": "mic.jpg",
+    "Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf": "mic.jpg",
+    "Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf": "mixer.jpg",
+    "Modul_5_Zaman_Uzay_Efektleri.pdf": "mic.jpg",
+    "Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf": "mixer.jpg",
+    "Modul_7_Mastering_Ve_Yayin_Standartlari.pdf": "mixer.jpg",
+    "Mufredat_Ve_Ders_Plani.pdf": "mixer.jpg",
+    "Pratik_Sinav_Uygulama_Testi.pdf": "mixer.jpg",
+    "RF_Kablosuz_Mikrofon_Ve_IEM.pdf": "iem.jpg",
+    "SPL_Olcumu_Ve_Cevresel_Gurultu.pdf": "spl_calibration.jpg",
+    "Soundcraft_Si_Impact.pdf": "mixer.jpg",
+    "Stageplot_Teknik_Rider_Input_Patch.pdf": "mixer.jpg",
+    "Yamaha_CL_Serisi_CL1_CL3_CL5.pdf": "mixer.jpg",
+    "Yamaha_TF_Serisi_TF1_TF3_TF5.pdf": "mixer.jpg",
+    "Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf": "mixer.jpg",
+    "Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf": "mixer.jpg",
+    "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf": "mixer.jpg",
+    "Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf": "spl_calibration.jpg",
+    "Yeni_Konu_Monitor_Muhendisligi.pdf": "iem.jpg",
+    "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf": "mixer.jpg",
+}
+PHOTO_CREDIT = {
+    "mixer.jpg": "AudioMixer.jpg · Morningfrost · Public Domain",
+    "mic.jpg": "Studio microphone · Jonathan Velasquez · CC0 1.0",
+    "spl_calibration.jpg": "Soundlevelmetercalibration.jpg · U.S. Government · Public Domain",
+    "dante.jpg": "Dante interface.jpg · Morningfrost · CC0 1.0",
+    "iem.jpg": "IEM Rack.jpg · PhilyG · Public Domain",
+}
 MARKER = "GÖRSEL REFERANS / VISUAL REFERENCE"
 INK = colors.HexColor("#17191d")
 GOLD = colors.HexColor("#b99143")
@@ -380,7 +419,7 @@ def draw_paragraph(pdf, text: str, style: ParagraphStyle, x: float, top: float, 
     return height
 
 
-def build_visual_page(title: str, note: str, steps: list[tuple[str, str]]) -> bytes:
+def build_visual_page(title: str, note: str, steps: list[tuple[str, str]], photo_name: str) -> bytes:
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=A4, invariant=1, pageCompression=1)
     page_width, page_height = A4
@@ -434,24 +473,43 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]]) -> by
     pdf.setFillColor(colors.HexColor("#f8f8f6"))
     pdf.setStrokeColor(LINE)
     pdf.roundRect(left + 6, note_top - note_height, content_width - 12, note_height, 6, fill=1, stroke=1)
+    photo_path = PHOTO_DIR / photo_name
+    if not photo_path.is_file():
+        raise FileNotFoundError(f"Tamamlayıcı PDF fotoğrafı bulunamadı: {photo_path}")
+    pdf.drawImage(
+        ImageReader(str(photo_path)),
+        left + 18,
+        note_top - note_height + 20,
+        width=132,
+        height=46,
+        preserveAspectRatio=True,
+        anchor="c",
+        mask="auto",
+    )
+    pdf.setFont("VisualSP-Bold", 5.5)
+    pdf.setFillColor(GOLD)
+    pdf.drawString(left + 18, note_top - 12, "EKİPMAN FOTOĞRAFI · TEMSİLİ")
+    pdf.setFont("VisualSP", 4.7)
+    pdf.setFillColor(GREY)
+    pdf.drawString(left + 18, note_top - note_height + 9, "Wikimedia Commons · " + PHOTO_CREDIT[photo_name][:52])
     draw_paragraph(
         pdf,
         "Uygulama kontrolü",
         STEP_STYLE,
-        left + 18,
+        left + 165,
         note_top - 12,
-        content_width - 36,
+        content_width - 183,
     )
     draw_paragraph(
         pdf,
         "Her adımda kaynak, yönlendirme, seviye ve fiziksel/işitsel sonucu ayrı doğrula. "
         "Ekrandaki meter hareketi tek başına fiziksel çıkışın, RF bağlantısının veya güvenli "
-        "SPL seviyesinin kanıtı değildir. İşlem, cihaz ve ortam için geçerli üretici belgesi "
-        "ile saha prosedürünü esas al.",
+        "SPL seviyesinin kanıtı değildir. Fotoğraf temsilidir; marka/model, güncel cihaz "
+        "yapılandırması veya saha ölçümünün yerine geçmez. Üretici belgesi ve saha prosedürünü esas al.",
         NOTE_STYLE,
-        left + 18,
+        left + 165,
         note_top - 34,
-        content_width - 36,
+        content_width - 183,
     )
 
     pdf.setStrokeColor(GOLD)
@@ -460,7 +518,7 @@ def build_visual_page(title: str, note: str, steps: list[tuple[str, str]]) -> by
     pdf.setFillColor(GREY)
     pdf.setFont("VisualSP", 6.5)
     pdf.drawString(left, 22, "STAGEPULSE · ÖĞRENCİ TEKNİK REFERANSI")
-    pdf.drawRightString(right, 22, "Şematik eğitim görseli · Gerçek saha fotoğrafı değildir")
+    pdf.drawRightString(right, 22, "Temsili ekipman fotoğrafı + teknik şema · Saha kanıtı değildir")
     pdf.save()
     return buffer.getvalue()
 
@@ -473,11 +531,14 @@ def main() -> int:
         if not path.is_file():
             missing.append(filename)
             continue
+        photo_name = PHOTO_BY_FILE.get(filename)
+        if photo_name is None:
+            raise KeyError(f"Tamamlayıcı PDF için fotoğraf eşlemesi yok: {filename}")
         with pymupdf.open(path) as existing:
             if any(MARKER in page.get_text("text") for page in existing):
                 continue
             original_pages = existing.page_count
-            visual_bytes = build_visual_page(title, note, steps)
+            visual_bytes = build_visual_page(title, note, steps, photo_name)
             with pymupdf.open(stream=visual_bytes, filetype="pdf") as visual:
                 existing.insert_pdf(visual)
             if existing.page_count != original_pages + 1:
@@ -489,7 +550,7 @@ def main() -> int:
 
     if missing:
         raise FileNotFoundError("Görsel sayfası eklenemeyen PDF'ler: " + ", ".join(missing))
-    print(f"OK: {len(VISUALS)} tamamlayıcı PDF; {changed} yeni konuya özel vektör şema sayfası eklendi.")
+    print(f"OK: {len(VISUALS)} tamamlayıcı PDF; {changed} konuya özel vektör şema + lisanslı fotoğraf sayfası eklendi.")
     return 0
 
 
