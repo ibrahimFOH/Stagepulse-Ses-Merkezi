@@ -576,6 +576,7 @@ def main() -> int:
     """28 supplemental PDFs: exactly one photo-led visual page after chapter one."""
     missing = []
     changed = 0
+    removed_overlay_pages = 0
     for filename, (title, note, steps) in VISUALS.items():
         path = OUT / filename
         if not path.is_file():
@@ -585,7 +586,7 @@ def main() -> int:
         if photo_name is None:
             raise KeyError(f"Tamamlayıcı PDF için fotoğraf eşlemesi yok: {filename}")
         with pymupdf.open(path) as existing:
-            removed_overlays = remove_legacy_visual_overlays(existing)
+            removed_overlay_pages += remove_legacy_visual_overlays(existing)
             old_visual_indices = [
                 index for index, page in enumerate(existing)
                 if MARKER in page.get_text("text")
@@ -623,7 +624,7 @@ def main() -> int:
         temp.replace(path)
         changed += 1
 
-    print(f"LEGACY_VISUAL_OVERLAYS_REMOVED: {removed_overlays} pages in final processed PDF")
+    print(f"LEGACY_VISUAL_OVERLAYS_REMOVED: {removed_overlay_pages} pages across {changed} supplemental PDFs")
     if missing:
         raise FileNotFoundError("Görsel sayfası eklenemeyen PDF'ler: " + ", ".join(missing))
     if changed != 28:
