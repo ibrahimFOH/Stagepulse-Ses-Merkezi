@@ -49,10 +49,10 @@ jobs:
         run: python windows/scripts/generate_spl_visual_atlas.py
       - name: Konsol eğitim kitaplarını üret
         run: python windows/scripts/generate_console_training_pdfs.py
-      - name: Tamamlayıcı 28 öğrenci PDF'sine konuya özel vektör şemaları ekle
-        run: python windows/scripts/add_supplemental_visual_pages.py
       - name: PDF fotoğraf varlıklarını lisanslı kaynaklardan indir ve doğrula
         run: python windows/scripts/download_pdf_photo_assets.py
+      - name: Tamamlayıcı 28 öğrenci PDF'sine fotoğraflı konuya özel şemalar ekle
+        run: python windows/scripts/add_supplemental_visual_pages.py
       - name: 41 PDF'ye fotoğraflı teknik çizimler ve konuya özel görsel atlas ekle
         run: python windows/scripts/enhance_education_pdf_visuals.py
       - name: 41 PDF'ye Unicode-safe Türkçe-İngilizce sözlük ekle
