@@ -248,6 +248,7 @@ function initShell(){
     setStatus('Yerel çalışma alanı açılıyor…');
   },initErrors);
   const initSteps=[
+    ['Video Akademi',stagepulseInitVideoAcademy],
     ['Hesaplayıcılar',initCalculators],['SPL / alan planı',initAcoustics],
     ['Kulak eğitimi',initEarTraining],['Ses katmanı atölyesi',initMixer],
     ['Canlı RTA arayüzü',initRtaControls],['Akustik sistem analizi',initAcousticAnalyzer],['Canlı stereo Transfer Function',initLiveTfControls],['WAV analizi',initWav],
@@ -279,6 +280,100 @@ function initShell(){
 }
 window.addEventListener('error',event=>{const message=(event.error&&event.error.message)||event.message||'Bilinmeyen JavaScript hatası';console.error('Stagepulse yakalanan JavaScript hatası:',event.error||event.message);if($('footerStatus'))setStatus('Arayüzde beklenmeyen bir hata oluştu. Uygulamayı yeniden başlatmayı dene.');});
 window.addEventListener('unhandledrejection',event=>{const reason=event.reason,message=(reason&&reason.message)||String(reason||'Bilinmeyen asenkron hata');console.error('Stagepulse yakalanan asenkron hata:',reason);if($('footerStatus'))setStatus('Bir arka plan işlemi tamamlanamadı. Lütfen işlemi yeniden dene.');});
+
+// Stagepulse Academy video lesson library. Shared catalog schema for Windows and Android.
+'use strict';
+const STAGEPULSE_VIDEO_CATALOG_PATH = 'video_lessons.json';
+let stagepulseVideoLessons = [];
+let stagepulseSelectedVideoLesson = '';
+
+function stagepulseVideoEl(id) { return document.getElementById(id); }
+function stagepulseVideoSafe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function stagepulseLoadVideoCatalog() {
+  const response = await fetch(STAGEPULSE_VIDEO_CATALOG_PATH, {cache:'no-store'});
+  if (!response.ok) throw new Error('Video kataloğu alınamadı (HTTP '+response.status+').');
+  const catalog = await response.json();
+  if (!catalog || catalog.version !== '1.0.0' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
+    throw new Error('Video kataloğu biçimi geçersiz; 20 ders bekleniyor.');
+  }
+  stagepulseVideoLessons = catalog.lessons;
+  stagepulseRenderVideoLessons();
+}
+function stagepulseVideoUrl(lesson) {
+  if (!lesson || !lesson.public_url) return '';
+  try {
+    const url = new URL(lesson.public_url);
+    if (url.protocol !== 'https:') return '';
+    if (!url.hostname.endsWith('.supabase.co')) return '';
+    return url.href;
+  } catch (_) { return ''; }
+}
+function stagepulseRenderVideoLessons() {
+  const list = stagepulseVideoEl('videoLessonList');
+  if (!list) return;
+  const ready = stagepulseVideoLessons.filter(x => Boolean(stagepulseVideoUrl(x))).length;
+  const readyNode = stagepulseVideoEl('videoAcademyReadyCount');
+  if (readyNode) readyNode.textContent = ready+' / '+stagepulseVideoLessons.length+' hazır';
+  const count = stagepulseVideoEl('videoAcademyCount');
+  if (count) count.textContent = stagepulseVideoLessons.length+' ders';
+  list.innerHTML = stagepulseVideoLessons.map((lesson,index) => {
+    const available = Boolean(stagepulseVideoUrl(lesson));
+    const selected = lesson.id === stagepulseSelectedVideoLesson;
+    return '<button type="button" class="video-lesson-item'+(selected?' active':'')+'" data-video-lesson="'+stagepulseVideoSafe(lesson.id)+'">'+
+      '<strong>'+String(index+1).padStart(2,'0')+'. '+stagepulseVideoSafe(lesson.title)+'</strong>'+
+      '<small>'+(available?'Oynatılabilir':'Yükleme bekliyor')+'</small></button>';
+  }).join('');
+  list.querySelectorAll('[data-video-lesson]').forEach(button => button.addEventListener('click', () => stagepulseSelectVideoLesson(button.dataset.videoLesson)));
+}
+function stagepulseSelectVideoLesson(id) {
+  const lesson = stagepulseVideoLessons.find(x => x.id === id);
+  if (!lesson) return;
+  stagepulseSelectedVideoLesson = id;
+  const index = stagepulseVideoLessons.indexOf(lesson);
+  const title = stagepulseVideoEl('videoLessonTitle');
+  const order = stagepulseVideoEl('videoLessonOrder');
+  const duration = stagepulseVideoEl('videoLessonDuration');
+  const description = stagepulseVideoEl('videoLessonDescription');
+  const status = stagepulseVideoEl('videoLessonStatus');
+  const player = stagepulseVideoEl('videoLessonPlayer');
+  if (title) title.textContent = lesson.title;
+  if (order) order.textContent = 'DERS '+String(index+1).padStart(2,'0');
+  if (duration) duration.textContent = lesson.duration_seconds ? Math.round(lesson.duration_seconds/60)+' dakika' : 'Tam ders';
+  if (description) description.textContent = lesson.description || '';
+  const url = stagepulseVideoUrl(lesson);
+  if (player) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    if (url) {
+      player.src = url;
+      player.load();
+      player.onerror = () => {
+        if (status) status.textContent = 'Video dosyasına erişilemedi. Depodaki dosya yolu ve yayın adresi doğrulanmalı.';
+      };
+    }
+  }
+  if (status) status.textContent = url
+    ? 'Video hazır. Oynat düğmesine basarak dersi başlat.'
+    : 'Bu dersin video dosyası henüz Storage üzerine yüklenmedi. Yükleme tamamlanınca aynı ders otomatik olarak oynatılabilir hale gelir. Dosya yolu: '+lesson.storage_path;
+  stagepulseRenderVideoLessons();
+}
+function stagepulseInitVideoAcademy() {
+  const retry = stagepulseVideoEl('videoLessonRetry');
+  if (retry) retry.addEventListener('click', () => {
+    const lesson = stagepulseVideoLessons.find(x => x.id === stagepulseSelectedVideoLesson);
+    if (lesson) stagepulseSelectVideoLesson(lesson.id);
+  });
+  stagepulseLoadVideoCatalog().then(() => {
+    if (stagepulseVideoLessons.length) stagepulseSelectVideoLesson(stagepulseVideoLessons[0].id);
+  }).catch(error => {
+    const status = stagepulseVideoEl('videoLessonStatus');
+    if (status) status.textContent = 'Video akademi başlatılamadı: '+error.message;
+  });
+}
+
 
 window.addEventListener('DOMContentLoaded',initShell);
 window.addEventListener('pywebviewready',()=>{apiReady=true;initializeNativeData();});
