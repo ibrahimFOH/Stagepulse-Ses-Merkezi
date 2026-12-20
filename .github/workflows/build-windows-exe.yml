@@ -51,8 +51,10 @@ jobs:
         run: python windows/scripts/generate_console_training_pdfs.py
       - name: Tamamlayıcı 28 öğrenci PDF'sine konuya özel vektör şemaları ekle
         run: python windows/scripts/add_supplemental_visual_pages.py
-      - name: Tüm öğrenci PDF'lerine ortak iki dilli teknik sözlük ekle
-        run: python windows/scripts/append_bilingual_glossary.py
+      - name: 41 PDF'ye sayfa içi teknik çizimler ve konuya özel görsel atlas ekle
+        run: python windows/scripts/enhance_education_pdf_visuals.py
+      - name: 41 PDF'ye Unicode-safe Türkçe-İngilizce sözlük ekle
+        run: python windows/scripts/rebuild_bilingual_glossaries.py
       - name: PDF üretiminin deterministik olduğunu doğrula
         shell: bash
         run: |
@@ -64,7 +66,8 @@ jobs:
           python windows/scripts/generate_spl_visual_atlas.py
           python windows/scripts/generate_console_training_pdfs.py
           python windows/scripts/add_supplemental_visual_pages.py
-          python windows/scripts/append_bilingual_glossary.py
+          python windows/scripts/enhance_education_pdf_visuals.py
+          python windows/scripts/rebuild_bilingual_glossaries.py
           find windows/egitim_paketleri -maxdepth 1 -type f -name '*.pdf' -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/pdf-after.sha256"
           if ! diff -u "$RUNNER_TEMP/pdf-before.sha256" "$RUNNER_TEMP/pdf-after.sha256"; then
             echo "::error::PDF üretimi tekrarlanabilir değil; aynı kaynak ikinci çalıştırmada farklı baytlar üretti."

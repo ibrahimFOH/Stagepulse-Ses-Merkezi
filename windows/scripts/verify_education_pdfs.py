@@ -18,6 +18,9 @@ AND = ROOT / "android" / "app" / "src" / "main" / "assets" / "egitim_paketleri"
 
 # append_bilingual_glossary.py: 98 terim, sayfa başına 44 terim, toplam 3 sözlük sayfası.
 GLOSSARY_PAGE_COUNT = 3
+VISUAL_PLATE_MARKER = "STAGEPULSE VISUAL PLATE 4.1.9"
+VISUAL_OVERLAY_MARKER = "STAGEPULSE VISUAL OVERLAY 4.1.9"
+GLOSSARY_MARKER = "STAGEPULSE TECHNICAL GLOSSARY 4.1.9"
 VISUAL_FLOW_REQUIRED = {
     '00_Uygulama_Kullanimi_Ogrenci.pdf',
     '01_Ses_Muhendisligi_Ogrenci_Ders_Kitabi.pdf',
@@ -107,6 +110,19 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
 
             pages = [page.get_text("text").strip() for page in doc]
             content_pages = pages[:-GLOSSARY_PAGE_COUNT]
+            glossary_pages = list(doc)[-GLOSSARY_PAGE_COUNT:]
+            if len(glossary_pages) != GLOSSARY_PAGE_COUNT or any(GLOSSARY_MARKER not in page.get_text("text") for page in glossary_pages):
+                errors.append(f"{platform}: üç Unicode-safe teknik sözlük sayfası eksik veya bozuk: {path.name}")
+            if path.name != "09_SPL_dB_3D_Gorsel_Atlasi.pdf":
+                visual_pages = [page for page in doc if VISUAL_PLATE_MARKER in page.get_text("text")]
+                if not visual_pages:
+                    errors.append(f"{platform}: konuya özel görsel teknik atlas eksik: {path.name}")
+                elif max(len(page.get_drawings()) for page in visual_pages) < 60:
+                    errors.append(f"{platform}: görsel teknik atlas çizim yoğunluğu yetersiz: {path.name}")
+            if path.name == "00_Uygulama_Kullanimi_Ogrenci.pdf":
+                orphan = [(i + 3, len(value)) for i, value in enumerate(content_pages[2:]) if 0 < len(value) < 100 and VISUAL_PLATE_MARKER not in value]
+                if orphan:
+                    errors.append(f"{platform}: tek satıra taşmış/boş öğrenci rehber sayfası var: {path.name} {orphan}")
             main_text = "\n".join(content_pages)
             searchable = normalized(main_text)
 
@@ -151,7 +167,7 @@ def inspect_pdf(path: Path, expected_terms: list[str], platform: str, errors: li
 
             if path.name == '09_SPL_dB_3D_Gorsel_Atlasi.pdf':
                 image_count = sum(len(page.get_images(full=True)) for page in doc)
-                if image_count < 4:
+                if image_count < 6:
                     errors.append(f"{platform}: görsel atlasın raster grafik/fotoğraf içeriği eksik: {path.name} ({image_count} görsel nesnesi)")
 
             if "stagepulse" not in normalized("\n".join(pages)):
@@ -216,6 +232,11 @@ def main() -> int:
                 elif max(len(page.get_drawings()) for page in visual_pages) < 12:
                     errors.append(f"Tamamlayıcı PDF'nin vektör şema çizimleri yetersiz: {name}")
                 full_text = normalized("\\n".join(page_texts))
+                if not any(VISUAL_PLATE_MARKER in value for value in page_texts):
+                    errors.append(f"Tamamlayıcı PDF konuya özel görsel teknik atlas taşımıyor: {name}")
+                glossary_tail = page_texts[-GLOSSARY_PAGE_COUNT:]
+                if len(glossary_tail) != GLOSSARY_PAGE_COUNT or any(GLOSSARY_MARKER not in value for value in glossary_tail):
+                    errors.append(f"Tamamlayıcı PDF üç Unicode-safe teknik sözlük sayfası taşımıyor: {name}")
                 if normalized("ÖĞRENCİ SÜRÜMÜ") not in full_text:
                     errors.append(f"Tamamlayıcı PDF öğrenci sürümü işaretini taşımıyor: {name}")
                 if normalized("ÖĞRETMEN SÜRÜMÜ") in full_text:
@@ -241,8 +262,8 @@ def main() -> int:
 
     print(
         f"PDF DENETİMİ GEÇTİ: {len(EXPECTED)} ana ders PDF'si ve {len(SUPPLEMENTAL_PDFS)} tamamlayıcı PDF; toplam {len(expected_names)} öğrenci PDF'si; "
-        "ders anahtarları sözlükten ayrı, üç sözlük sayfası görsel olarak, "
-        "Android/Windows kopyaları byte düzeyinde doğrulandı."
+        "ders anahtarları sözlükten ayrı, 40 PDF için teknik atlas, 09 için mevcut görsel atlas, "
+        "41 PDF'nin her birinde üç Unicode-safe sözlük sayfası ve Android/Windows byte eşitliği doğrulandı."
     )
     return 0
 

@@ -174,18 +174,9 @@ def append_glossary(path: Path) -> None:
     temp.replace(path)
 
 def main():
-    for name in PDF_NAMES:
-        source = WIN / name
-        if not source.is_file():
-            raise FileNotFoundError(f"Eğitim PDF'si bulunamadı: {source}")
-        append_glossary(source)
-        target = ANDROID / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(source.read_bytes())
-        with pymupdf.open(source) as check:
-            if check.page_count < 2:
-                raise RuntimeError(f"PDF sayfası üretilemedi: {name}")
-    print(f"OK: {len(PDF_NAMES)} PDF'ye ortak Türkçe-İngilizce sözlük eklendi; Android/Windows kopyaları eşitlendi.")
+    """Use the Unicode-safe all-PDF glossary builder for manual runs."""
+    from rebuild_bilingual_glossaries import main as rebuild_main
+    return rebuild_main()
 
 if __name__ == "__main__":
     main()
