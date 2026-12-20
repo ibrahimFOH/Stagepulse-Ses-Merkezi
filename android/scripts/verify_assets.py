@@ -294,6 +294,34 @@ if HTML.is_file():
         if menu_pos < 0 or title_pos < 0 or menu_pos > title_pos:
             errors.append("Mobil menü düğmesi sayfa başlığının solunda değil.")
 
+# Stagepulse Academy video library: the same 20-entry catalogue must ship on both platforms.
+WINDOWS_VIDEO_CATALOG = ROOT / "windows" / "ui" / "video_lessons.json"
+ANDROID_VIDEO_CATALOG = UI / "video_lessons.json"
+try:
+    if not WINDOWS_VIDEO_CATALOG.is_file() or not ANDROID_VIDEO_CATALOG.is_file():
+        errors.append("Windows/Android video ders kataloğu eksik.")
+    else:
+        windows_video_bytes = WINDOWS_VIDEO_CATALOG.read_bytes()
+        android_video_bytes = ANDROID_VIDEO_CATALOG.read_bytes()
+        if windows_video_bytes != android_video_bytes:
+            errors.append("Windows ve Android video ders katalogları byte düzeyinde eşleşmiyor.")
+        video_catalog = json.loads(windows_video_bytes.decode("utf-8"))
+        lessons = video_catalog.get("lessons", [])
+        if video_catalog.get("version") != "1.0.0" or video_catalog.get("bucket") != "sesm-course-videos":
+            errors.append("Video ders kataloğu sürümü veya Storage bucket adı geçersiz.")
+        if len(lessons) != 20 or len({item.get("id") for item in lessons}) != 20:
+            errors.append("Video ders kataloğu 20 benzersiz ders içermeli.")
+        for item in lessons:
+            if item.get("content_type") != "video/mp4" or not str(item.get("storage_path", "")).startswith("courses/"):
+                errors.append("Video ders kaydının MIME türü veya Storage yolu geçersiz: " + str(item.get("id")))
+                break
+            if item.get("status") == "published" and not item.get("public_url"):
+                errors.append("Yayımlanmış video dersinin public_url alanı boş: " + str(item.get("id")))
+            if item.get("status") == "pending_upload" and item.get("public_url"):
+                errors.append("Yükleme bekleyen video dersi oynatılabilir URL taşıyamaz: " + str(item.get("id")))
+except (UnicodeDecodeError, json.JSONDecodeError, TypeError, AttributeError) as exc:
+    errors.append("Video ders kataloğu JSON denetimi başarısız: " + str(exc))
+
 WINDOWS_HTML_CHECK = ROOT / "windows" / "ui" / "index.html"
 WINDOWS_CSS_CHECK = ROOT / "windows" / "ui" / "style.css"
 if WINDOWS_HTML_CHECK.is_file():
