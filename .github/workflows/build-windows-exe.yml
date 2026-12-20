@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stagepulse-pdf-and-build-v3-${{ github.ref }}
+  group: stagepulse-pdf-and-build-v4-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
