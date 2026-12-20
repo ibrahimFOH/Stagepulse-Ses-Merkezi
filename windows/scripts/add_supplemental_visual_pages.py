@@ -535,14 +535,31 @@ def main() -> int:
         if photo_name is None:
             raise KeyError(f"Tamamlayıcı PDF için fotoğraf eşlemesi yok: {filename}")
         with pymupdf.open(path) as existing:
-            if any(MARKER in page.get_text("text") for page in existing):
-                continue
             original_pages = existing.page_count
+            visual_indices = [
+                index for index, page in enumerate(existing)
+                if MARKER in page.get_text("text")
+            ]
+            if visual_indices:
+                current_pages = [existing[index] for index in visual_indices]
+                if all(
+                    page.get_images(full=True)
+                    and "Wikimedia Commons" in page.get_text("text")
+                    for page in current_pages
+                ):
+                    continue
             visual_bytes = build_visual_page(title, note, steps, photo_name)
+            insert_at = min(visual_indices) if visual_indices else -1
+            for index in reversed(visual_indices):
+                existing.delete_page(index)
             with pymupdf.open(stream=visual_bytes, filetype="pdf") as visual:
-                existing.insert_pdf(visual)
-            if existing.page_count != original_pages + 1:
-                raise RuntimeError(f"Görsel sayfa eklenemedi: {filename}")
+                if insert_at < 0:
+                    existing.insert_pdf(visual)
+                else:
+                    existing.insert_pdf(visual, start_at=insert_at)
+            expected_pages = original_pages if visual_indices else original_pages + 1
+            if existing.page_count != expected_pages:
+                raise RuntimeError(f"Görsel sayfa eklenemedi/değiştirilemedi: {filename}")
             temp = path.with_name(path.stem + ".visual.tmp.pdf")
             existing.save(temp, garbage=4, deflate=True, no_new_id=True, preserve_metadata=True)
         temp.replace(path)
