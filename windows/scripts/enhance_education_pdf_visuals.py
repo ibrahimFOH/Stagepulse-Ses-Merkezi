@@ -289,7 +289,7 @@ def plate(data):
     photo_title,photo_credit=PHOTO_CREDIT[photo_name]
     text(c,"GERÇEK EKİPMAN FOTOĞRAFI",42,423,5.7,GOLD,True)
     text(c,photo_title[:34],42,411,4.6,GREY)
-    text(c,photo_credit[:38],42,401,4.5,GREY)
+    text(c,("Wikimedia Commons · "+photo_credit)[:48],42,401,4.5,GREY)
     text(c,"SİSTEM / KAVRAM ŞEMASI",216,660,7.2,GOLD,True);draw(c,kind,210,405,W-250,225)
     panel(c,30,132,(W-74)/2,238);panel(c,(W+14)/2,132,(W-74)/2,238)
     text(c,"TEKNİK GRAFİK / KARAKTERİSTİK",44,351,6.6,GOLD,True);text(c,"SAHADA KONTROL / DOĞRULAMA",(W+28)/2,351,6.6,GOLD,True)
