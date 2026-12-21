@@ -55,7 +55,7 @@ def test_remote_student_pdf_uses_logged_signed_link_not_public_storage():
     assert "file_name:doc.file_name" in windows
     assert "file_name:doc.file_name" in android
     assert "save_remote_education_pdf" in windows
-    assert "event_type': \"download\"" in (ROOT / "Merkez.py").read_text("utf-8")
+    assert '"event_type": "download"' in (ROOT / "Merkez.py").read_text("utf-8")
     assert "isTrustedEducationPdfUrl" in (REPO / "android/app/src/main/java/com/stagepulse/sesmerkezi/SecurityContract.kt").read_text("utf-8")
 
 
