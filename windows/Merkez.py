@@ -1190,7 +1190,18 @@ class AppApi(AcousticAnalysisApi):
         if target.suffix.lower() != ".pdf":
             target = target.with_suffix(".pdf")
         target.parent.mkdir(parents=True, exist_ok=True)
-        _atomic_write(target, data)
+        temp_target = target.with_name(f".{target.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            with temp_target.open("wb") as handle:
+                handle.write(data)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temp_target, target)
+        finally:
+            try:
+                temp_target.unlink(missing_ok=True)
+            except OSError:
+                pass
         return {"ok": True, "path": str(target), "title": safe_name}
 
     def teacher_students(self) -> dict[str, Any]:
