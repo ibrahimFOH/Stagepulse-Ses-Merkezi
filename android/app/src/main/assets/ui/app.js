@@ -353,7 +353,7 @@ async function stagepulseLoadVideoCatalog() {
 function stagepulseVideoUrl(lesson) {
   if (!lesson) return '';
   const path = String(lesson.storage_path || '');
-  if (!/^videos\\/[A-Za-z0-9_.-]+\\.mp4$/.test(path)) return '';
+  if (!/^videos\/[A-Za-z0-9_.-]+\.mp4$/.test(path)) return '';
   return STAGEPULSE_VIDEO_RAW_BASE+path.split('/').map(encodeURIComponent).join('/');
 }
 function stagepulseRenderVideoLessons() {
