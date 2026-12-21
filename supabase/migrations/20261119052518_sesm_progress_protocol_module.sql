@@ -1,5 +1,5 @@
--- Keep legacy progress modules and synchronize teacher approval with all 46 Academy Plus modules.
--- Existing rows are retained; IDs are stable catalog IDs, not display names.
+-- UI'da takip edilen OSC / MIDI modülünü sunucu ilerleme sözleşmesine ekler.
+-- Mevcut öğrenci ilerleme kayıtlarına dokunmaz.
 alter table public.sesm_progress
   drop constraint if exists sesm_progress_module_id_check;
 
@@ -17,51 +17,5 @@ alter table public.sesm_progress
     'lufs'::text,
     'cues'::text,
     'checklists'::text,
-    'docs'::text,
-    'sesin_temelleri'::text,
-    'sinyal_akisi_gain'::text,
-    'mikrofonlar'::text,
-    'dijital_mikser'::text,
-    'eq'::text,
-    'dinamik_islemciler'::text,
-    'efektler'::text,
-    'pa_sistem'::text,
-    'sistem_hizalama'::text,
-    'monitor_iem'::text,
-    'rf_kablosuz'::text,
-    'dante_aglari'::text,
-    'akustik_mekan'::text,
-    'spl_guvenlik'::text,
-    'sahne_operasyonu'::text,
-    'kayit_daw'::text,
-    'miksaj'::text,
-    'mastering'::text,
-    'ariza_teshis'::text,
-    'teknik_dokumantasyon'::text,
-    'yazilimlar_uzak'::text,
-    'elektronik_servis'::text,
-    'yayincilik'::text,
-    'yapay_zeka'::text,
-    'stage_power_distribution'::text,
-    'cable_build_testing'::text,
-    'analog_console_advanced'::text,
-    'speaker_crossover_amp_subarray'::text,
-    'system_analyzer_transfer_tuning'::text,
-    'line_array_rigging_safety'::text,
-    'fixed_install_70v_100v'::text,
-    'live_multitrack_pro_tools'::text,
-    'live_playback_click_cues'::text,
-    'backline_instrument_care'::text,
-    'tour_production_budget'::text,
-    'critical_listening_reference_mix'::text,
-    'stereo_miking_placement'::text,
-    'vocal_comping_tuning_layering'::text,
-    'advanced_mix_automation'::text,
-    'mastering_loudness_delivery_qc'::text,
-    'wireless_workbench_coordination'::text,
-    'wireless_antenna_distribution'::text,
-    'wireless_backup_frequencies'::text,
-    'wireless_network_management'::text,
-    'wireless_battery_firmware'::text,
-    'wmas_advanced_wireless'::text
+    'docs'::text
   ]));
