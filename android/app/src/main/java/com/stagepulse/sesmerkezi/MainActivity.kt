@@ -509,10 +509,10 @@ class MainActivity : Activity() {
 
     private fun openRemoteEducationPdf(rawUrl: String): JSONObject {
         val uri = android.net.Uri.parse(rawUrl)
-        val valid = uri.scheme.equals("https", true) &&
-            uri.host.equals("itasctyjzyewcykozuex.supabase.co", true) &&
-            uri.encodedPath.orEmpty().startsWith("/storage/v1/object/sign/sesm-education-pdfs/") &&
+        val valid = SecurityContract.isTrustedEducationPdfUrl(
+            uri.scheme.orEmpty(), uri.host.orEmpty(), uri.encodedPath.orEmpty(),
             !uri.getQueryParameter("token").isNullOrBlank()
+        )
         if (!valid) throw IllegalArgumentException("PDF bağlantısı güvenli eğitim deposuna ait değil.")
         val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
         try {
