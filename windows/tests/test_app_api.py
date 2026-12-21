@@ -868,3 +868,34 @@ def test_student_application_lifecycle_and_phone_license_are_wired():
     assert 'Telefon doğrulaması:' in windows_ui and 'Telefon doğrulaması:' in android_ui
     assert 'manualLicenseCustomerPhone' in windows_ui and 'customer_phone' in android_ui
 
+
+
+def test_education_request_rejects_admin_actions_and_requires_student_session(monkeypatch):
+    api = Merkez.AppApi()
+    with pytest.raises(ValueError, match="izinli değil"):
+        api.education_request("exam_save", {"title": "Not allowed"})
+    with pytest.raises(RuntimeError, match="giriş yap"):
+        api.education_request("published_exams")
+
+
+def test_education_request_uses_authenticated_bearer_and_student_allowlist(monkeypatch):
+    api = Merkez.AppApi()
+    api._session = {"access_token": "test-access-token", "refresh_token": "test-refresh-token"}
+    monkeypatch.setattr(api, "_auth_user_request", lambda token: {"id": "student-test"})
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, size): return b'{"ok":true,"exams":[]}'
+    captured = {}
+    def fake_urlopen(request, timeout=0):
+        captured["url"] = request.full_url
+        captured["authorization"] = request.get_header("Authorization")
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        return FakeResponse()
+    monkeypatch.setattr(Merkez, "urlopen", fake_urlopen)
+    result = api.education_request("published_exams")
+    assert result == {"ok": True, "exams": []}
+    assert captured["url"].endswith("/functions/v1/sesm-education-admin")
+    assert captured["authorization"] == "Bearer test-access-token"
+    assert captured["body"]["action"] == "published_exams"
+    assert captured["body"]["platform"] == "windows"
