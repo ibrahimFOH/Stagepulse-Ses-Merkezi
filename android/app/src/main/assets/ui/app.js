@@ -193,6 +193,7 @@ function accountApi() {
   license_activate: key => call('license_activate', { key }),
   admin_dashboard: () => call('admin_dashboard', { platform: 'android' }),
   education_request: (action, payload = {}) => call('education_request', { action, payload }),
+  resolve_video_lfs_url: (oid, size) => call('resolve_video_lfs_url', { oid, size }),
   open_remote_pdf: url => call('open_remote_pdf', { url }),
 
   session_event: event_type => call('session_event', { event_type, platform: 'android' }),
