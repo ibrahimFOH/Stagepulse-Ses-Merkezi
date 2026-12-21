@@ -66,3 +66,32 @@ def test_android_remote_pdf_url_is_restricted_to_the_private_education_bucket():
     assert "isTrustedEducationPdfUrl" in source
     assert "sesm-education-pdfs" in contract
     assert "remoteEducationPdfMustUseTrustedSignedStorageUrl" in tests
+
+
+def test_git_lfs_manifest_and_streaming_resolvers_are_shared_across_platforms():
+    win_catalog = (WIN_UI / "video_lessons.json").read_bytes()
+    android_catalog = (ANDROID_UI / "video_lessons.json").read_bytes()
+    assert win_catalog == android_catalog
+    import json
+    catalog = json.loads(win_catalog.decode("utf-8"))
+    assert catalog["playback"] == "github-lfs-batch-range"
+    assert len(catalog["lessons"]) == 20
+    for lesson in catalog["lessons"]:
+        assert len(lesson["lfs_oid"]) == 64
+        assert lesson["lfs_size"] >= 16
+        pointer = (REPO / lesson["storage_path"]).read_text("utf-8")
+        assert f"oid sha256:{lesson['lfs_oid']}" in pointer
+        assert f"size {lesson['lfs_size']}" in pointer
+
+    windows = WINDOWS_API.read_text("utf-8")
+    android = ANDROID_MAIN.read_text("utf-8")
+    win_js = (WIN_UI / "app.js").read_text("utf-8")
+    android_js = (ANDROID_UI / "app.js").read_text("utf-8")
+    for source in (windows, android):
+        assert "objects/batch" in source
+        assert "application/vnd.git-lfs+json" in source
+        assert "resolveVideoLfsUrl" in source or "resolve_video_lfs_url" in source
+    for source in (win_js, android_js):
+        assert "resolve_video_lfs_url" in source
+        assert "async function stagepulseVideoUrl(lesson)" in source
+        assert "STAGEPULSE_VIDEO_RAW_BASE+path" not in source
