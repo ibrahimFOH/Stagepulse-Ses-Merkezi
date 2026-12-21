@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "title": "Stagepulse Resimli Ses Mühendisliği Atlası",
-  "description": "20 görsel konu, 60 uygulama görevi, 60 açıklamalı soru ve 30 hızlı referans kartından oluşan çevrimdışı çalışma paketi.",
+  "description": "46 modül, 138 uygulama görevi, 138 açıklamalı kontrol sorusu ve 30 hızlı referans kartından oluşan çevrimdışı çalışma paketi.",
   "content_notice": "Bu paket özgün Stagepulse eğitim içeriğidir. Kişisel çalışma ve tekrar testleri resmî sınav, akreditasyon veya öğretmen onayı değildir.",
   "modules": [
     {
@@ -2316,6 +2316,2114 @@
           "explanation": "Otomasyon hatası operasyonu kilitlememeli; kontrollü geri dönüş yolu bulunmalıdır."
         }
       ]
+    },
+    {
+      "id": "stage_power_distribution",
+      "title": "Elektrik ve Sahne Güç Dağıtımı",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 25,
+      "track_id": "live_sound",
+      "objective": "Sahne ve ses sisteminin güç gereksinimini yük, faz dağılımı, koruma, kablo kapasitesi ve yetkili elektrikçi koordinasyonuyla planla.",
+      "flow": [
+        "Yük envanteri",
+        "Güç gereksinimi",
+        "Faz/yük planı",
+        "Koruma ve dağıtım",
+        "Yetkili kontrol ve kayıt"
+      ],
+      "points": [
+        "Ses sinyal kablosu ile şebeke güç kablosu farklı risk ve kurallara tabidir.",
+        "Tek/üç faz yük dengesi, koruma elemanları ve kablo kesiti gerçek yük ve mevzuata göre yetkili kişi tarafından belirlenir.",
+        "Koruma iletkeni, kaçak akım ve aşırı akım koruması devre dışı bırakılmaz."
+      ],
+      "formula": {
+        "label": "Yük tahmini",
+        "expression": "P = V × I × PF (tek faz, yaklaşık)",
+        "note": "Gerçek güç hesabında gerilim, akım, güç faktörü, faz yapısı ve yük karakteri birlikte değerlendirilir."
+      },
+      "worked_example": {
+        "scenario": "Bir etkinlikte cihazların etiket güçleri toplanarak plan hazırlanıyor.",
+        "answer": "Ön yük listesi elde edilir; kablo/koruma kesiti yalnız bu toplamdan seçilmez.",
+        "steps": [
+          "Cihaz etiketleri ve çalışma senaryosu toplanır.",
+          "Eşzamanlı çalışma ve kalkış akımları değerlendirilir.",
+          "Faz dağılımı ve koruma seçimi yetkili elektrikçiye onaylatılır."
+        ]
+      },
+      "caution": "Şebeke panosu açma, canlı devrede çalışma, koruma elemanı seçimi veya topraklama müdahalesi öğrenci uygulaması değildir. Bu işlemler yetkili elektrik personeline aittir.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "etkinlik_sahne",
+      "tasks": [
+        {
+          "id": "stage_power_distribution_task_1",
+          "title": "Güç envanteri",
+          "scenario": "Bir sahne için cihaz etiketlerini, adetleri ve besleme gereksinimlerini kaydet.",
+          "deliverable": "Cihaz, etiket gücü, gerilim ve bağlantı tablosu.",
+          "rubric": "Etiket verisi ile tahmini çalışma gücünü ayır; değer uydurma."
+        },
+        {
+          "id": "stage_power_distribution_task_2",
+          "title": "Faz dağılımı taslağı",
+          "scenario": "Yalnızca eğitim amaçlı örnek yük listesinde olası tek/üç faz dağılımını çiz.",
+          "deliverable": "Yetkili elektrikçi incelemesine sunulacak taslak.",
+          "rubric": "Koruma ve kablo kesitini kendi başına onaylamamak."
+        },
+        {
+          "id": "stage_power_distribution_task_3",
+          "title": "Güvenlik ön kontrolü",
+          "scenario": "Yetkili ekibin yaptığı enerji kesme, koruma ve görsel kontrol adımlarını gözlemleyip kayıtla.",
+          "deliverable": "İmzalı kontrol listesi ve risk notu.",
+          "rubric": "Canlı elektrik devresine müdahale etmemek."
+        }
+      ],
+      "questions": [
+        {
+          "id": "stage_power_distribution_q_1",
+          "prompt": "Sahne güç planında ilk güvenilir girdi hangisidir?",
+          "options": [
+            "Yalnızca priz sayısı",
+            "Cihaz etiketleri ve gerçek çalışma senaryosu",
+            "Hoparlörlerin marka rengi"
+          ],
+          "answer_index": 1,
+          "explanation": "Yük ve besleme planı gerçek ekipman verileriyle hazırlanır."
+        },
+        {
+          "id": "stage_power_distribution_q_2",
+          "prompt": "Koruma iletkeni için doğru yaklaşım hangisidir?",
+          "options": [
+            "Gürültü varsa sökülür",
+            "Yetkili kontrolle sürekliliği doğrulanır ve devrede tutulur",
+            "Ses için kullanılmaz"
+          ],
+          "answer_index": 1,
+          "explanation": "Koruma iletkenini devre dışı bırakmak ciddi elektrik çarpması riski doğurur."
+        },
+        {
+          "id": "stage_power_distribution_q_3",
+          "prompt": "Öğrenci üç faz pano bağlantısını nasıl ele almalıdır?",
+          "options": [
+            "Kendi başına bağlamalı",
+            "Yalnızca yetkili elektrikçi gözetiminde gözlemlemeli, müdahale etmemeli",
+            "Sigortaları deneyerek seçmeli"
+          ],
+          "answer_index": 1,
+          "explanation": "Şebeke dağıtımı yetki ve güvenlik gerektirir."
+        }
+      ]
+    },
+    {
+      "id": "cable_build_testing",
+      "title": "Kablo Yapımı, Lehimleme ve Test",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 26,
+      "track_id": "maintenance",
+      "objective": "Mikrofon, hat ve hoparlör kablolarını doğru pinout, mekanik sağlamlık, ekranlama ve ölçümle üretip doğrula.",
+      "flow": [
+        "Kablo/konnektör seçimi",
+        "Pinout kontrolü",
+        "Hazırlık ve lehim",
+        "Mekanik montaj",
+        "Elektriksel test"
+      ],
+      "points": [
+        "XLR dengeli mikrofon bağlantısında tipik pin düzeni pin 1 ekran/şasi, pin 2 hot (+), pin 3 cold (−) şeklindedir; ekipman kılavuzu doğrulanmalıdır.",
+        "Lehim bağlantısı elektriksel süreklilik kadar mekanik gerilme azaltma ve izolasyon kalitesiyle değerlendirilir.",
+        "Hoparlör kablosu, mikrofon kablosu gibi ele alınmaz; iletken kesiti ve konnektör akım/gerilim kapasitesi önemlidir."
+      ],
+      "formula": {
+        "label": "Kablo test matrisi",
+        "expression": "Pin-to-pin continuity + short/open test",
+        "note": "Her iletkenin doğru pine gittiği, komşu pinlerle kısa devre olmadığı ve ekranın doğru sonlandığı doğrulanır."
+      },
+      "worked_example": {
+        "scenario": "3 pin XLR mikrofon kablosunun uçtan uca doğrulanması.",
+        "answer": "Pin 1↔1, 2↔2, 3↔3; pinler arası kısa devre yok.",
+        "steps": [
+          "Kablo uçlarını aynı pinout standardına göre hazırla.",
+          "Lehim sonrası büyüteçle köprü/soğuk lehim kontrolü yap.",
+          "Multimetreyle süreklilik ve kısa devre testi gerçekleştir."
+        ]
+      },
+      "caution": "Şebeke gerilim kablosu veya yüksek güçlü hoparlör hattı eğitimi, uygun konnektör/izolasyon/alet ve yetkin gözetim olmadan yaptırılmaz.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "elektronik_servis",
+      "tasks": [
+        {
+          "id": "cable_build_testing_task_1",
+          "title": "XLR pinout çizimi",
+          "scenario": "Bir XLR kablo için pin 1/2/3 bağlantısını iki uçta çiz.",
+          "deliverable": "Pinout şeması ve kablo etiketi.",
+          "rubric": "Konnektör yönünü doğru referansla; numaralandırmayı gövde üzerinden kontrol et."
+        },
+        {
+          "id": "cable_build_testing_task_2",
+          "title": "Süreklilik testi",
+          "scenario": "Üç damarlı eğitim kablosunda uçtan uca continuity ve pinler arası kısa devre testi yap.",
+          "deliverable": "Ölçüm tablosu.",
+          "rubric": "Her hattı ayrı test et; ekranı sinyal iletkeni sanma."
+        },
+        {
+          "id": "cable_build_testing_task_3",
+          "title": "Arıza sınıflandırma",
+          "scenario": "Açık devre, kısa devre, ters pin ve ekran kopukluğu arızalarını test fikstüründe ayırt et.",
+          "deliverable": "Arıza/test/sonuç tablosu.",
+          "rubric": "Kabloyu sisteme bağlamadan önce test et."
+        }
+      ],
+      "questions": [
+        {
+          "id": "cable_build_testing_q_1",
+          "prompt": "Standart dengeli XLR mikrofon hattında hot sinyal hangi pindedir?",
+          "options": [
+            "Pin 1",
+            "Pin 2",
+            "Pin 3"
+          ],
+          "answer_index": 1,
+          "explanation": "Yaygın XLR audio pinout düzeninde pin 2 hot'tur."
+        },
+        {
+          "id": "cable_build_testing_q_2",
+          "prompt": "Kablo testinde doğru kabul için hangisi gerekir?",
+          "options": [
+            "Yalnız kablonun ses geçirmesi",
+            "Doğru pin sürekliliği ve pinler arası kısa devre olmaması",
+            "Yalnız dış kılıfın sağlam olması"
+          ],
+          "answer_index": 1,
+          "explanation": "Süreklilik, kısa devre ve mekanik kontrol birlikte yapılır."
+        },
+        {
+          "id": "cable_build_testing_q_3",
+          "prompt": "Hoparlör kablosu seçerken hangisi önemlidir?",
+          "options": [
+            "Yalnız renk",
+            "İletken kesiti, uzunluk ve konnektör kapasitesi",
+            "Yalnız kablo etiketi"
+          ],
+          "answer_index": 1,
+          "explanation": "Hoparlör hattında akım ve kayıp, kesit ve bağlantı seçimini etkiler."
+        }
+      ]
+    },
+    {
+      "id": "analog_console_advanced",
+      "title": "Analog Mikser ve İleri Routing",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 27,
+      "track_id": "digital_console",
+      "objective": "Analog konsolun giriş, grup, aux, insert, matrix ve master yollarını şematik olarak izleyip doğru seviye ve bus mantığıyla kur.",
+      "flow": [
+        "Input/preamp",
+        "Channel strip",
+        "Insert/EQ",
+        "Group/Aux",
+        "Main/Matrix"
+      ],
+      "points": [
+        "Analog konsollarda sinyal yolu fiziksel/elektronik blok diyagramla takip edilir; her modelin bus yapısı farklı olabilir.",
+        "Pre-fader ve post-fader aux gönderimleri farklı monitör/efekt iş akışları oluşturur.",
+        "Insert noktası, EQ ve fader sırası üretici blok diyagramından doğrulanmalıdır."
+      ],
+      "formula": {
+        "label": "Aux gönderim seviyesi",
+        "expression": "Send dB = kaynak seviyesi + send attenuation",
+        "note": "Gerçek çıkış seviyesi; kanal, bus, master ve cihaz headroom'una bağlıdır."
+      },
+      "worked_example": {
+        "scenario": "Vokal için pre-fader monitör gönderimi kurmak.",
+        "answer": "Monitör seviyesi FOH fader hareketinden bağımsız kalır.",
+        "steps": [
+          "Konsol blok diyagramında aux send noktasını bul.",
+          "Pre/post seçimini ve aux master yolunu doğrula.",
+          "Test tonuyla çıkış ve geri besleme riskini kontrol et."
+        ]
+      },
+      "caution": "Analog konsolun phantom, insert ve çıkış bağlantılarında model kılavuzunu izle; bilinmeyen patch üzerinde bağlantı değiştirme.",
+      "pdf_file": "04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf",
+      "video_id": "dijital_mikser",
+      "tasks": [
+        {
+          "id": "analog_console_advanced_task_1",
+          "title": "Blok diyagramı",
+          "scenario": "Bir analog konsolun üretici şemasından kanal ve bus sinyal yolunu çiz.",
+          "deliverable": "Input-to-output akış şeması.",
+          "rubric": "Gerçek model dokümanına referans ver."
+        },
+        {
+          "id": "analog_console_advanced_task_2",
+          "title": "Pre/post aux karşılaştırması",
+          "scenario": "Aynı kaynağı pre ve post aux'a göndererek fader değişiminin etkisini kontrollü test et.",
+          "deliverable": "İki senaryonun ölçüm/not kaydı.",
+          "rubric": "Monitör ve efekt kullanımını karıştırma."
+        },
+        {
+          "id": "analog_console_advanced_task_3",
+          "title": "Insert noktası izleme",
+          "scenario": "Kanal insert send/return bağlantısını model şemasında işaretle ve güvenli test et.",
+          "deliverable": "Insert routing şeması.",
+          "rubric": "Yanlış jack adaptörüyle çıkışları birbirine bağlama."
+        }
+      ],
+      "questions": [
+        {
+          "id": "analog_console_advanced_q_1",
+          "prompt": "Monitör için pre-fader aux seçiminin temel sonucu nedir?",
+          "options": [
+            "FOH fader hareketi monitör seviyesini doğrudan değiştirmez",
+            "Aux çıkışı tamamen mute olur",
+            "Aux stereo olmak zorundadır"
+          ],
+          "answer_index": 1,
+          "explanation": "Pre-fader gönderim, ana kanal fader'ından bağımsız seviye sağlar."
+        },
+        {
+          "id": "analog_console_advanced_q_2",
+          "prompt": "Insert bağlantısı ne için kullanılır?",
+          "options": [
+            "Kanal yoluna harici işlemciyi seri bağlamak",
+            "RF taraması yapmak",
+            "Hoparlör empedansını ölçmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Insert send/return, kanal sinyal yoluna seri işlemci ekler."
+        },
+        {
+          "id": "analog_console_advanced_q_3",
+          "prompt": "Analog konsolda routing doğrulamasında ilk kaynak hangisidir?",
+          "options": [
+            "Rastgele internet şeması",
+            "Konsolun modeline ait blok diyagram/kılavuz",
+            "Sadece ön panel rengi"
+          ],
+          "answer_index": 1,
+          "explanation": "Her modelin sinyal yolu ve bus yapısı farklı olabilir."
+        }
+      ]
+    },
+    {
+      "id": "speaker_crossover_amp_subarray",
+      "title": "Crossover, Amplifikatör Eşleştirme ve Sub-Array",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 28,
+      "track_id": "pa_system",
+      "objective": "Hoparlör, DSP crossover, amplifikatör ve sub dizilimini üretici verileri, empedans, güç ve ölçüm sınırlarıyla eşleştir.",
+      "flow": [
+        "Hoparlör verisi",
+        "Yük/empedans",
+        "Crossover/preset",
+        "Amplifikatör/DSP",
+        "Sub-array ölçümü"
+      ],
+      "points": [
+        "Empedans nominal değeri, paralel bağlanan kabinlerde amplifikatörün göreceği yükü etkiler.",
+        "Amplifikatör güç değeri tek başına eşleştirme için yeterli değildir; hoparlör AES/continuous/peak tanımları ve limiter gereksinimi okunmalıdır.",
+        "Sub-array yönlülüğü dizilim, aralık, gecikme, polarite ve frekansa bağlıdır; yalnızca kabin sayısıyla belirlenmez."
+      ],
+      "formula": {
+        "label": "Paralel yük",
+        "expression": "1 / Ztotal = Σ(1 / Zi)",
+        "note": "Aynı nominal empedanslı iki kabin paralel bağlandığında eşdeğer empedans yarıya iner."
+      },
+      "worked_example": {
+        "scenario": "İki adet aynı nominal empedanslı sub kabin paralel bağlanacak.",
+        "answer": "Ztotal = Z/2; amplifikatörün minimum yük sınırı kontrol edilir.",
+        "steps": [
+          "Kabin etiketi ve üretici veri sayfasını doğrula.",
+          "Kablolama topolojisini ve toplam empedansı hesapla.",
+          "DSP preset/limit değerini üretici belgesine göre doğrula."
+        ]
+      },
+      "caution": "Amplifikatör çıkışı, hoparlör gücü veya limiter eşiği için evrensel watt/volt değeri yoktur. Üretici verisi olmadan bağlantı/preset önerisi uygulama.",
+      "pdf_file": "09_SPL_dB_3D_Gorsel_Atlasi.pdf",
+      "video_id": "pa_sistem_muhendisligi",
+      "tasks": [
+        {
+          "id": "speaker_crossover_amp_subarray_task_1",
+          "title": "Empedans senaryosu",
+          "scenario": "İki ve dört aynı nominal empedanslı kabinin seri/paralel yükünü hesapla.",
+          "deliverable": "Bağlantı şeması ve Z hesabı.",
+          "rubric": "Amplifikatör minimum yükünü ayrıca kontrol et."
+        },
+        {
+          "id": "speaker_crossover_amp_subarray_task_2",
+          "title": "Preset karşılaştırması",
+          "scenario": "Bir hoparlörün üretici crossover ve limiter preset parametrelerini dokümante et.",
+          "deliverable": "Model/preset/firmware referans tablosu.",
+          "rubric": "Başka modelin presetini kopyalama."
+        },
+        {
+          "id": "speaker_crossover_amp_subarray_task_3",
+          "title": "Sub-array saha planı",
+          "scenario": "Tekli, kardioid veya end-fire sub düzeni için geometri ve ölçüm planı oluştur.",
+          "deliverable": "Plan, ölçüm noktaları ve varsayım kaydı.",
+          "rubric": "Sonucu ölçüm yapmadan kesin yönlülük iddiası olarak sunma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "speaker_crossover_amp_subarray_q_1",
+          "prompt": "Aynı empedanslı iki kabin paralel bağlanınca toplam nominal empedans ne olur?",
+          "options": [
+            "İki katına çıkar",
+            "Yarısına iner",
+            "Değişmez"
+          ],
+          "answer_index": 1,
+          "explanation": "Paralel eşdeğer empedans, aynı değerli iki yükte yarıya iner."
+        },
+        {
+          "id": "speaker_crossover_amp_subarray_q_2",
+          "prompt": "Amplifikatör-hoparlör eşleştirmesinde ne tek başına yeterli değildir?",
+          "options": [
+            "Yalnızca watt değeri",
+            "Üretici güç, empedans, limiter ve preset verilerinin birlikte incelenmesi",
+            "Kabin model kodu"
+          ],
+          "answer_index": 1,
+          "explanation": "Watt değeri, güç tanımı ve sistem sınırları olmadan anlamlı değildir."
+        },
+        {
+          "id": "speaker_crossover_amp_subarray_q_3",
+          "prompt": "Sub-array sonucu neye bağlıdır?",
+          "options": [
+            "Yalnızca kabin adedine",
+            "Geometri, frekans, polarite, gecikme ve ölçüme",
+            "Kabin rengine"
+          ],
+          "answer_index": 1,
+          "explanation": "Sub dizilimi frekans ve yerleşime bağlı akustik etkileşim üretir."
+        }
+      ]
+    },
+    {
+      "id": "system_analyzer_transfer_tuning",
+      "title": "Sistem Analizörü, Transfer Function ve Tuning",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 29,
+      "track_id": "pa_system",
+      "objective": "RTA, Transfer Function, impulse response ve coherence verilerini referans/ölçüm kanalı doğrulamasıyla kullanarak sistem tuning iş akışı kur.",
+      "flow": [
+        "Referans/ölçüm girişi",
+        "Kalibrasyon ve delay",
+        "Transfer Function",
+        "Faz/coherence",
+        "EQ/delay kararı",
+        "Önce/sonra kayıt"
+      ],
+      "points": [
+        "Transfer Function sonucu referans ve ölçüm sinyallerinin doğru routing ve ortak saat/örnekleme koşuluna bağlıdır.",
+        "Coherence düşükse ölçüm sonucu güvenilir bir EQ kararı için yeterli olmayabilir.",
+        "Ölçüm mikrofonu, konum, hava/oda koşulları ve sistemin doğrusal çalışması yorumlamayı etkiler."
+      ],
+      "formula": {
+        "label": "Zaman ve mesafe",
+        "expression": "Δt = Δd / c",
+        "note": "Havada ses hızı koşullara bağlıdır; mesafe tahmini ölçümde başlangıç değeri olup doğrulanmalıdır."
+      },
+      "worked_example": {
+        "scenario": "PA referans ve ölçüm mikrofonu için TF ölçümü hazırlanıyor.",
+        "answer": "Önce giriş routing, delay ve coherence doğrulanır; EQ son adımdır.",
+        "steps": [
+          "Referans ve ölçüm kanallarını ayrı fiziksel girişlere bağla.",
+          "Loopback/impulse ile sistem gecikmesini bul ve ölçüm aralığını ayarla.",
+          "Coherence ve phase verisini incele, tek noktaya göre aşırı EQ yapma."
+        ]
+      },
+      "caution": "Sentetik TF testi saha transfer fonksiyonunu kanıtlamaz. Tek noktadaki eğriyi tüm dinleme alanına genelleme; yüksek SPL ölçümlerinde işitme koruması uygula.",
+      "pdf_file": "08_SPL_Alan_RTA_Teknik_Uygulama_Eki.pdf",
+      "video_id": "sistem_tasarimi",
+      "tasks": [
+        {
+          "id": "system_analyzer_transfer_tuning_task_1",
+          "title": "İki kanallı ölçüm routing'i",
+          "scenario": "CH0 referans ve CH1 ölçüm girişi için gerçek ses kartı routing şeması hazırla.",
+          "deliverable": "Giriş/çıkış ve clock şeması.",
+          "rubric": "Aynı kanalın iki kez seçilmediğini doğrula."
+        },
+        {
+          "id": "system_analyzer_transfer_tuning_task_2",
+          "title": "Coherence değerlendirmesi",
+          "scenario": "Farklı ölçüm koşullarında coherence düşüşünün olası nedenlerini kaydet.",
+          "deliverable": "Ölçüm ekranı ve teşhis listesi.",
+          "rubric": "Düşük coherence durumunda EQ kararı verme."
+        },
+        {
+          "id": "system_analyzer_transfer_tuning_task_3",
+          "title": "Önce/sonra tuning raporu",
+          "scenario": "Bir sistemin aynı konumlarda önce/sonra ölçümünü karşılaştır.",
+          "deliverable": "TF, phase, coherence ve ayar kayıtları.",
+          "rubric": "Mikrofon konumu ve gain değişimini kayıt altına al."
+        }
+      ],
+      "questions": [
+        {
+          "id": "system_analyzer_transfer_tuning_q_1",
+          "prompt": "Transfer Function ölçümünde referans kanalı ne sağlar?",
+          "options": [
+            "Sadece mikrofon beslemesi",
+            "Sistemi besleyen referans sinyalini ölçümle karşılaştırma olanağı",
+            "Hoparlör empedansını otomatik ölçme"
+          ],
+          "answer_index": 1,
+          "explanation": "TF, referans ve ölçüm sinyali arasındaki frekans tepkisini değerlendirir."
+        },
+        {
+          "id": "system_analyzer_transfer_tuning_q_2",
+          "prompt": "Coherence düşükken doğru yaklaşım hangisidir?",
+          "options": [
+            "Her tepeye EQ uygulamak",
+            "Routing, gürültü, timing ve ölçüm koşullarını kontrol etmek",
+            "Ölçümü kesin kabul etmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Düşük coherence ölçüm kararlılığını azaltır."
+        },
+        {
+          "id": "system_analyzer_transfer_tuning_q_3",
+          "prompt": "Tuning öncesi hangi veri doğrulanmalıdır?",
+          "options": [
+            "Sadece RTA eğrisi",
+            "Giriş routing, referans, ölçüm mikrofonu ve delay",
+            "Sadece master fader"
+          ],
+          "answer_index": 1,
+          "explanation": "Ölçüm zinciri doğrulanmadan eğri yorumlanamaz."
+        }
+      ]
+    },
+    {
+      "id": "line_array_rigging_safety",
+      "title": "Line Array Kurulumu ve Rigging Güvenliği",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 30,
+      "track_id": "pa_system",
+      "objective": "Line array planlama ve kaldırma sürecini üretici mekanik verileri, ağırlık, açı, bağlantı ve yetkili rigging prosedürüyle değerlendir.",
+      "flow": [
+        "Kabin/aksesuar listesi",
+        "Mekanik veri",
+        "Askı noktaları",
+        "Yetkili plan/onay",
+        "Kaldırma alanı güvenliği",
+        "Görsel kontrol"
+      ],
+      "points": [
+        "Array frame, bumper, pin ve kabin kombinasyonu yalnız üretici onaylı konfigürasyonla kullanılmalıdır.",
+        "WLL/SWL ve yük hesapları, kaldırma donanımı ve yapı ankrajı için yetkin rigging personeli tarafından doğrulanır.",
+        "Kaldırma sırasında yük altındaki alan boş tutulur; yetkisiz kişiler yükün altına girmez."
+      ],
+      "formula": {
+        "label": "Mekanik yük dosyası",
+        "expression": "Toplam yük = kabin + frame + aksesuar + kablo payı",
+        "note": "Bu basit toplam, dinamik yük, açı, ankraj kapasitesi veya yapısal uygunluk hesabı yerine geçmez."
+      },
+      "worked_example": {
+        "scenario": "8 kabinli array için üretici yazılımında konfigürasyon hazırlanıyor.",
+        "answer": "Kabin/frame ağırlıkları ve onaylı açı değerleri üretici konfigüratöründe doğrulanır.",
+        "steps": [
+          "Tam model ve aksesuar listesini kaydet.",
+          "Üretici yazılımından splay/angle ve yük raporunu üret.",
+          "Yetkili rigging sorumlusuna ve mekân yapı yetkilisine onaylat."
+        ]
+      },
+      "caution": "Bu modül kaldırma sertifikası vermez. Kaldırma, askı, ankraj ve yük altında çalışma yalnız yetkin ve yetkili personel tarafından yürütülür.",
+      "pdf_file": "09_SPL_dB_3D_Gorsel_Atlasi.pdf",
+      "video_id": "pa_sistem_muhendisligi",
+      "tasks": [
+        {
+          "id": "line_array_rigging_safety_task_1",
+          "title": "Kabin/aksesuar envanteri",
+          "scenario": "Belirli bir array modelinin kabin, frame, pin ve aksesuar listesini çıkar.",
+          "deliverable": "Model/part number/ağırlık tablosu.",
+          "rubric": "Sadece üretici belgesindeki verileri kullan."
+        },
+        {
+          "id": "line_array_rigging_safety_task_2",
+          "title": "Üretici konfigüratörü",
+          "scenario": "Üretici yazılımında örnek array konfigürasyonunu oluşturup raporu dışa aktar.",
+          "deliverable": "Konfigürasyon raporu.",
+          "rubric": "Model dışı aksesuar veya pin kullanma."
+        },
+        {
+          "id": "line_array_rigging_safety_task_3",
+          "title": "Kaldırma alanı kontrolü",
+          "scenario": "Kaldırma öncesi güvenlik alanı, iletişim ve durdurma işaretlerini belgeleyen kontrol listesi hazırla.",
+          "deliverable": "Yetkili ekipçe onaylanacak checklist.",
+          "rubric": "Fiziksel kaldırma işlemini öğrenciye yaptırma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "line_array_rigging_safety_q_1",
+          "prompt": "Array mekanik konfigürasyonu hangi kaynağa dayanmalıdır?",
+          "options": [
+            "Başka marka array'in açısına",
+            "Tam modelin üretici onaylı mekanik verisine",
+            "Kabin sayısına göre tahmine"
+          ],
+          "answer_index": 1,
+          "explanation": "Rigging kapasitesi model ve konfigürasyona özgüdür."
+        },
+        {
+          "id": "line_array_rigging_safety_q_2",
+          "prompt": "WLL/SWL doğrulamasını kim yapmalıdır?",
+          "options": [
+            "Her kullanıcı tek başına",
+            "Yetkin rigging personeli ve ilgili yapı yetkilileri",
+            "Yalnız FOH mühendisi"
+          ],
+          "answer_index": 1,
+          "explanation": "Yük ve ankraj güvenliği uzmanlık ve yetki gerektirir."
+        },
+        {
+          "id": "line_array_rigging_safety_q_3",
+          "prompt": "Array kaldırılırken alan nasıl yönetilir?",
+          "options": [
+            "Yük altında personel bekleyebilir",
+            "Yük altı alan boşaltılır ve erişim kontrol edilir",
+            "Sadece ses kapatılır"
+          ],
+          "answer_index": 1,
+          "explanation": "Askıdaki yükün altında bulunmak ciddi yaralanma riski taşır."
+        }
+      ]
+    },
+    {
+      "id": "fixed_install_70v_100v",
+      "title": "Sabit Tesisat ve 70/100 V Hat Sistemleri",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 31,
+      "track_id": "pa_system",
+      "objective": "Dağıtılmış ses tesisatında hat trafosu tap toplamı, amplifikatör kapasitesi, kablo kaybı ve bölge routing'ini projelendir.",
+      "flow": [
+        "Mekân zonları",
+        "Hoparlör/tap seçimi",
+        "Toplam hat yükü",
+        "Amplifikatör payı",
+        "Kablo/hat kaybı",
+        "Devreye alma"
+      ],
+      "points": [
+        "70/100 V sistemlerinde hoparlör trafosu tap değerleri toplamı amplifikatörün sürekli güç kapasitesi ve tasarım payıyla karşılaştırılır.",
+        "Hat üzerinde kablo kaybı, mesafe, kesit ve bağlantı kalitesi dikkate alınır.",
+        "Yangın tahliye ve acil anons sistemleri ayrı mevzuat, sertifikasyon ve yetkili tasarım ister."
+      ],
+      "formula": {
+        "label": "Hat yükü",
+        "expression": "Ptotal = Σ Ptap",
+        "note": "Bu toplam tasarımın bir parçasıdır; amplifikatör headroom, kablo kaybı ve acil anons standardını tek başına çözmez."
+      },
+      "worked_example": {
+        "scenario": "12 hoparlörün her biri 10 W tap değerinde.",
+        "answer": "Toplam tap gücü 120 W; amplifikatör seçimi tasarım payı ve hat kaybıyla doğrulanır.",
+        "steps": [
+          "Hoparlör tap değerlerini topla.",
+          "Hat uzunluğu ve kablo kesitini hesap tablosunda değerlendir.",
+          "Amplifikatörün 70/100 V çıkış kapasitesi ve korumasını kontrol et."
+        ]
+      },
+      "caution": "Acil anons/yangın alarm entegrasyonu için genel eğitim hesabı yeterli değildir. Yerel mevzuata uygun yetkili projelendirme ve onay gerekir.",
+      "pdf_file": "04_Dijital_Ses_Mikseri_Ogrenci_Calisma_Kitabi.pdf",
+      "video_id": "sistem_tasarimi",
+      "tasks": [
+        {
+          "id": "fixed_install_70v_100v_task_1",
+          "title": "Tap yükü hesabı",
+          "scenario": "Farklı tap değerlerine sahip 12 hoparlör için toplam hat gücünü hesapla.",
+          "deliverable": "Hoparlör zon ve tap tablosu.",
+          "rubric": "Kullanılan her tap değerini cihaz dokümanından doğrula."
+        },
+        {
+          "id": "fixed_install_70v_100v_task_2",
+          "title": "Zon planı",
+          "scenario": "Bir mekânı ses zonlarına ayır, her zonun hoparlör ve güç gereksinimini çiz.",
+          "deliverable": "Kat planı üzerine zon şeması.",
+          "rubric": "Acil anons zonlarını sıradan müzik zonuyla eş tutma."
+        },
+        {
+          "id": "fixed_install_70v_100v_task_3",
+          "title": "Hat kaybı kontrolü",
+          "scenario": "Bir hat uzunluğu/kablo kesiti senaryosunda kayıp varsayımlarını tabloya dök.",
+          "deliverable": "Hesap ve belirsizlik notu.",
+          "rubric": "Üretici ve elektrik tesisatı gerekliliklerini ayrıca doğrula."
+        }
+      ],
+      "questions": [
+        {
+          "id": "fixed_install_70v_100v_q_1",
+          "prompt": "70/100 V sisteminde tap değerlerinin toplamı neyi verir?",
+          "options": [
+            "Her hoparlörün SPL değerini",
+            "Hat üzerindeki nominal toplam güç yükünü",
+            "Amplifikatörün gerçek çıkış gerilimini"
+          ],
+          "answer_index": 1,
+          "explanation": "Tap güçleri toplamı temel yük hesabıdır."
+        },
+        {
+          "id": "fixed_install_70v_100v_q_2",
+          "prompt": "Acil anons tesisatı için hangi yaklaşım doğrudur?",
+          "options": [
+            "Normal fon müziği hattıyla aynı saymak",
+            "İlgili mevzuat ve yetkili projelendirme/onay şartlarını uygulamak",
+            "Sadece daha güçlü amplifikatör seçmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Acil anons sistemleri özel güvenlik ve uygunluk gerektirir."
+        },
+        {
+          "id": "fixed_install_70v_100v_q_3",
+          "prompt": "Kablo kaybını etkileyen etkenler nelerdir?",
+          "options": [
+            "Yalnız hoparlör rengi",
+            "Hat uzunluğu, iletken kesiti ve yük akımı",
+            "Yalnız kaynak müziği"
+          ],
+          "answer_index": 1,
+          "explanation": "Hat empedansı ve direnç kaybı bu parametrelerle ilişkilidir."
+        }
+      ]
+    },
+    {
+      "id": "live_multitrack_pro_tools",
+      "title": "Canlı Çok Kanallı Kayıt ve Pro Tools",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 32,
+      "track_id": "studio_post",
+      "objective": "Canlı konsol kayıt çıkışlarını, DAW session yapılandırmasını, clock/sample rate, kanal etiketleme ve güvenli kayıt/backup iş akışını kur.",
+      "flow": [
+        "Konsol direct out",
+        "USB/Dante/MADI yönü",
+        "DAW I/O",
+        "Session/track map",
+        "Kayıt ve backup",
+        "Teslim QC"
+      ],
+      "points": [
+        "Kanal sayısı ve bağlantı tipi konsol, kart, sürücü ve protokol kapasitesiyle sınırlıdır.",
+        "Clock master ve sample rate uyuşmazlığı click/pop veya kayıt sorunlarına neden olabilir.",
+        "Canlı kayıt için ayrı disk/ikinci kopya, doğru dosya isimleri ve başlangıç/bitiş kontrolü gerekir."
+      ],
+      "formula": {
+        "label": "Kayıt veri hızı",
+        "expression": "Bytes/s ≈ sample rate × bit depth/8 × channel count",
+        "note": "Dosya boyutu süreyle artar; kanal sayısı ve format disk planını etkiler."
+      },
+      "worked_example": {
+        "scenario": "48 kHz/24-bit/32 kanal kayıt oturumu hazırlanıyor.",
+        "answer": "Teorik PCM veri hızı = 48.000 × 3 × 32 byte/s ≈ 4,608 MB/s (ondalık).",
+        "steps": [
+          "DAW I/O ve konsol output patch'i eşleştir.",
+          "Clock master ve sample rate'i belirleyip test kaydı al.",
+          "Tüm kanalları kaydet, dosyayı yeniden aç ve iki ayrı yedek oluştur."
+        ]
+      },
+      "caution": "Kanal kapasitesi her mikserde ve arayüz modunda farklıdır. Lisans, sürücü, sample rate ve protokol sınırları cihaz kılavuzundan doğrulanır.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "live_multitrack_pro_tools_task_1",
+          "title": "Input map",
+          "scenario": "32 kanal için konsol çıkışından DAW track'ine eşleme tablosu oluştur.",
+          "deliverable": "Kanal adı, kaynak, çıkış, DAW track tablosu.",
+          "rubric": "Kopya/atlanan kanalları test sinyaliyle kontrol et."
+        },
+        {
+          "id": "live_multitrack_pro_tools_task_2",
+          "title": "Clock ve kayıt testi",
+          "scenario": "Session sample rate, interface clock source ve kayıt diskini doğrulayan test planı hazırla.",
+          "deliverable": "Test kayıt dosyası ve ayar ekranı.",
+          "rubric": "Clock lock ve sample rate uyuşmazlığını kaydet."
+        },
+        {
+          "id": "live_multitrack_pro_tools_task_3",
+          "title": "Kayıt arşivi",
+          "scenario": "Bir prova kaydını ham kaynak, session ve teslim kopyası olarak paketle.",
+          "deliverable": "Klasör yapısı, checksum ve yedek tutanağı.",
+          "rubric": "Tek kopyayı asıl arşiv kabul etme."
+        }
+      ],
+      "questions": [
+        {
+          "id": "live_multitrack_pro_tools_q_1",
+          "prompt": "Çok kanallı kayıt öncesi ilk doğrulama hangisidir?",
+          "options": [
+            "Sadece DAW tema rengi",
+            "Konsol patch, I/O kapasitesi, clock ve sample rate",
+            "Yalnız master fader"
+          ],
+          "answer_index": 1,
+          "explanation": "Bu kontroller kayıt zincirinin çalışmasını belirler."
+        },
+        {
+          "id": "live_multitrack_pro_tools_q_2",
+          "prompt": "Clock uyuşmazlığının olası belirtisi nedir?",
+          "options": [
+            "Daha geniş stereo görüntü",
+            "Click/pop veya senkron sorunları",
+            "Otomatik EQ düzeltmesi"
+          ],
+          "answer_index": 1,
+          "explanation": "Dijital cihazların örnekleme saatleri uyumlu olmalıdır."
+        },
+        {
+          "id": "live_multitrack_pro_tools_q_3",
+          "prompt": "Canlı kayıt yedeklemesinde güvenli yaklaşım nedir?",
+          "options": [
+            "Tek session kopyası",
+            "İki ayrı fiziksel ortamda doğrulanmış kopya",
+            "Kaydı kapatmadan dosyayı silmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Canlı kayıt geri alınamaz olabilir; ayrı doğrulanmış kopya gerekir."
+        }
+      ]
+    },
+    {
+      "id": "live_playback_click_cues",
+      "title": "Canlı Playback, Click ve Cue Sistemleri",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 33,
+      "track_id": "live_sound",
+      "objective": "Playback bilgisayarını, yedek sistemi, click/cue routing ve sahne iletişimini FOH/monitör ihtiyaçlarına göre güvenli planla.",
+      "flow": [
+        "Playback session",
+        "Output map",
+        "Click/cue bus",
+        "FOH/stage split",
+        "Redundancy",
+        "Line-check ve show"
+      ],
+      "points": [
+        "Click genellikle yalnız müzisyen/IEM yoluna yönlendirilir; FOH program miksine yanlışlıkla gönderilmemelidir.",
+        "Playback ve yedek sistem arasında senkron, dosya sürümü ve geçiş prosedürü test edilmelidir.",
+        "Cue, LTC/MTC veya MIDI tetik gereksinimleri kullanılan yazılım ve cihazla doğrulanır."
+      ],
+      "formula": {
+        "label": "Playback çıkış haritası",
+        "expression": "Output = program L/R + stems + click + cue",
+        "note": "Fiziksel kanal sayısı ve interface routing tasarıma göre değişir."
+      },
+      "worked_example": {
+        "scenario": "Stereo program, dört stem, click ve cue çıkışları hazırlanıyor.",
+        "answer": "FOH program yolları ile IEM click/cue yolları ayrılır.",
+        "steps": [
+          "DAW session track/bus yapısını çıkar.",
+          "Interface fiziksel çıkışlarını FOH ve monitör patch'ine eşleştir.",
+          "Ana ve yedek playback arasında aynı dosya/sürümle geçiş provası yap."
+        ]
+      },
+      "caution": "Click'in FOH veya yayın miksine sızması ciddi operasyon hatasıdır. Yüksek sesli testleri sahne boşken ve seviye kontrolüyle yap.",
+      "pdf_file": "Stageplot_Teknik_Rider_Input_Patch.pdf",
+      "video_id": "etkinlik_sahne",
+      "tasks": [
+        {
+          "id": "live_playback_click_cues_task_1",
+          "title": "Output list",
+          "scenario": "Playback için tüm stem, click ve cue kanallarını patch list'e dök.",
+          "deliverable": "Output, fiziksel port, konsol input tablosu.",
+          "rubric": "Click/cue için ayrı ve etiketli yol tanımla."
+        },
+        {
+          "id": "live_playback_click_cues_task_2",
+          "title": "Yedek geçiş provası",
+          "scenario": "Ana sistem kesildiğinde yedek playback'e geçişin adımlarını prova planı olarak yaz.",
+          "deliverable": "Zaman çizelgesi ve kontrol listesi.",
+          "rubric": "Senkron ve başlangıç noktası farkını test et."
+        },
+        {
+          "id": "live_playback_click_cues_task_3",
+          "title": "Click sızıntısı testi",
+          "scenario": "FOH, monitör ve kayıt bus'larında click'in bulunduğunu/olmadığını doğrula.",
+          "deliverable": "Bus izolasyon test raporu.",
+          "rubric": "FOH ana miksinde click olmadığını sesle doğrula."
+        }
+      ],
+      "questions": [
+        {
+          "id": "live_playback_click_cues_q_1",
+          "prompt": "Click sinyali temel olarak nereye yönlendirilmelidir?",
+          "options": [
+            "FOH ana miksine",
+            "Müzisyen/IEM için ayrılmış monitör yoluna",
+            "Her zaman sub bus'a"
+          ],
+          "answer_index": 1,
+          "explanation": "Click sızması program miksini bozabilir."
+        },
+        {
+          "id": "live_playback_click_cues_q_2",
+          "prompt": "Yedek playback sistemi neyi paylaşmalıdır?",
+          "options": [
+            "Farklı dosya ve farklı başlangıç",
+            "Aynı doğrulanmış session/sürüm ve geçiş prosedürü",
+            "Sadece farklı bilgisayar markası"
+          ],
+          "answer_index": 1,
+          "explanation": "Dosya ve senkron tutarlılığı güvenilir geçiş için önemlidir."
+        },
+        {
+          "id": "live_playback_click_cues_q_3",
+          "prompt": "Cue/trigger işlevi hangi kaynağa göre planlanır?",
+          "options": [
+            "Sadece sahne ışığı rengine",
+            "Kullanılan DAW, kontrol protokolü ve cihaz uyumluluğuna",
+            "Sadece hoparlör watt değerine"
+          ],
+          "answer_index": 1,
+          "explanation": "MIDI/LTC/MTC desteği cihaz ve yazılıma bağlıdır."
+        }
+      ]
+    },
+    {
+      "id": "backline_instrument_care",
+      "title": "Backline Kurulumu ve Enstrüman Bakımı",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 34,
+      "track_id": "maintenance",
+      "objective": "Enstrüman, amfi, pedalboard, DI ve sahne bağlantılarını doğru seviye, empedans, gürültü ve güvenli yerleşimle yönet.",
+      "flow": [
+        "Input/rider",
+        "Backline yerleşimi",
+        "Güç/ground",
+        "DI/mikrofon",
+        "Line-check",
+        "Değişim ve arşiv"
+      ],
+      "points": [
+        "Enstrüman çıkışları ve amfi speaker çıkışları aynı seviyede değildir; speaker output mikser girişine bağlanmaz.",
+        "DI kutusu, pad, ground lift ve thru bağlantıları cihazın üretici talimatına göre kullanılır.",
+        "Amfi hava akışı, kablo gerilimi ve sahne zemini güvenli yerleşim kriteridir."
+      ],
+      "formula": {
+        "label": "Seviye uyumu",
+        "expression": "Instrument/line/speaker level ayrımı",
+        "note": "Seviye ve empedans uyuşmazlığını yalnız konektör tipi belirlemez."
+      },
+      "worked_example": {
+        "scenario": "Bas gitar amfisi ve DI ile FOH bağlantısı kuruluyor.",
+        "answer": "DI XLR çıkışı FOH'a; thru/link enstrüman veya amfi girişine gider.",
+        "steps": [
+          "Rider ve cihaz modelini doğrula.",
+          "DI pad/ground lift gereksinimini test ederek belirle.",
+          "Amfi speaker çıkışını asla DI veya line input'a bağlama."
+        ]
+      },
+      "caution": "Amfi içinde elektriksel onarım veya şebeke müdahalesi yalnız yetkili teknisyen işidir. Ground lift koruma topraklamasını sökmek için kullanılmaz.",
+      "pdf_file": "02_Canli_Ses_Live_Sound_Ogrenci_Dersleri.pdf",
+      "video_id": "elektronik_servis",
+      "tasks": [
+        {
+          "id": "backline_instrument_care_task_1",
+          "title": "Backline patch planı",
+          "scenario": "Gitar, bas, klavye, amfi, pedalboard ve DI için sahne patch listesi oluştur.",
+          "deliverable": "Input list ve stageplot.",
+          "rubric": "Mono/stereo ve DI/thru yolunu açık yaz."
+        },
+        {
+          "id": "backline_instrument_care_task_2",
+          "title": "DI A/B testi",
+          "scenario": "Aktif/pasif DI ve pad davranışını uygun kaynakla karşılaştır.",
+          "deliverable": "Seviye ve gürültü notu.",
+          "rubric": "Speaker çıkışını DI girişine bağlama."
+        },
+        {
+          "id": "backline_instrument_care_task_3",
+          "title": "Sahne değişim kontrolü",
+          "scenario": "İki grup arasında backline değişimi için etiketleme ve kablo toplama prosedürü yaz.",
+          "deliverable": "Changeover checklist.",
+          "rubric": "Güç ve kablo geçişlerinde takılma riskini kontrol et."
+        }
+      ],
+      "questions": [
+        {
+          "id": "backline_instrument_care_q_1",
+          "prompt": "Amfi speaker output hangi girişe doğrudan bağlanmamalıdır?",
+          "options": [
+            "Uygun hoparlör kabinine",
+            "Mikser mic/line input veya standart DI girişine",
+            "Üretici onaylı uygun attenuator'a"
+          ],
+          "answer_index": 1,
+          "explanation": "Speaker level çıkış çok daha yüksek güç/gerilim taşır."
+        },
+        {
+          "id": "backline_instrument_care_q_2",
+          "prompt": "Ground lift ne amaçla kullanılabilir?",
+          "options": [
+            "Koruma topraklamasını sökmek için",
+            "Uygun ses bağlantısındaki ground loop'u üretici talimatına göre yönetmek için",
+            "Hoparlör empedansını düşürmek için"
+          ],
+          "answer_index": 1,
+          "explanation": "Ground lift koruma iletkenini kesme yöntemi değildir."
+        },
+        {
+          "id": "backline_instrument_care_q_3",
+          "prompt": "Backline patch list neyi netleştirir?",
+          "options": [
+            "Yalnız grup adını",
+            "Kaynak, DI/mikrofon, kanal ve sahne konumunu",
+            "Sadece sahne ışığını"
+          ],
+          "answer_index": 1,
+          "explanation": "Patch list değişim ve arıza riskini azaltır."
+        }
+      ]
+    },
+    {
+      "id": "tour_production_budget",
+      "title": "Tur Prodüksiyonu, Bütçe ve Müzik Sektörü",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 35,
+      "track_id": "live_sound",
+      "objective": "Tur/etkinlik prodüksiyonunda teknik rider, ekip, ekipman, lojistik, bütçe, risk ve teslim planını oluştur.",
+      "flow": [
+        "Teknik gereksinim",
+        "Ekip/ekipman",
+        "Lojistik",
+        "Maliyet ve teklif",
+        "Risk planı",
+        "Show closeout"
+      ],
+      "points": [
+        "Teklif kalemleri işçilik, ekipman, nakliye, konaklama, sigorta, vergi ve yedek/arıza payını ayrı göstermelidir.",
+        "Teknik rider, venue şartları ve sanatçı ihtiyaçları arasında değişiklik yönetimi yapılır.",
+        "Bütçe tahmini ile kesin tedarikçi teklifi ayrılmalı; para birimi, tarih ve vergi varsayımı yazılmalıdır."
+      ],
+      "formula": {
+        "label": "Proje maliyet modeli",
+        "expression": "Toplam = sabit gider + değişken gider + risk payı + vergi",
+        "note": "Yüzde risk payı ancak proje ve sözleşme koşullarına göre belirlenir."
+      },
+      "worked_example": {
+        "scenario": "Bir günlük konser için sistem, ekip ve taşıma teklifi hazırlanıyor.",
+        "answer": "Ekipman/işçilik/nakliye gibi kalemler ayrılır; teklif geçerlilik ve kapsam sınırı belirtilir.",
+        "steps": [
+          "Rider ve venue teknik bilgilerini topla.",
+          "İş gücü, ekipman ve lojistik maliyetlerini ayrı satırla.",
+          "Kapsam dışı, iptal ve ek mesai şartlarını yaz."
+        ]
+      },
+      "caution": "Vergi, iş hukuku, sigorta, telif ve sözleşme hükümleri ülke/iş modeline göre değişir; mali müşavir ve hukuk danışmanıyla doğrulanmalıdır.",
+      "pdf_file": "Stageplot_Teknik_Rider_Input_Patch.pdf",
+      "video_id": "etkinlik_sahne",
+      "tasks": [
+        {
+          "id": "tour_production_budget_task_1",
+          "title": "Tur bütçesi",
+          "scenario": "Üç günlük mini tur için ekip, araç, konaklama, ekipman ve sarf bütçesi çıkar.",
+          "deliverable": "Kalemli bütçe ve varsayım listesi.",
+          "rubric": "Tahmin, teklif ve kesinleşen harcamayı ayrı tut."
+        },
+        {
+          "id": "tour_production_budget_task_2",
+          "title": "Teknik rider eşleştirme",
+          "scenario": "Venue rider'ı sanatçı input list ve stageplot ile karşılaştır.",
+          "deliverable": "Eksik/uyumsuzluk raporu.",
+          "rubric": "Belirsiz teknik talepleri yazılı teyit et."
+        },
+        {
+          "id": "tour_production_budget_task_3",
+          "title": "Show closeout",
+          "scenario": "Etkinlik sonu ekipman, mesai, hasar ve maliyet kapanış formu hazırla.",
+          "deliverable": "Kapanış ve varyans raporu.",
+          "rubric": "Gerçekleşmeyen harcamayı gerçekleşmiş gösterme."
+        }
+      ],
+      "questions": [
+        {
+          "id": "tour_production_budget_q_1",
+          "prompt": "Tur bütçesinde doğru yaklaşım hangisidir?",
+          "options": [
+            "Tüm giderleri tek toplam yazmak",
+            "İşçilik, ekipman, nakliye, vergi ve risk kalemlerini ayırmak",
+            "Yalnız hoparlör kirası yazmak"
+          ],
+          "answer_index": 1,
+          "explanation": "Kalem bazlı bütçe teklif ve kapanışı denetlenebilir kılar."
+        },
+        {
+          "id": "tour_production_budget_q_2",
+          "prompt": "Teknik rider farklılığı nasıl yönetilir?",
+          "options": [
+            "Show günü sözlü çözüme bırakılır",
+            "Yazılı değişiklik ve yetkili onayla eşleştirilir",
+            "Önemsenmez"
+          ],
+          "answer_index": 1,
+          "explanation": "Rider değişiklikleri maliyet ve güvenlik etkisi doğurabilir."
+        },
+        {
+          "id": "tour_production_budget_q_3",
+          "prompt": "Bütçe raporunda tahmin ve teklif nasıl ele alınır?",
+          "options": [
+            "Aynı kabul edilir",
+            "Kaynak ve tarih bilgisiyle ayrı gösterilir",
+            "Sadece yuvarlanır"
+          ],
+          "answer_index": 1,
+          "explanation": "Tedarikçi teklifi ile iç tahmin aynı güven düzeyinde değildir."
+        }
+      ]
+    },
+    {
+      "id": "critical_listening_reference_mix",
+      "title": "Critical Listening ve Referans Miks Analizi",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 36,
+      "track_id": "mix_mastering",
+      "objective": "Seviye eşlenmiş referans dinleme, tonal denge, dinamik, stereo, transient ve çeviri (translation) sorunlarını sistematik değerlendir.",
+      "flow": [
+        "Referans seçimi",
+        "Loudness eşleme",
+        "Kritik dinleme",
+        "Bölüm notu",
+        "A/B ve mono",
+        "Karar kaydı"
+      ],
+      "points": [
+        "Referanslar aynı playback loudness seviyesine yaklaştırılmadan yapılan A/B karşılaştırması yanlı olabilir.",
+        "Dinleme odası, hoparlör yerleşimi ve dinleme seviyesi kararları etkiler.",
+        "Spektrum analizörü dinleme yargısını destekler; miks kalitesi için tek başına puan vermez."
+      ],
+      "formula": {
+        "label": "Seviye eşleme",
+        "expression": "ΔL = Lref − Lmix",
+        "note": "Karşılaştırma aynı ölçüm türü ve aynı zaman aralığıyla yapılmalıdır."
+      },
+      "worked_example": {
+        "scenario": "Bir vokal miks iki ticari referansla karşılaştırılıyor.",
+        "answer": "Önce playback seviyeleri eşlenir; sonra aynı bölüm tonal ve dinamik olarak dinlenir.",
+        "steps": [
+          "Aynı bölümden kısa loop belirle.",
+          "Referans ve miks seviyelerini eşle.",
+          "Ton, low-end, vokal netliği, transient ve stereo notlarını ayrı yaz."
+        ]
+      },
+      "caution": "Ticari referans sesin haklarını ve lisansını gözet; referansı yeniden dağıtma. Farklı mastering loudness'larını ham seviye farkı gibi yorumlama.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "critical_listening_reference_mix_task_1",
+          "title": "Referans kartı",
+          "scenario": "Üç referans parça için miks kriterleri ve dinleme seviyesi notu hazırla.",
+          "deliverable": "Referans/ölçüm/yorum tablosu.",
+          "rubric": "Seviye eşleme olmadan kesin kıyas yapma."
+        },
+        {
+          "id": "critical_listening_reference_mix_task_2",
+          "title": "Kritik dinleme",
+          "scenario": "Aynı miks bölümünde vokal, low-end, transient ve stereo alanını dinleyerek notlandır.",
+          "deliverable": "Zaman damgalı gözlem notları.",
+          "rubric": "Ölçüm ve öznel dinleme notlarını ayrı tut."
+        },
+        {
+          "id": "critical_listening_reference_mix_task_3",
+          "title": "Translation testi",
+          "scenario": "Miksi kulaklık, nearfield ve mono playback senaryolarında karşılaştır.",
+          "deliverable": "Cihaz bazlı sorun listesi.",
+          "rubric": "Her cihazda farklı akustik koşulu dikkate al."
+        }
+      ],
+      "questions": [
+        {
+          "id": "critical_listening_reference_mix_q_1",
+          "prompt": "Referans A/B öncesi temel işlem nedir?",
+          "options": [
+            "Referansı daha yüksek çalmak",
+            "Loudness seviyelerini eşlemek",
+            "EQ grafiğini gizlemek"
+          ],
+          "answer_index": 1,
+          "explanation": "Seviye farkı, daha yüksek olanı daha iyi algılatabilir."
+        },
+        {
+          "id": "critical_listening_reference_mix_q_2",
+          "prompt": "Spektrum analizörü neyin yerine geçmez?",
+          "options": [
+            "Frekans görselleştirmesinin",
+            "Kritik dinlemenin",
+            "FFT hesaplamasının"
+          ],
+          "answer_index": 1,
+          "explanation": "Spektrum aracı, işitsel değerlendirmeyi ortadan kaldırmaz."
+        },
+        {
+          "id": "critical_listening_reference_mix_q_3",
+          "prompt": "Mono kontrolü neyi ortaya çıkarabilir?",
+          "options": [
+            "Yalnız reverb süresini",
+            "Faz/korrelasyon kaynaklı kayıpları ve merkez dengesini",
+            "Sample rate'i"
+          ],
+          "answer_index": 1,
+          "explanation": "Mono uyumu translation kontrolünün önemli parçasıdır."
+        }
+      ]
+    },
+    {
+      "id": "stereo_miking_placement",
+      "title": "Stereo Mikrofonlama ve Mikrofon Yerleşimi",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 37,
+      "track_id": "studio_post",
+      "objective": "XY, ORTF, AB ve Mid-Side gibi stereo mikrofon tekniklerinin geometri, polar pattern, zaman farkı ve mono uyumunu karşılaştır.",
+      "flow": [
+        "Kaynak/oda",
+        "Mikrofon çifti",
+        "Geometri/açı",
+        "Gain eşleme",
+        "Stereo kayıt",
+        "Mono kontrol"
+      ],
+      "points": [
+        "XY yakın kapsüllü coincident yerleşim zaman farkını azaltır; stereo görüntü seviye/polar pattern farkıyla oluşur.",
+        "AB spaced pair zaman farklarını artırır ve mono uyumunda comb filtering riski doğurabilir.",
+        "ORTF gibi tekniklerde kapsül aralığı ve açı standardı kullanılan mikrofonların polar pattern'iyle birlikte değerlendirilir."
+      ],
+      "formula": {
+        "label": "Stereo geometri",
+        "expression": "Δt ≈ Δd / c",
+        "note": "Mikrofonlar arası yol farkı, sinyallerin geliş zamanını etkiler."
+      },
+      "worked_example": {
+        "scenario": "Akustik gitar için stereo çift kuruluyor.",
+        "answer": "Kaynak ve oda şartına göre ORTF/XY denenir; mono kontrolüyle en uygun yerleşim seçilir.",
+        "steps": [
+          "Kapsül yönü ve polar pattern'i doğrula.",
+          "Seviyeleri eşleyerek iki yerleşimi kaydet.",
+          "Stereo genişlik, merkez ve mono uyumunu karşılaştır."
+        ]
+      },
+      "caution": "Mikrofon mesafesi ve açıları evrensel reçete değildir. Oda, kaynak boyutu ve polar pattern nedeniyle kayıt dinlenerek karar verilmelidir.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "mikrofon_sinyal_zinciri",
+      "tasks": [
+        {
+          "id": "stereo_miking_placement_task_1",
+          "title": "XY/ORTF karşılaştırması",
+          "scenario": "Aynı kaynağı iki stereo teknikle aynı gain ve konum koşullarında kaydet.",
+          "deliverable": "İki kayıt ve mono karşılaştırma notu.",
+          "rubric": "Seviye eşleyerek dinle."
+        },
+        {
+          "id": "stereo_miking_placement_task_2",
+          "title": "AB zaman farkı",
+          "scenario": "Spaced pair kayıtlarında mono toplamın nasıl değiştiğini gözlemle.",
+          "deliverable": "Waveform/phase ve dinleme notu.",
+          "rubric": "Faz iptalini sadece polarite tersliği olarak açıklama."
+        },
+        {
+          "id": "stereo_miking_placement_task_3",
+          "title": "Mikrofon yerleşim krokisi",
+          "scenario": "Bir davul/oda kaydı için mikrofon konum, açı ve polar pattern planı çiz.",
+          "deliverable": "Ölçekli yerleşim planı.",
+          "rubric": "Mikrofonların arka lob ve null bölgelerini hesaba kat."
+        }
+      ],
+      "questions": [
+        {
+          "id": "stereo_miking_placement_q_1",
+          "prompt": "Coincident XY yerleşiminin temel özelliği nedir?",
+          "options": [
+            "Kapsüller geniş aralıklıdır",
+            "Kapsüller aynı noktaya yakın konumlanır, zaman farkı azaltılır",
+            "Yalnız omni mikrofon kullanılır"
+          ],
+          "answer_index": 1,
+          "explanation": "XY seviye/polar pattern farkıyla stereo görüntü üretir."
+        },
+        {
+          "id": "stereo_miking_placement_q_2",
+          "prompt": "Spaced AB tekniğinde hangi risk önemlidir?",
+          "options": [
+            "Kanal isimlerinin değişmesi",
+            "Mono toplamda zaman farkına bağlı comb filtering",
+            "Daha düşük sample rate"
+          ],
+          "answer_index": 1,
+          "explanation": "Mikrofonlar arası yol farkı mono uyumunu etkileyebilir."
+        },
+        {
+          "id": "stereo_miking_placement_q_3",
+          "prompt": "Stereo yerleşim kararı nasıl verilmelidir?",
+          "options": [
+            "Sadece açı ezberine göre",
+            "Kaynak, oda, polar pattern, dinleme ve mono kontrolüne göre",
+            "Mikrofon markasına göre"
+          ],
+          "answer_index": 1,
+          "explanation": "Oda ve kaynak, doğru teknik seçimini belirler."
+        }
+      ]
+    },
+    {
+      "id": "vocal_comping_tuning_layering",
+      "title": "Vokal Comping, Tuning, Doubling ve Layering",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 38,
+      "track_id": "studio_post",
+      "objective": "Vokal performanslarını comping, pitch/time düzeltme, doubling ve katmanlama ile doğal ifadeyi koruyarak düzenle.",
+      "flow": [
+        "Take yönetimi",
+        "Comp seçimi",
+        "Pitch/time edit",
+        "Doubling",
+        "Harmony/layer",
+        "Artifact QC"
+      ],
+      "points": [
+        "Comping, farklı take'lerden ifade ve performans açısından en uygun bölümlerin birleştirilmesidir.",
+        "Pitch correction hızı, scale/key, formant ve vibrato ayarları performansın doğallığını etkiler.",
+        "Doubling ayrı performans kaydıdır; bir kaydı kopyalamak gerçek double performansı üretmez."
+      ],
+      "formula": {
+        "label": "Zaman hizalama",
+        "expression": "Δt = target onset − source onset",
+        "note": "Düzeltme miktarı performansın transient ve doğal timing hissini bozmayacak şekilde seçilir."
+      },
+      "worked_example": {
+        "scenario": "Dört vokal take içinden ana vokal comp hazırlanıyor.",
+        "answer": "En iyi performans bölümleri crossfade ile birleştirilir; tuning yalnız gerekli notalarda uygulanır.",
+        "steps": [
+          "Take'leri aynı timeline üzerinde hizala.",
+          "Cümle/kelime bazında comp kararını kaydet.",
+          "Pitch, timing ve formant düzenlemesini A/B ile kontrol et."
+        ]
+      },
+      "caution": "Aşırı tuning, time stretching ve noise reduction artefakt üretir. Ham take'leri sakla ve düzenlemeyi geri alınabilir kopyada yap.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "vocal_comping_tuning_layering_task_1",
+          "title": "Comp haritası",
+          "scenario": "Üç take içinden cümle bazında ana vokal comp planı çıkar.",
+          "deliverable": "Take numarası ve seçim zaman kodları.",
+          "rubric": "Nefes ve cümle bütünlüğünü koru."
+        },
+        {
+          "id": "vocal_comping_tuning_layering_task_2",
+          "title": "Pitch edit A/B",
+          "scenario": "Bir performansta yalnızca gerekli notalarda pitch correction yapıp ham kayıtla karşılaştır.",
+          "deliverable": "Önce/sonra ve ayar notu.",
+          "rubric": "Vibrato ve formant doğallığını koru."
+        },
+        {
+          "id": "vocal_comping_tuning_layering_task_3",
+          "title": "Double layer",
+          "scenario": "Ana vokal ve ayrı double take'i pan/level dengesiyle katmanla.",
+          "deliverable": "Session ekranı ve mono dinleme notu.",
+          "rubric": "Kopyalanmış aynı dosyayı gerçek double olarak sunma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "vocal_comping_tuning_layering_q_1",
+          "prompt": "Gerçek vocal doubling ne demektir?",
+          "options": [
+            "Aynı dosyayı kopyalamak",
+            "Ayrı performans take'i kaydetmek",
+            "Reverb send'i artırmak"
+          ],
+          "answer_index": 1,
+          "explanation": "Double ayrı bir performans katmanıdır."
+        },
+        {
+          "id": "vocal_comping_tuning_layering_q_2",
+          "prompt": "Comping hangi işlevi görür?",
+          "options": [
+            "Take'leri silip tek dosya bırakır",
+            "Farklı take'lerden en iyi performans bölümlerini birleştirir",
+            "Pitch'i otomatik yükseltir"
+          ],
+          "answer_index": 1,
+          "explanation": "Comping performans seçimi ve birleştirmedir."
+        },
+        {
+          "id": "vocal_comping_tuning_layering_q_3",
+          "prompt": "Pitch correction'da hangi risk önemlidir?",
+          "options": [
+            "Disk boyutunun artması",
+            "Vibrato/formant bozulması ve yapay artefakt",
+            "Stereo kanal sayısının azalması"
+          ],
+          "answer_index": 1,
+          "explanation": "Aşırı düzeltme performansın doğal niteliğini bozabilir."
+        }
+      ]
+    },
+    {
+      "id": "advanced_mix_automation",
+      "title": "İleri Miks Otomasyonu",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 39,
+      "track_id": "mix_mastering",
+      "objective": "Volume, pan, send, plugin ve mute/solo otomasyonunu miksin müzikal akışı ve teknik güvenliğiyle düzenle.",
+      "flow": [
+        "Automation lane",
+        "Read/write mode",
+        "Breakpoints",
+        "Trim/relative edit",
+        "Plugin/send automation",
+        "Pass QC"
+      ],
+      "points": [
+        "Read, Touch, Latch ve Write modları DAW'a göre farklı davranır; kayıt öncesi mod doğrulanmalıdır.",
+        "Automation data, clip gain ve plugin parametre otomasyonu farklı aşamalarda çalışır.",
+        "Aşırı breakpoint ve ani değişimler zipper noise veya duyulabilir seviye sıçraması oluşturabilir."
+      ],
+      "formula": {
+        "label": "Seviye otomasyonu",
+        "expression": "Gain(dB) → amplitude ratio = 10^(dB/20)",
+        "note": "dB değişimi lineer amplitude değişimi değildir; seviye eşlemeli dinleme ile kontrol edilir."
+      },
+      "worked_example": {
+        "scenario": "Vokal nakarat girişinde 1.5 dB yükseltiliyor.",
+        "answer": "Otomasyon cümle başı ve sonlarında yumuşak geçişle yazılır.",
+        "steps": [
+          "Read modunda mevcut automation'ı dinle.",
+          "Touch modunda kısa ride kaydet.",
+          "Write/overwrite riskini kontrol et ve pass'i geri alarak karşılaştır."
+        ]
+      },
+      "caution": "Automation yazarken beklenmeyen Write/Latch modu önceki veriyi değiştirebilir. Her pass öncesi session yedeği/undo noktası oluştur.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "advanced_mix_automation_task_1",
+          "title": "Ride planı",
+          "scenario": "Vokal veya enstrüman için bölüm bazlı volume ride taslağı çıkar.",
+          "deliverable": "Zaman çizelgesi ve dB notu.",
+          "rubric": "Ani kazanç sıçraması bırakma."
+        },
+        {
+          "id": "advanced_mix_automation_task_2",
+          "title": "Automation mode testi",
+          "scenario": "DAW üzerinde Read/Touch/Latch/Write davranışlarını boş test kopyasında karşılaştır.",
+          "deliverable": "Ekran kaydı ve test tablosu.",
+          "rubric": "Asıl oturumda deneme yapma."
+        },
+        {
+          "id": "advanced_mix_automation_task_3",
+          "title": "Send automation",
+          "scenario": "Bir reverb/delay send'ini yalnız belirli cümlelerde otomatik değiştir.",
+          "deliverable": "Automation lane ve seviye eşlemeli A/B.",
+          "rubric": "Wet/dry değişimini kontrol et."
+        }
+      ],
+      "questions": [
+        {
+          "id": "advanced_mix_automation_q_1",
+          "prompt": "Read modu genel olarak ne yapar?",
+          "options": [
+            "Otomasyon verisini okur ve uygular",
+            "Yeni veriyi sürekli silerek yazar",
+            "Tüm pluginleri bypass eder"
+          ],
+          "answer_index": 1,
+          "explanation": "Read mevcut otomasyon verisini oynatır."
+        },
+        {
+          "id": "advanced_mix_automation_q_2",
+          "prompt": "Write/Latch riskine karşı doğru önlem hangisidir?",
+          "options": [
+            "Otomasyon modunu kontrol etmeden kayda girmek",
+            "Test kopyası ve geri alınabilir pass kullanmak",
+            "Tüm automation'ı silmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Write/Latch mevcut veriyi değiştirebilir."
+        },
+        {
+          "id": "advanced_mix_automation_q_3",
+          "prompt": "dB otomasyonu amplitude ile nasıl ilişkilidir?",
+          "options": [
+            "Lineerdir",
+            "Logaritmiktir; dB artışı lineer amplitude oranı değildir",
+            "Yalnız pan'i etkiler"
+          ],
+          "answer_index": 1,
+          "explanation": "dB ve amplitude oranı logaritmik ilişki içindedir."
+        }
+      ]
+    },
+    {
+      "id": "mastering_loudness_delivery_qc",
+      "title": "Mastering, Loudness ve Teslim QC",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 40,
+      "track_id": "mix_mastering",
+      "objective": "Mastering teslimini loudness, true peak, format, metadata, fade, mono/stereo ve yeniden açma QC adımlarıyla tamamla.",
+      "flow": [
+        "Mix source QC",
+        "Master processing",
+        "Loudness/TP ölçümü",
+        "Format export",
+        "Metadata",
+        "Re-open QC"
+      ],
+      "points": [
+        "LUFS integrated, short-term ve momentary farklı zaman pencerelerini ifade eder.",
+        "True Peak, örnekler arası tepeyi tahmin eder; sample peak ile aynı metrik değildir.",
+        "Teslim hedefi platform/label/müşteri şartına göre belirlenir; evrensel tek loudness değeri yoktur."
+      ],
+      "formula": {
+        "label": "PCM veri/peak",
+        "expression": "True Peak ≥ veya farklı olabilir sample peak",
+        "note": "Oversampling ve ölçüm algoritması sonucu etkiler; sayaç standardı belirtilmelidir."
+      },
+      "worked_example": {
+        "scenario": "Müşteri 24-bit WAV ve belirli bir loudness/true-peak hedefi istiyor.",
+        "answer": "Teslim spesifikasyonu oturum başında yazılı hale getirilir ve dışa aktarılan dosya yeniden ölçülür.",
+        "steps": [
+          "Kaynak miksin clipping/noise kontrolünü yap.",
+          "Master işlem zincirini ve hedefi proje notuna yaz.",
+          "Export sonrası dosyayı yeniden aç, ölç ve dinle."
+        ]
+      },
+      "caution": "Mastering limiter ayarları kaynak ve teslim şartına bağlıdır. Dosyayı dinlemeden, ölçmeden veya müşteri spesifikasyonunu görmeden uygunluk beyanı verme.",
+      "pdf_file": "03_Studio_Ses_Muhendisligi_Ogrenci_Dersleri.pdf",
+      "video_id": "studyo_kayit",
+      "tasks": [
+        {
+          "id": "mastering_loudness_delivery_qc_task_1",
+          "title": "Teslim spesifikasyonu",
+          "scenario": "Bir müzik/podcast işi için format, sample rate, bit depth, loudness ve peak şartlarını yaz.",
+          "deliverable": "Onaylı teslim formu.",
+          "rubric": "Varsayımsal hedefi müşteri şartı gibi sunma."
+        },
+        {
+          "id": "mastering_loudness_delivery_qc_task_2",
+          "title": "Loudness QC",
+          "scenario": "Integrated/short-term ve true-peak ölçümlerini belirtilen sayaçla raporla.",
+          "deliverable": "Ölçüm ekranı ve dosya checksum'u.",
+          "rubric": "Metrik ve ölçüm standardını raporla."
+        },
+        {
+          "id": "mastering_loudness_delivery_qc_task_3",
+          "title": "Re-open kontrolü",
+          "scenario": "Dışa aktarılan master dosyasını yeniden açıp baştan sona dinle.",
+          "deliverable": "QC checklist ve hata kaydı.",
+          "rubric": "Session içindeki ölçümü teslim dosyasına eşitleme."
+        }
+      ],
+      "questions": [
+        {
+          "id": "mastering_loudness_delivery_qc_q_1",
+          "prompt": "Integrated LUFS neyi ifade eder?",
+          "options": [
+            "Tek örnek peak seviyesini",
+            "Programın tüm ölçüm süresine entegre loudness değerini",
+            "Hoparlör SPL değerini"
+          ],
+          "answer_index": 1,
+          "explanation": "Integrated LUFS tüm program süresi için entegre bir loudness ölçümüdür."
+        },
+        {
+          "id": "mastering_loudness_delivery_qc_q_2",
+          "prompt": "True Peak ölçümü neden kullanılır?",
+          "options": [
+            "Sadece sample sayısını saymak için",
+            "Örnekler arası tepe seviyesini tahmin etmek için",
+            "Stereo genişliği ölçmek için"
+          ],
+          "answer_index": 1,
+          "explanation": "D/A dönüşümde örnekler arası tepe oluşabilir."
+        },
+        {
+          "id": "mastering_loudness_delivery_qc_q_3",
+          "prompt": "Teslim QC'nin zorunlu son adımı nedir?",
+          "options": [
+            "Sadece export'a basmak",
+            "Oluşan teslim dosyasını yeniden açıp ölçmek/dinlemek",
+            "Kaynak session'ı silmek"
+          ],
+          "answer_index": 1,
+          "explanation": "Export dosyası ayrı bir varlık olarak doğrulanmalıdır."
+        }
+      ]
+    },
+    {
+      "id": "wireless_workbench_coordination",
+      "title": "Wireless Workbench ile RF Koordinasyonu",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 41,
+      "track_id": "rf_wireless",
+      "objective": "Shure Wireless Workbench veya uyumlu üretici yazılımında cihaz modeli, bölge, scan data, intermodülasyon ve koordinasyon raporunu yönet.",
+      "flow": [
+        "Cihaz/bölge seçimi",
+        "RF scan",
+        "Device profile",
+        "Frequency coordination",
+        "Deploy/verify",
+        "Backup channels"
+      ],
+      "points": [
+        "Koordinasyon, cihazın gerçek frekans aralığı ve ülke/bölge varyantıyla başlatılmalıdır.",
+        "Scan verisi, ölçüm yapılan anten/konum ve zaman aralığıyla ilişkilendirilmelidir.",
+        "Üretici yazılımında önerilen kanalın gerçek cihazda programlanması ve RF ortamında doğrulanması gerekir."
+      ],
+      "formula": {
+        "label": "Koordinasyon girdisi",
+        "expression": "Valid frequencies = device range ∩ permitted regional band",
+        "note": "Yazılım önerisi, resmi frekans tahsisi veya yerel mevzuat izninin yerine geçmez."
+      },
+      "worked_example": {
+        "scenario": "Bir sahne için 8 wireless mic ve 4 IEM cihazı koordinasyona hazırlanıyor.",
+        "answer": "Önce tüm cihaz varyantları ve saha scan verisi girilir; uyumlu frekans planı üretilir.",
+        "steps": [
+          "Cihaz model/band ve firmware listesini topla.",
+          "Venue konumunda scan al ve ölçüm yerini kaydet.",
+          "Koordinasyon yap, cihazlara deploy et ve tüm sistemleri birlikte test et."
+        ]
+      },
+      "caution": "Türkiye'deki band izinleri ve cihaz varyantları güncel resmi BTK düzenlemesine göre doğrulanmalıdır. Yazılımın yeşil önerisi yasal kullanım garantisi değildir.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wireless_workbench_coordination_task_1",
+          "title": "Cihaz envanteri",
+          "scenario": "Wireless mic/IEM cihazlarının model, band ve firmware listesini çıkar.",
+          "deliverable": "Cihaz envanter CSV'si.",
+          "rubric": "Ürün kodu ve bölge varyantını birebir doğrula."
+        },
+        {
+          "id": "wireless_workbench_coordination_task_2",
+          "title": "Scan ve koordinasyon",
+          "scenario": "Üretici yazılımında scan data ile örnek kanal koordinasyonu üret.",
+          "deliverable": "Scan dosyası ve coordination report.",
+          "rubric": "Scan konumu, anten ve saat bilgilerini yaz."
+        },
+        {
+          "id": "wireless_workbench_coordination_task_3",
+          "title": "Gerçek cihaz doğrulama",
+          "scenario": "Planı verici/alıcıya aktar ve tüm kanalları birlikte test et.",
+          "deliverable": "Deploy ve RF test raporu.",
+          "rubric": "Yazılım planını gerçek saha testinin yerine koyma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wireless_workbench_coordination_q_1",
+          "prompt": "RF koordinasyonunda ilk hangi bilgi doğrulanır?",
+          "options": [
+            "Yalnız kullanıcı adı",
+            "Cihaz model/band varyantı ve bölgesel izinli aralık",
+            "Sadece anten rengi"
+          ],
+          "answer_index": 1,
+          "explanation": "Kanal seçimi cihaz bandı ve yerel düzenlemeye bağlıdır."
+        },
+        {
+          "id": "wireless_workbench_coordination_q_2",
+          "prompt": "Scan data hangi metadata ile saklanmalıdır?",
+          "options": [
+            "Yalnız dosya adı",
+            "Ölçüm konumu, anten ve tarih/saat",
+            "Sadece kanal adedi"
+          ],
+          "answer_index": 1,
+          "explanation": "RF ortamı zaman ve konuma göre değişir."
+        },
+        {
+          "id": "wireless_workbench_coordination_q_3",
+          "prompt": "Üretici yazılımındaki koordinasyon önerisi neyi garanti etmez?",
+          "options": [
+            "Kanal listesini",
+            "Yasal tahsis ve sahada sorunsuz çalışmayı",
+            "Cihaz modelini"
+          ],
+          "answer_index": 1,
+          "explanation": "Yazılım önerisi yerel mevzuat ve saha doğrulamasının yerini almaz."
+        }
+      ]
+    },
+    {
+      "id": "wireless_antenna_distribution",
+      "title": "Kablosuz Anten Seçimi, Yerleşimi ve Dağıtımı",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 42,
+      "track_id": "rf_wireless",
+      "objective": "Anten tipi, polarizasyon, kablo kaybı, dağıtıcı, konum ve görüş hattını alıcı/verici üretici dokümanına göre kur.",
+      "flow": [
+        "RF sistem tipi",
+        "Anten pattern/polarizasyon",
+        "Yerleşim",
+        "Kablo ve dağıtım",
+        "RF seviye kontrolü",
+        "Saha testi"
+      ],
+      "points": [
+        "Directional ve omnidirectional anten seçimi kapsama, sahne geometrisi ve kullanım amacına bağlıdır.",
+        "Koaksiyel kablo kaybı frekans ve uzunlukla artabilir; doğru kablo ve kazanç dengesi gerekir.",
+        "Anten booster ve dağıtım sistemleri aşırı RF seviyesi veya intermodülasyon oluşturabilir."
+      ],
+      "formula": {
+        "label": "RF link bütçesi",
+        "expression": "Net level = antenna gain − cable loss + distribution gain",
+        "note": "Değerler frekans ve ekipman datasheet'inden alınmalıdır."
+      },
+      "worked_example": {
+        "scenario": "Alıcı rack'i sahne kenarında, antenler görüş hattında konumlanıyor.",
+        "answer": "Kablo kaybı ve anten kazancı hesaplanır; dağıtıcı uyumluluğu üretici belgesinden doğrulanır.",
+        "steps": [
+          "Anten yönü ve polarizasyonu belirle.",
+          "Kablo modeline göre kaybı hesapla.",
+          "RF seviye, drop-out ve birlikte çalışma testi yap."
+        ]
+      },
+      "caution": "Anten kazancını rastgele artırma; transmitter EIRP ve yasal limitler etkilenebilir. Anten güçlendirme/aktif dağıtım üretici talimatına göre yapılır.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wireless_antenna_distribution_task_1",
+          "title": "Anten yerleşim krokisi",
+          "scenario": "Bir sahne için alıcı ve anten konumlarını görüş hattıyla çiz.",
+          "deliverable": "Sahne planı ve kapsama varsayımı.",
+          "rubric": "Metal engel ve insan kalabalığı etkisini not et."
+        },
+        {
+          "id": "wireless_antenna_distribution_task_2",
+          "title": "Koaksiyel kayıp hesabı",
+          "scenario": "Seçilen kablo datasheet kaybından belirli uzunluk için toplam kaybı hesapla.",
+          "deliverable": "Kablo modeli/frekans/uzunluk tablosu.",
+          "rubric": "Genel katalog değeri yerine frekansa ait değeri kullan."
+        },
+        {
+          "id": "wireless_antenna_distribution_task_3",
+          "title": "Dağıtım doğrulaması",
+          "scenario": "Anten splitter/combiner/booster bağlantı zincirini üretici dokümanıyla kontrol et.",
+          "deliverable": "Bağlantı ve güç besleme şeması.",
+          "rubric": "Uyumsuz aktif cihazları seri bağlama."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wireless_antenna_distribution_q_1",
+          "prompt": "Anten tipi seçiminde temel etken nedir?",
+          "options": [
+            "Sadece anten fiyatı",
+            "Kapsama alanı, sahne geometrisi ve sistem gereksinimi",
+            "Yalnız kablo rengi"
+          ],
+          "answer_index": 1,
+          "explanation": "Anten pattern ve yerleşim RF kapsamasını belirler."
+        },
+        {
+          "id": "wireless_antenna_distribution_q_2",
+          "prompt": "Koaksiyel kablo kaybı neye bağlıdır?",
+          "options": [
+            "Yalnız uzunluğa",
+            "Frekans, kablo tipi ve uzunluğa",
+            "Yalnız konnektör rengine"
+          ],
+          "answer_index": 1,
+          "explanation": "RF kaybı frekans ve kablo karakteristiğiyle değişir."
+        },
+        {
+          "id": "wireless_antenna_distribution_q_3",
+          "prompt": "Anten booster kullanırken neye dikkat edilir?",
+          "options": [
+            "Kazancı maksimuma açmaya",
+            "Toplam RF seviyesi ve üretici sistem sınırlarına",
+            "Mikrofon piline"
+          ],
+          "answer_index": 1,
+          "explanation": "Aşırı RF seviyesi alıcı performansını bozabilir."
+        }
+      ]
+    },
+    {
+      "id": "wireless_backup_frequencies",
+      "title": "Yedek Frekans ve RF Acil Durum Planı",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 43,
+      "track_id": "rf_wireless",
+      "objective": "Primary/backup RF kanal planını girişim, cihaz arızası, yeniden koordinasyon ve sahne operasyonu için test edilebilir hale getir.",
+      "flow": [
+        "Primary channel list",
+        "Backup list",
+        "Conflict check",
+        "Label/deploy",
+        "Switch procedure",
+        "Post-switch test"
+      ],
+      "points": [
+        "Yedek frekanslar da primary kanallarla aynı cihaz/ortam şartlarında koordinasyona dahil edilmelidir.",
+        "Yedek plan, yalnız yazılı tablo değil; cihazda hızlı seçim ve sahne ekibi iletişim prosedürüdür.",
+        "Birden çok kanal aynı anda değiştirilecekse geçiş sırası ve geri dönüş planı önceden belirlenmelidir."
+      ],
+      "formula": {
+        "label": "Yedek kanal durumu",
+        "expression": "Backup valid = in-band ∧ coordinated ∧ device-supported",
+        "note": "Yedek kanalın cihaz tarafından desteklenmesi ve sahada doğrulanması gerekir."
+      },
+      "worked_example": {
+        "scenario": "Ana wireless kanalında beklenmeyen girişim görülüyor.",
+        "answer": "Koordineli backup seçilir, ilgili alıcı/verici aynı kanal çiftine alınır ve line-check yapılır.",
+        "steps": [
+          "Girişim kayıt zamanını ve cihazı belirle.",
+          "Koordineli yedek kanalı seç.",
+          "Verici/alıcı eşleşmesini değiştir, RF/audio testini yap ve log tut."
+        ]
+      },
+      "caution": "Yedek kanal kullanımında yerel izinli band ve koordinasyon tekrar kontrol edilir. Frekans değiştirme, çözülmemiş RF girişiminin tek başına garantili çözümü değildir.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wireless_backup_frequencies_task_1",
+          "title": "Primary/backup tablosu",
+          "scenario": "Tüm mic ve IEM kanalları için primary/backup frekans tablosu hazırla.",
+          "deliverable": "Cihaz, primary, backup ve koordinasyon notu.",
+          "rubric": "Çakışma ve cihaz bandını otomatik/manuel doğrula."
+        },
+        {
+          "id": "wireless_backup_frequencies_task_2",
+          "title": "Switch rehearsal",
+          "scenario": "Bir kanalda simüle girişim senaryosu ile backup'a geçiş adımlarını prova et.",
+          "deliverable": "Zaman damgalı geçiş checklist'i.",
+          "rubric": "Yanlış kanal çiftine geçmediğini doğrula."
+        },
+        {
+          "id": "wireless_backup_frequencies_task_3",
+          "title": "Olay günlüğü",
+          "scenario": "RF drop-out/backup geçiş olayını neden, süre, çözüm ve sonuçla yaz.",
+          "deliverable": "RF incident log.",
+          "rubric": "Kanıt olmadan girişimi belirli kaynağa bağlama."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wireless_backup_frequencies_q_1",
+          "prompt": "Yedek frekansın da koordinasyona dahil edilmesi neden gerekir?",
+          "options": [
+            "Sadece tabloyu doldurmak için",
+            "Primary kanallarla çakışma ve cihaz desteğini önceden doğrulamak için",
+            "Pil ömrünü artırmak için"
+          ],
+          "answer_index": 1,
+          "explanation": "Yedek kanal da aynı RF ortamında çalışır."
+        },
+        {
+          "id": "wireless_backup_frequencies_q_2",
+          "prompt": "Backup geçişinde hangi kontrol gereklidir?",
+          "options": [
+            "Yalnız frekans numarasını okumak",
+            "TX/RX eşleşmesi ve RF/audio line-check",
+            "Master fader'ı açmak"
+          ],
+          "answer_index": 1,
+          "explanation": "Frekans uyumunun yanında gerçek audio yolu doğrulanmalıdır."
+        },
+        {
+          "id": "wireless_backup_frequencies_q_3",
+          "prompt": "RF olay günlüğünde ne tutulmalıdır?",
+          "options": [
+            "Yalnız sanatçı adı",
+            "Zaman, cihaz, frekans, belirti, işlem ve sonuç",
+            "Sadece hava durumu"
+          ],
+          "answer_index": 1,
+          "explanation": "İzlenebilir kayıt tekrar eden arızanın nedenini incelemeyi sağlar."
+        }
+      ]
+    },
+    {
+      "id": "wireless_network_management",
+      "title": "Ağ Üzerinden Kablosuz Sistem Yönetimi",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 44,
+      "track_id": "rf_wireless",
+      "objective": "Network-enabled receiver/transmitter altyapısını IP planı, switch, VLAN/QoS, discovery, firmware ve monitoring ile yönet.",
+      "flow": [
+        "Cihaz envanteri",
+        "IP planı",
+        "Switch/VLAN",
+        "Discovery/control",
+        "Firmware/backup",
+        "Monitoring"
+      ],
+      "points": [
+        "Ses taşıyan Dante/ağ kontrolü ve RF taşıyıcı sinyali aynı şey değildir; RF cihazlarının ağ yönetimi ayrı kontrol katmanıdır.",
+        "Statik/DHCP IP planı, subnet ve cihaz keşfi üretici gereksinimleriyle uyumlu olmalıdır.",
+        "QoS ve VLAN tasarımı yalnız marka adıyla değil; protokol ve ağ topolojisiyle doğrulanır."
+      ],
+      "formula": {
+        "label": "IPv4 alt ağ",
+        "expression": "Host count ≈ 2^(32-prefix) − 2 (geleneksel subnet varsayımı)",
+        "note": "Özel /31, /32 ve modern ağ senaryolarında genel host kuralı farklıdır."
+      },
+      "worked_example": {
+        "scenario": "Bir rack içinde sekiz ağ destekli alıcı yönetilecek.",
+        "answer": "Yönetim subnet'i ve IP çakışma kontrolü yapılır; kontrol bilgisayarı ile cihazlara erişim test edilir.",
+        "steps": [
+          "Cihaz MAC/IP/firmware envanterini çıkar.",
+          "Subnet ve DHCP rezervasyon planını hazırla.",
+          "Cihaz discovery, telemetry ve firmware backup test et."
+        ]
+      },
+      "caution": "VLAN, QoS, DHCP ve multicast davranışı switch/cihaz üreticisi ve ağ tasarımına bağlıdır. Kritik show ağını test etmeden değiştirme.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wireless_network_management_task_1",
+          "title": "IP envanteri",
+          "scenario": "Wireless rack cihazları için IP/MAC/hostname listesi oluştur.",
+          "deliverable": "Ağ envanter CSV'si.",
+          "rubric": "IP çakışmasını ve subnet uyumunu kontrol et."
+        },
+        {
+          "id": "wireless_network_management_task_2",
+          "title": "Switch port planı",
+          "scenario": "Kontrol ve audio network cihazlarını ayrı port/etiket planıyla çiz.",
+          "deliverable": "Port/VLAN/PoE tablosu.",
+          "rubric": "PoE gereksinimini cihaz kılavuzundan doğrula."
+        },
+        {
+          "id": "wireless_network_management_task_3",
+          "title": "Monitoring testi",
+          "scenario": "Üretici yazılımından cihaz online/offline, battery ve RF durumunu gözlemle.",
+          "deliverable": "Monitoring ekranı ve olay günlüğü.",
+          "rubric": "Network online bilgisini RF audio kalite kanıtı sayma."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wireless_network_management_q_1",
+          "prompt": "Wireless cihazların Ethernet yönetimi neyi sağlar?",
+          "options": [
+            "RF taşıyıcıyı Ethernet'e dönüştürür",
+            "Cihaz kontrol/monitoring ve bazı workflow yönetimini sağlar",
+            "Her zaman audio stream taşır"
+          ],
+          "answer_index": 1,
+          "explanation": "Network control ile RF audio link farklı katmanlardır."
+        },
+        {
+          "id": "wireless_network_management_q_2",
+          "prompt": "IP planlamada hangi hata kritik olabilir?",
+          "options": [
+            "Hostname uzunluğu",
+            "Adres çakışması ve subnet uyumsuzluğu",
+            "Rack rengi"
+          ],
+          "answer_index": 1,
+          "explanation": "Cihazların yönetim ağına erişimini IP planı belirler."
+        },
+        {
+          "id": "wireless_network_management_q_3",
+          "prompt": "Network online durumu neyi kanıtlamaz?",
+          "options": [
+            "Cihaza IP verildiğini",
+            "RF audio link'in kesintisiz olduğunu",
+            "Cihazın ağa bağlı olduğunu"
+          ],
+          "answer_index": 1,
+          "explanation": "Network kontrol bağlantısı RF performansını tek başına kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "wireless_battery_firmware",
+      "title": "Kablosuz Sistemlerde Batarya ve Firmware Yönetimi",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 45,
+      "track_id": "rf_wireless",
+      "objective": "Batarya kimyası, şarj/deşarj, runtime, depolama, firmware uyumluluğu ve cihaz konfigürasyonunu izlenebilir bakım prosedürüne bağla.",
+      "flow": [
+        "Batarya model uyumu",
+        "Sağlık/runtime",
+        "Şarj/depolama",
+        "Firmware inventory",
+        "Update window",
+        "Post-update test"
+      ],
+      "points": [
+        "Batarya runtime; kimya, kapasite, yaş, sıcaklık, verici güç ayarı ve kullanım koşuluna bağlıdır.",
+        "Şarj cihazı ve pil tipi cihaz üreticisinin onayladığı kombinasyon olmalıdır.",
+        "Firmware güncellemesi öncesi sürüm notu, yedek konfigürasyon, güç sürekliliği ve geri dönüş planı gerekir."
+      ],
+      "formula": {
+        "label": "Runtime tahmini",
+        "expression": "Runtime ≈ usable capacity / average current",
+        "note": "Etiket kapasitesi doğrudan gerçek çalışma süresi garantisi vermez."
+      },
+      "worked_example": {
+        "scenario": "Bir etkinlikte 12 verici için batarya rotasyonu planlanıyor.",
+        "answer": "Gerçek runtime testi ve şarj döngüsü kaydıyla vardiya payı belirlenir.",
+        "steps": [
+          "Batarya seri/model/yaş bilgisini kaydet.",
+          "Tam şarj ve gerçek cihazda kontrollü runtime testi yap.",
+          "Firmware sürümünü envantere al ve güncelleme sonrası tüm fonksiyonları test et."
+        ]
+      },
+      "caution": "Şişmiş, sızdıran, aşırı ısınan veya hasarlı bataryayı kullanma/şarj etme. Bataryayı açma veya kısa devre ettirme; üretici ve güvenlik talimatını uygula.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wireless_battery_firmware_task_1",
+          "title": "Batarya envanteri",
+          "scenario": "Batarya/pil modeli, seri no, yaş ve şarj döngüsü listesi hazırla.",
+          "deliverable": "Batarya durum tablosu.",
+          "rubric": "Kimya ve uyumluluğu üretici belgesinden doğrula."
+        },
+        {
+          "id": "wireless_battery_firmware_task_2",
+          "title": "Runtime testi",
+          "scenario": "Bir cihazda tam şarjdan düşük pil uyarısına kadar kontrollü runtime ölç.",
+          "deliverable": "Tarih, cihaz, ayar ve runtime kaydı.",
+          "rubric": "Üretici nominal değerini saha ölçümüyle karıştırma."
+        },
+        {
+          "id": "wireless_battery_firmware_task_3",
+          "title": "Firmware bakım planı",
+          "scenario": "Firmware güncellemesi için yedek, sürüm notu ve geri dönüş prosedürü yaz.",
+          "deliverable": "Onaylı bakım planı.",
+          "rubric": "Show sırasında kritik cihazı güncelleme."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wireless_battery_firmware_q_1",
+          "prompt": "Gerçek batarya runtime'ını ne etkiler?",
+          "options": [
+            "Yalnız marka logosu",
+            "Kapasite, yaş, sıcaklık, cihaz ayarı ve kullanım",
+            "Sadece frekans etiketi"
+          ],
+          "answer_index": 1,
+          "explanation": "Çalışma süresi birden fazla etkene bağlıdır."
+        },
+        {
+          "id": "wireless_battery_firmware_q_2",
+          "prompt": "Firmware güncellemesinden önce hangi adım gerekir?",
+          "options": [
+            "Yedek almadan direkt başlamak",
+            "Sürüm notu, konfigürasyon yedeği ve geri dönüş planı",
+            "Cihazı RF koordinasyondan çıkarmak"
+          ],
+          "answer_index": 1,
+          "explanation": "Güncelleme hatası konfigürasyon ve show akışını etkileyebilir."
+        },
+        {
+          "id": "wireless_battery_firmware_q_3",
+          "prompt": "Hasarlı batarya tespit edilirse ne yapılır?",
+          "options": [
+            "Zorla şarj edilir",
+            "Kullanım dışı bırakılır ve üretici güvenlik talimatı izlenir",
+            "Kısa devre testi yapılır"
+          ],
+          "answer_index": 1,
+          "explanation": "Hasarlı batarya yangın/kimyasal risk oluşturabilir."
+        }
+      ]
+    },
+    {
+      "id": "wmas_advanced_wireless",
+      "title": "WMAS ve İleri Kablosuz Ses Sistemleri",
+      "level": "L4 · Uzmanlık uygulaması",
+      "order": 46,
+      "track_id": "rf_wireless",
+      "objective": "WMAS kavramını, geniş bant/çok kanallı dijital kablosuz mimariyi, spektrum paylaşımı ve düzenleyici sınırlarıyla kavramsal olarak değerlendir.",
+      "flow": [
+        "WMAS mimarisi",
+        "Bant ve kanal planı",
+        "Çoklu kanal taşıma",
+        "Spektrum verimliliği",
+        "Düzenleyici uygunluk",
+        "Saha kabul"
+      ],
+      "points": [
+        "WMAS geniş bant kablosuz ses sistemleri için kullanılan mimari yaklaşımı ifade eder; cihazın teknik ve düzenleyici uygunluğu model bazında doğrulanır.",
+        "Bir sistemin daha fazla kanal taşıması, tüm bölgelerde otomatik kullanım izni anlamına gelmez.",
+        "Latency, RF robustness, channel count ve spectral efficiency üretici teknik belgeleri ve saha koşullarıyla değerlendirilir."
+      ],
+      "formula": {
+        "label": "Spektrum verimliliği",
+        "expression": "Spectral efficiency = data rate / occupied bandwidth",
+        "note": "Bu kavramsal oran tek başına RF kanal kapasitesi veya yasal tahsis belirlemez."
+      },
+      "worked_example": {
+        "scenario": "WMAS destekli bir sistemin bir turda kullanımı değerlendiriliyor.",
+        "answer": "Model/band versiyonu ve ülke mevzuatı onaylanmadan saha frekans planı kesinleştirilmez.",
+        "steps": [
+          "Üreticinin teknik dokümanında çalışma bandını ve kanal kapasitesini bul.",
+          "Latency, robustness ve co-existence şartlarını kaydet.",
+          "Bölgesel düzenleme ve saha scan sonucuyla kullanım uygunluğunu doğrula."
+        ]
+      },
+      "caution": "WMAS hakkında genel eğitim, belirli cihazın Türkiye'de kullanılabileceği anlamına gelmez. Güncel BTK frekans düzenlemesi ve üretici band varyantı doğrulanmadan canlı yayında kullanma.",
+      "pdf_file": "RF_Kablosuz_Mikrofon_Ve_IEM.pdf",
+      "video_id": "rf_kablosuz",
+      "tasks": [
+        {
+          "id": "wmas_advanced_wireless_task_1",
+          "title": "WMAS teknik incelemesi",
+          "scenario": "Bir üretici WMAS cihazı için band, channel count, latency ve network özelliklerini çıkar.",
+          "deliverable": "Kaynaklı teknik karşılaştırma tablosu.",
+          "rubric": "Katalog iddiası ile düzenleyici onayı ayır."
+        },
+        {
+          "id": "wmas_advanced_wireless_task_2",
+          "title": "Klasik/WMAS karşılaştırması",
+          "scenario": "Dar bant ve WMAS mimarisini kanal planlama ve operasyon açısından karşılaştır.",
+          "deliverable": "Avantaj/sınırlama matrisi.",
+          "rubric": "Ölçülmemiş kapasite kazanımını kesin kabul etme."
+        },
+        {
+          "id": "wmas_advanced_wireless_task_3",
+          "title": "Bölgesel uygunluk kontrolü",
+          "scenario": "Türkiye'de ilgili ürün bandı ve kullanım şartı için resmi kaynak kontrol listesi hazırla.",
+          "deliverable": "Tarih ve URL içeren mevzuat kontrol kaydı.",
+          "rubric": "Üretici yazılımı yasal izin belgesi değildir."
+        }
+      ],
+      "questions": [
+        {
+          "id": "wmas_advanced_wireless_q_1",
+          "prompt": "WMAS sisteminde çalışma bandı nasıl ele alınmalıdır?",
+          "options": [
+            "Cihaz menüsündeki ilk frekans seçilir",
+            "Tam model/band varyantı ve bölgesel mevzuat doğrulanır",
+            "Her ülkede aynı kabul edilir"
+          ],
+          "answer_index": 1,
+          "explanation": "Kablosuz cihazın kullanılabilirliği yerel düzenlemeye bağlıdır."
+        },
+        {
+          "id": "wmas_advanced_wireless_q_2",
+          "prompt": "Daha fazla kanal taşıma kapasitesi neyi garanti etmez?",
+          "options": [
+            "Teknik kanal sayısını",
+            "Her bölgede yasal kullanım iznini",
+            "Spektrum verimliliği kavramını"
+          ],
+          "answer_index": 1,
+          "explanation": "Teknik kapasite yasal tahsisle aynı şey değildir."
+        },
+        {
+          "id": "wmas_advanced_wireless_q_3",
+          "prompt": "WMAS değerlendirmesinde hangi performans başlıkları incelenir?",
+          "options": [
+            "Sadece cihaz rengi",
+            "Latency, RF dayanıklılığı, spektrum kullanımı ve birlikte çalışma",
+            "Yalnız pil tipi"
+          ],
+          "answer_index": 1,
+          "explanation": "Sistem seçimi teknik ve operasyonel performansa bağlıdır."
+        }
+      ]
     }
   ],
   "reference_cards": [
@@ -2559,5 +4667,7 @@
       "check": "İlk sinyal kaybı noktasını bul ve kaydet.",
       "limit": "Elektrik/rigging müdahalesi yetkili ekip işidir."
     }
-  ]
+  ],
+  "curriculum_version": "1.1.0",
+  "updated_at": "2026-12-21"
 }
