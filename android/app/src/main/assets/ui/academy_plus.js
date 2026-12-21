@@ -45,7 +45,9 @@ function mount(){
  const main=document.querySelector('.main-area'),footer=main&&main.querySelector('.app-footer');
  if(!main||!footer)return;
  const page=document.createElement('section');page.id='apxRoot';page.className='page academy-plus-page';page.dataset.page='academyplus';
- page.innerHTML='<div class="apx-hero"><div><span class="eyebrow">STAGEPULSE AKADEMİ · GÖRSEL ÖĞRENME</span><h2>Resimli Ses Mühendisliği Atlası</h2><p>Görsel sinyal akışları, çözümlü teknik örnekler, saha görevleri, açıklamalı testler ve hızlı referans kartları tek çalışma alanında. Kayıtlar kişisel çalışma takibidir; öğretmen onayı veya resmî yeterlilik değildir.</p><div class="apx-actions apx-noprint"><button class="btn btn-gold" id="apxPrint">Görünümü yazdır / PDF</button><button class="btn btn-secondary" id="apxVideos">Video akademi</button><button class="btn btn-secondary" id="apxPdfs">PDF kitaplığı</button></div></div><div class="apx-hero-art"><div class="apx-wave">'+Array.from({length:29},(_,i)=>'<i style="height:'+(12+Math.round(Math.abs(Math.sin(i*.57)*Math.cos(i*.21))*67))+'px"></i>').join('')+'</div></div></div><div class="apx-metrics"><div class="apx-metric"><small>GÖRSEL MODÜL</small><strong id="apxModules">—</strong></div><div class="apx-metric"><small>UYGULAMA GÖREVİ</small><strong id="apxTasksCount">—</strong></div><div class="apx-metric"><small>AÇIKLAMALI SORU</small><strong id="apxQuestionsCount">—</strong></div><div class="apx-metric"><small>KİŞİSEL TAMAMLAMA</small><strong id="apxProgress">0%</strong></div></div><div class="apx-bar"><i id="apxBar"></i></div><div class="apx-tabs apx-noprint"><button class="apx-tab active" data-apx-tab="atlas">Görsel atlas</button><button class="apx-tab" data-apx-tab="cards">Hızlı referans kartları</button><button class="apx-tab" data-apx-tab="workbook">Uygulama defteri</button><button class="apx-tab" data-apx-tab="quiz">Soru bankası</button></div><div id="apxAtlas" class="apx-view active"><div class="apx-layout"><aside class="apx-panel apx-noprint"><div class="apx-tools"><input id="apxLessonSearch" class="apx-search" type="search" placeholder="Modül veya konu ara…"></div><div id="apxList" class="apx-list"><div class="apx-empty">İçerik yükleniyor…</div></div></aside><article id="apxDetail" class="apx-panel apx-detail"><div class="apx-empty">Atlas yükleniyor…</div></article></div><div class="apx-calcs apx-noprint"><div class="apx-calc"><label for="apxFreq">Dalga boyu · Frekans (Hz)</label><input id="apxFreq" type="number" min="1" max="20000" value="1000"><output id="apxWaveOut">0,343 m</output></div><div class="apx-calc"><label for="apxDist">Geometrik delay · Yol farkı (m)</label><input id="apxDist" type="number" min="0" max="1000" step=".01" value="3.43"><output id="apxDelayOut">10,00 ms</output></div><div class="apx-calc"><label for="apxDb">Gerilim oranı · Seviye farkı (dB)</label><input id="apxDb" type="number" min="-120" max="120" step=".1" value="6.02"><output id="apxDbOut">2,000 ×</output></div></div><p class="apx-muted apx-noprint" style="font-size:11px">343 m/s ses hızıyla eğitim amaçlı ilk kestirimler. Gerçek sistem ayarı ölçüm, üretici verisi ve saha koşullarıyla doğrulanır.</p></div><div id="apxCardsView" class="apx-view"><div class="apx-tools apx-noprint"><input id="apxCardSearch" class="apx-search" type="search" placeholder="Kart, kategori veya teknik terim ara…"></div><div id="apxCards" class="apx-grid"></div></div><div id="apxWorkbookView" class="apx-view"><div class="apx-tools apx-noprint"><input id="apxTaskSearch" class="apx-search" type="search" placeholder="Görev veya modül ara…"></div><p class="apx-muted">Görevleri tamamla ve kanıtını kaydet. Bu kişisel çalışma kaydıdır; resmî öğretmen onayı değildir.</p><div id="apxTaskList" class="apx-grid"></div></div><div id="apxQuizView" class="apx-view"><div class="apx-panel"><div class="apx-tools apx-noprint"><select id="apxQuizModule" aria-label="Sınav modülü"><option value="all">Tüm modüller</option></select><button class="btn btn-gold" id="apxStartQuiz">10 soruluk test başlat</button></div><div class="apx-warning">Bu soru bankası kişisel tekrar içindir. Puanlar resmî sınav veya sertifika sonucu değildir.</div><div id="apxQuizHost"><div class="apx-empty">Bir modül seçip testi başlat.</div></div></div></div><div id="apxPrintBook" class="apx-print-book" aria-hidden="true"></div><div id="apxStatus" class="report-box" role="status" aria-live="polite">Eğitim kataloğu yükleniyor…</div>';
+ page.innerHTML='<div class="apx-hero"><div><span class="eyebrow">STAGEPULSE AKADEMİ · GÖRSEL ÖĞRENME</span><h2>Resimli Ses Mühendisliği Atlası</h2><p>Görsel sinyal akışları, çözümlü teknik örnekler, saha görevleri, açıklamalı testler ve hızlı referans kartları tek çalışma alanında. Kayıtlar kişisel çalışma takibidir; öğretmen onayı veya resmî yeterlilik değildir.</p><div class="apx-actions apx-noprint"><button class="btn btn-gold" id="apxPrint">Görünümü yazdır / PDF</button><button class="btn btn-secondary" id="apxVideos">Video akademi</button><button class="btn btn-secondary" id="apxPdfs">PDF kitaplığı</button></div></div><div class="apx-hero-art"><div class="apx-wave">'+Array.from({length:29},(_,i)=>'<i style="height:'+(12+Math.round(Math.abs(Math.sin(i*.57)*Math.cos(i*.21))*67))+'px"></i>').join('')+'</div></div></div><div class="apx-metrics"><div class="apx-metric"><small>GÖRSEL MODÜL</small><strong id="apxModules">—</strong></div><div class="apx-metric"><small>UYGULAMA GÖREVİ</small><strong id="apxTasksCount">—</strong></div><div class="apx-metric"><small>AÇIKLAMALI SORU</small><strong id="apxQuestionsCount">—</strong></div><div class="apx-metric"><small>KİŞİSEL TAMAMLAMA</small><strong id="apxProgress">0%</strong></div></div><div class="apx-bar"><i id="apxBar"></i></div><div class="apx-tabs apx-noprint"><button class="apx-tab active" data-apx-tab="atlas">Görsel atlas</button><button class="apx-tab" data-apx-tab="cards">Hızlı referans kartları</button><button class="apx-tab" data-apx-tab="workbook">Uygulama defteri</button><button class="apx-tab" data-apx-tab="quiz">Soru bankası</button><button class="apx-tab" data-apx-tab="official">Resmî sınavlar</button></div><div id="apxAtlas" class="apx-view active"><div class="apx-layout"><aside class="apx-panel apx-noprint"><div class="apx-tools"><input id="apxLessonSearch" class="apx-search" type="search" placeholder="Modül veya konu ara…"></div><div id="apxList" class="apx-list"><div class="apx-empty">İçerik yükleniyor…</div></div></aside><article id="apxDetail" class="apx-panel apx-detail"><div class="apx-empty">Atlas yükleniyor…</div></article></div><div class="apx-calcs apx-noprint"><div class="apx-calc"><label for="apxFreq">Dalga boyu · Frekans (Hz)</label><input id="apxFreq" type="number" min="1" max="20000" value="1000"><output id="apxWaveOut">0,343 m</output></div><div class="apx-calc"><label for="apxDist">Geometrik delay · Yol farkı (m)</label><input id="apxDist" type="number" min="0" max="1000" step=".01" value="3.43"><output id="apxDelayOut">10,00 ms</output></div><div class="apx-calc"><label for="apxDb">Gerilim oranı · Seviye farkı (dB)</label><input id="apxDb" type="number" min="-120" max="120" step=".1" value="6.02"><output id="apxDbOut">2,000 ×</output></div></div><p class="apx-muted apx-noprint" style="font-size:11px">343 m/s ses hızıyla eğitim amaçlı ilk kestirimler. Gerçek sistem ayarı ölçüm, üretici verisi ve saha koşullarıyla doğrulanır.</p></div><div id="apxCardsView" class="apx-view"><div class="apx-tools apx-noprint"><input id="apxCardSearch" class="apx-search" type="search" placeholder="Kart, kategori veya teknik terim ara…"></div><div id="apxCards" class="apx-grid"></div></div><div id="apxWorkbookView" class="apx-view"><div class="apx-tools apx-noprint"><input id="apxTaskSearch" class="apx-search" type="search" placeholder="Görev veya modül ara…"></div><p class="apx-muted">Görevleri tamamla ve kanıtını kaydet. Bu kişisel çalışma kaydıdır; resmî öğretmen onayı değildir.</p><div id="apxTaskList" class="apx-grid"></div></div><div id="apxQuizView" class="apx-view"><div class="apx-panel"><div class="apx-tools apx-noprint"><select id="apxQuizModule" aria-label="Sınav modülü"><option value="all">Tüm modüller</option></select><button class="btn btn-gold" id="apxStartQuiz">10 soruluk test başlat</button></div><div class="apx-warning">Bu soru bankası kişisel tekrar içindir. Puanlar resmî sınav veya sertifika sonucu değildir.</div><div id="apxQuizHost"><div class="apx-empty">Bir modül seçip testi başlat.</div></div></div></div>
+ <div id="apxOfficialView" class="apx-view"><div class="apx-panel"><div class="apx-tools apx-noprint"><div><h3>Yayımlanmış öğrenci sınavları</h3><p class="apx-muted">Bu sınavlar sunucu tarafından yürütülür ve puanlanır. Kişisel tekrar testiyle karıştırma.</p></div><button class="btn btn-secondary" id="apxOfficialRefresh">Sınavları yenile</button></div><div id="apxOfficialStatus" class="report-box" role="status" aria-live="polite">Sınav listesi henüz yüklenmedi.</div><div id="apxOfficialHost"><div class="apx-empty">Sınavları görmek için yenile düğmesine bas.</div></div></div></div>
+ <div id="apxPrintBook" class="apx-print-book" aria-hidden="true"></div><div id="apxStatus" class="report-box" role="status" aria-live="polite">Eğitim kataloğu yükleniyor…</div>';
  footer.before(page);addStyles();
 }
 function metrics(){
@@ -90,6 +92,99 @@ function startQuiz(id){
   $('apxAgain').addEventListener('click',()=>startQuiz(id||'all'));
  });
 }
+let activeOfficialExam=null;
+function officialHostStatus(message){
+ const el=$('apxOfficialStatus');if(el)el.textContent=message;
+}
+async function refreshOfficialExams(){
+ const host=$('apxOfficialHost');if(!host)return;
+ if(typeof currentRole==='undefined'||currentRole!=='student'){
+  host.innerHTML='<div class="apx-empty">Resmî sınavlara öğrenci hesabıyla erişilir. Yönetici sınavları yönetim panelinden hazırlar.</div>';
+  officialHostStatus('Öğrenci hesabı ile giriş yap.');
+  return;
+ }
+ if(typeof appAuthorized!=='undefined'&&!appAuthorized){
+  host.innerHTML='<div class="apx-empty">Sınav erişimi için etkin öğrenci lisansı ve onaylı kayıt gerekir.</div>';
+  officialHostStatus('Lisans ve öğrenci kaydı doğrulanmalı.');
+  return;
+ }
+ if(!window.StagepulseEducationApi){
+  host.innerHTML='<div class="apx-empty">Eğitim sunucusu bağlantısı bu platformda kullanılamıyor.</div>';
+  officialHostStatus('Yerel uygulama köprüsü bulunamadı.');
+  return;
+ }
+ host.innerHTML='<div class="apx-empty">Yayımlanmış sınavlar sunucudan alınıyor…</div>';
+ try{
+  const result=await window.StagepulseEducationApi.request('published_exams');
+  const exams=Array.isArray(result.exams)?result.exams:[];
+  host.innerHTML=exams.length?exams.map(exam=>'<article class="apx-task"><h3>'+esc(exam.title)+'</h3><p>'+esc(exam.description||'Yayımlanmış Stagepulse değerlendirmesi')+'</p><p class="apx-muted">'+(exam.duration_minutes?esc(exam.duration_minutes)+' dakika':'Süre sınırı yok')+' · '+esc(exam.attempts_allowed)+' deneme hakkı</p><button class="btn btn-gold" data-official-exam="'+esc(exam.id)+'">Sınava başla</button></article>').join(''):'<div class="apx-empty">Şu anda yayımlanmış sınav bulunmuyor.</div>';
+  officialHostStatus(exams.length+' yayımlanmış sınav listelendi. Sorular ve sonuçlar sunucuda yönetilir.');
+ }catch(error){
+  host.innerHTML='<div class="apx-warning">Sınavlar yüklenemedi: '+esc(error.message||String(error))+'</div>';
+  officialHostStatus('Eğitim sunucusu isteği başarısız.');
+ }
+}
+async function beginOfficialExam(examId){
+ const host=$('apxOfficialHost');if(!host)return;
+ if(activeOfficialExam){officialHostStatus('Önce açık sınavı tamamla.');return;}
+ host.innerHTML='<div class="apx-empty">Sınav başlatılıyor…</div>';
+ try{
+  const result=await window.StagepulseEducationApi.request('exam_begin',{exam_id:examId});
+  if(!result.attempt?.id||!Array.isArray(result.questions)||!result.questions.length)throw new Error('Sunucu geçerli sınav/deneme verisi döndürmedi.');
+  activeOfficialExam={attemptId:result.attempt.id,exam:result.exam,questions:result.questions};
+  const fields=result.questions.map((q,index)=>{
+   const id=esc(q.id),type=String(q.question_type||'single_choice'),question=esc(q.question_text);
+   let controls='';
+   if(type==='true_false'){
+    controls='<label class="apx-option"><input type="radio" name="q_'+id+'" value="true" required><span>Doğru</span></label><label class="apx-option"><input type="radio" name="q_'+id+'" value="false" required><span>Yanlış</span></label>';
+   }else if(type==='short_answer'){
+    controls='<textarea class="apx-evidence" name="q_'+id+'" rows="3" maxlength="2000" required aria-label="Yanıt"></textarea>';
+   }else if(type==='multiple_choice'){
+    controls=arr(q.options).map(option=>'<label class="apx-option"><input type="checkbox" name="q_'+id+'" value="'+esc(option)+'"><span>'+esc(option)+'</span></label>').join('');
+   }else{
+    controls=arr(q.options).map(option=>'<label class="apx-option"><input type="radio" name="q_'+id+'" value="'+esc(option)+'" required><span>'+esc(option)+'</span></label>').join('');
+   }
+   return '<fieldset class="apx-question" data-official-question="'+id+'" data-question-type="'+esc(type)+'"><legend>'+(index+1)+'. '+question+'</legend><small class="apx-muted">'+esc(q.points)+' puan</small>'+controls+'</fieldset>';
+  }).join('');
+  host.innerHTML='<form id="apxOfficialExamForm"><div class="apx-warning"><strong>'+esc(result.exam.title)+'</strong><p>Yanıtlar sunucuya gönderilir. Doğru cevaplar istemciye verilmez; puan ve süre sunucuda hesaplanır.</p>'+(result.exam.duration_minutes?'<p>Süre sınırı: '+esc(result.exam.duration_minutes)+' dakika.</p>':'')+'</div>'+fields+'<button class="btn btn-gold" type="submit">Sınavı bitir ve gönder</button></form>';
+  officialHostStatus('Sınav başladı. Yanıtları tamamlayıp gönder.');
+ }catch(error){
+  activeOfficialExam=null;
+  host.innerHTML='<div class="apx-warning">Sınav başlatılamadı: '+esc(error.message||String(error))+'</div>';
+  officialHostStatus('Sınav başlatma isteği başarısız.');
+ }
+}
+async function submitOfficialExam(form){
+ if(!activeOfficialExam)return;
+ const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+ const answers={};
+ try{
+  form.querySelectorAll('[data-official-question]').forEach(group=>{
+   const id=group.dataset.officialQuestion,type=group.dataset.questionType;
+   if(type==='true_false'){
+    const selected=group.querySelector('input[type="radio"]:checked');
+    if(selected)answers[id]=selected.value==='true';
+   }else if(type==='multiple_choice'){
+    answers[id]=Array.from(group.querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);
+   }else if(type==='short_answer'){
+    answers[id]=(group.querySelector('textarea')?.value||'').trim();
+   }else{
+    const selected=group.querySelector('input[type="radio"]:checked');
+    if(selected)answers[id]=selected.value;
+   }
+  });
+  const result=await window.StagepulseEducationApi.request('exam_submit',{attempt_id:activeOfficialExam.attemptId,answers});
+  const r=result.result||{};
+  activeOfficialExam=null;
+  $('apxOfficialHost').innerHTML='<div class="apx-example"><strong>Sunucu sonucu: '+esc(r.score)+' / '+esc(r.max_score)+' puan · %'+esc(r.percent)+'</strong><p>'+(r.passed?'Başarılı':'Başarısız')+' · '+esc(r.correct_count)+' / '+esc(r.question_count)+' doğru · '+esc(r.status)+'</p><p>Sonuç '+esc(r.submitted_at||'')+' tarihinde kaydedildi. Puanlama sunucuda yapıldı.</p></div><button class="btn btn-secondary" id="apxOfficialRefreshAfterSubmit">Sınav listesini yenile</button>';
+  $('apxOfficialRefreshAfterSubmit')?.addEventListener('click',refreshOfficialExams);
+  officialHostStatus('Sınav sunucuya teslim edildi ve notlandırıldı.');
+ }catch(error){
+  if(submit)submit.disabled=false;
+  officialHostStatus('Sınav gönderilemedi: '+(error.message||String(error)));
+  const note=document.createElement('div');note.className='apx-warning';note.textContent='Yanıtlar henüz sunucu tarafından teslim alındı olarak doğrulanmadı. Bağlantıyı kontrol edip yeniden gönder.';form.prepend(note);
+ }
+}
 function updateCalcs(){
  const f=Number($('apxFreq').value),d=Number($('apxDist').value),db=Number($('apxDb').value);
  $('apxWaveOut').textContent=f>0?(343/f).toLocaleString('tr-TR',{maximumFractionDigits:4})+' m':'Geçerli frekans gir';
@@ -98,7 +193,7 @@ function updateCalcs(){
 }
 function view(name){
  document.querySelectorAll('[data-apx-tab]').forEach(b=>b.classList.toggle('active',b.dataset.apxTab===name));
- ['atlas','cards','workbook','quiz'].forEach(v=>$('apx'+v[0].toUpperCase()+v.slice(1)+(v==='atlas'?'':'View')).classList.toggle('active',v===name));
+ ['atlas','cards','workbook','quiz','official'].forEach(v=>$('apx'+v[0].toUpperCase()+v.slice(1)+(v==='atlas'?'':'View')).classList.toggle('active',v===name));
 }
 function printBook(){
  const root=$('apxRoot'),host=$('apxPrintBook');
@@ -123,10 +218,22 @@ function bind(){
  $('apxPrint').addEventListener('click',printBook);
  $('apxVideos').addEventListener('click',()=>typeof setPage==='function'&&setPage('videoacademy'));
  $('apxPdfs').addEventListener('click',()=>typeof setPage==='function'&&setPage('pdf'));
- document.querySelectorAll('[data-apx-tab]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.apxTab)));
+ document.querySelectorAll('[data-apx-tab]').forEach(b=>b.addEventListener('click',()=>{
+  view(b.dataset.apxTab);
+  if(b.dataset.apxTab==='official')refreshOfficialExams();
+ }));
  $('apxLessonSearch').addEventListener('input',renderList);$('apxCardSearch').addEventListener('input',renderCards);$('apxTaskSearch').addEventListener('input',renderTasks);
  ['apxFreq','apxDist','apxDb'].forEach(id=>$(id).addEventListener('input',updateCalcs));
  $('apxStartQuiz').addEventListener('click',()=>startQuiz($('apxQuizModule').value));
+ $('apxOfficialRefresh')?.addEventListener('click',refreshOfficialExams);
+ $('apxOfficialHost')?.addEventListener('click',e=>{
+  const button=e.target.closest('[data-official-exam]');
+  if(button)beginOfficialExam(button.dataset.officialExam);
+ });
+ $('apxOfficialHost')?.addEventListener('submit',e=>{
+  const form=e.target.closest('#apxOfficialExamForm');
+  if(form){e.preventDefault();submitOfficialExam(form);}
+ });
  $('apxList').addEventListener('click',e=>{const b=e.target.closest('[data-apx-lesson]');if(b)renderLesson(b.dataset.apxLesson);});
  $('apxDetail').addEventListener('click',e=>{
   const done=e.target.closest('[data-apx-done]');if(done){const id=done.dataset.apxDone;state.completedLessons=state.completedLessons.includes(id)?state.completedLessons.filter(x=>x!==id):state.completedLessons.concat(id);saveState('Modül durumu kişisel kayda işlendi.');renderLesson(id);return;}
