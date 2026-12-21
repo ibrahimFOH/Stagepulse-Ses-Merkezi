@@ -98,7 +98,8 @@
           "answer_index": 0,
           "explanation": "Faz, periyodik sinyalin çevrim içindeki açısal/zamansal konumudur."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "sinyal_akisi_gain",
@@ -194,7 +195,8 @@
           "answer_index": 1,
           "explanation": "İki kontrol sinyal zincirinin farklı noktalarını etkiler."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "mikrofonlar",
@@ -290,7 +292,8 @@
           "answer_index": 0,
           "explanation": "Yönlü basınç gradyanlı mikrofonlar yakın mesafede düşük frekans artışı gösterebilir."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "dijital_mikser",
@@ -387,7 +390,8 @@
           "answer_index": 0,
           "explanation": "Pre-fader send, FOH kanal fader hareketinden bağımsız monitor seviyesi sağlar."
         }
-      ]
+      ],
+      "track_id": "digital_console"
     },
     {
       "id": "eq",
@@ -483,7 +487,8 @@
           "answer_index": 1,
           "explanation": "Seviye farkı, EQ'nun gerçek tonal etkisini değerlendirmeyi zorlaştırır."
         }
-      ]
+      ],
+      "track_id": "mix_mastering"
     },
     {
       "id": "dinamik_islemciler",
@@ -579,7 +584,8 @@
           "answer_index": 0,
           "explanation": "Gate, threshold altında kalan istenen sinyalleri de bastırabilir."
         }
-      ]
+      ],
+      "track_id": "mix_mastering"
     },
     {
       "id": "efektler",
@@ -675,7 +681,8 @@
           "answer_index": 1,
           "explanation": "343 m/s ses hızı varsayımıyla 3,43 m yaklaşık 0,01 s yani 10 ms'dir."
         }
-      ]
+      ],
+      "track_id": "mix_mastering"
     },
     {
       "id": "pa_sistem",
@@ -771,7 +778,8 @@
           "answer_index": 1,
           "explanation": "Sub-top birleşimi polarite, gecikme ve crossover etkileşimine duyarlıdır."
         }
-      ]
+      ],
+      "track_id": "pa_system"
     },
     {
       "id": "sistem_hizalama",
@@ -867,7 +875,8 @@
           "answer_index": 0,
           "explanation": "Polarite tersleme, frekansa bağlı faz ilişkilerinin tümünü otomatik çözmez."
         }
-      ]
+      ],
+      "track_id": "pa_system"
     },
     {
       "id": "monitor_iem",
@@ -964,7 +973,8 @@
           "answer_index": 1,
           "explanation": "Düşük seviyeden başlayıp her kaynağı kontrollü eklemek daha güvenlidir."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "rf_kablosuz",
@@ -1061,7 +1071,8 @@
           "answer_index": 1,
           "explanation": "Sorun kaynağını bulmak için RF zinciri ve saha koşulları sırayla kontrol edilmelidir."
         }
-      ]
+      ],
+      "track_id": "rf_wireless"
     },
     {
       "id": "dante_aglari",
@@ -1158,7 +1169,8 @@
           "answer_index": 1,
           "explanation": "Katmanları sırayla kontrol etmek ağ ve ses akışı sorunlarını ayırır."
         }
-      ]
+      ],
+      "track_id": "digital_console"
     },
     {
       "id": "akustik_mekan",
@@ -1254,7 +1266,8 @@
           "answer_index": 0,
           "explanation": "Akustik sönümleme frekansla değişir; ölçüm yöntemi ve oda koşulları belirtilmelidir."
         }
-      ]
+      ],
+      "track_id": "spl_acoustics"
     },
     {
       "id": "spl_guvenlik",
@@ -1350,7 +1363,8 @@
           "answer_index": 1,
           "explanation": "Sonucun yorumlanabilmesi için ölçüm koşulları ve cihaz bilgileri gerekir."
         }
-      ]
+      ],
+      "track_id": "spl_acoustics"
     },
     {
       "id": "sahne_operasyonu",
@@ -1447,7 +1461,8 @@
           "answer_index": 1,
           "explanation": "Elektrik, rigging, kablo rotası ve acil erişim gerçek sahada kontrol edilmelidir."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "kayit_daw",
@@ -1543,7 +1558,8 @@
           "answer_index": 0,
           "explanation": "Export dosyasının yeniden açılıp dinlenmesi dosya bütünlüğünü ve içerik hatalarını yakalar."
         }
-      ]
+      ],
+      "track_id": "studio_post"
     },
     {
       "id": "miksaj",
@@ -1639,7 +1655,8 @@
           "answer_index": 1,
           "explanation": "Seviye farkı duyusal değerlendirmeyi etkiler; karşılaştırma olabildiğince eşit koşulda yapılmalıdır."
         }
-      ]
+      ],
+      "track_id": "mix_mastering"
     },
     {
       "id": "mastering",
@@ -1735,7 +1752,8 @@
           "answer_index": 0,
           "explanation": "Dither, bit derinliği azaltımında quantization distorsiyonunu yönetmek için kullanılır."
         }
-      ]
+      ],
+      "track_id": "mix_mastering"
     },
     {
       "id": "ariza_teshis",
@@ -1832,7 +1850,8 @@
           "answer_index": 1,
           "explanation": "İzlenebilir bakım için olayın ve uygulanan işlemin kaydı gerekir."
         }
-      ]
+      ],
+      "track_id": "maintenance"
     },
     {
       "id": "teknik_dokumantasyon",
@@ -1929,7 +1948,8 @@
           "answer_index": 0,
           "explanation": "Yöntem ve koşul olmadan sayısal sonuçların yorumu sınırlıdır."
         }
-      ]
+      ],
+      "track_id": "live_sound"
     },
     {
       "id": "yazilimlar_uzak",
@@ -2026,7 +2046,8 @@
           "answer_index": 1,
           "explanation": "Gerçek geri yükleme testi, yedek dosyanın kullanılabilir olduğunu doğrular."
         }
-      ]
+      ],
+      "track_id": "studio_post"
     },
     {
       "id": "elektronik_servis",
@@ -2122,7 +2143,8 @@
           "answer_index": 1,
           "explanation": "Elektriksel servis tehlikelidir; korumaları devre dışı bırakmadan yetkin servis gerekir."
         }
-      ]
+      ],
+      "track_id": "maintenance"
     },
     {
       "id": "yayincilik",
@@ -2218,7 +2240,8 @@
           "answer_index": 0,
           "explanation": "Teslim dosyası gerçek oynatma zincirinde kontrol edilmelidir."
         }
-      ]
+      ],
+      "track_id": "speech_broadcast"
     },
     {
       "id": "yapay_zeka",
@@ -2315,7 +2338,8 @@
           "answer_index": 1,
           "explanation": "Otomasyon hatası operasyonu kilitlememeli; kontrollü geri dönüş yolu bulunmalıdır."
         }
-      ]
+      ],
+      "track_id": "studio_post"
     },
     {
       "id": "stage_power_distribution",
