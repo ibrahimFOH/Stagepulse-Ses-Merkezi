@@ -8,7 +8,7 @@ from itertools import combinations
 import sys
 
 import fitz
-import numpy as np
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parents[2]
 DIRECTORIES = {
@@ -82,11 +82,11 @@ def check_fonts(page, path: Path, page_number: int, errors: list[str]) -> None:
 
 def check_render(page, path: Path, page_number: int, errors: list[str]) -> None:
     pix = page.get_pixmap(matrix=fitz.Matrix(0.35, 0.35), colorspace=fitz.csRGB, alpha=False)
-    array = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
-    ink_ratio = float(np.any(array[:, :, :3] < 245, axis=2).mean())
-    if ink_ratio < MIN_PAGE_INK:
+    image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    deviation = ImageStat.Stat(image.convert("L")).stddev[0]
+    if deviation < 0.5:
         errors.append(
-            f"{path.name} sayfa {page_number}: render neredeyse boş (ink={ink_ratio:.5f})"
+            f"{path.name} sayfa {page_number}: render neredeyse boş (ton dağılımı={deviation:.3f})"
         )
 
 
