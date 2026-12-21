@@ -1096,8 +1096,7 @@ class AppApi(AcousticAnalysisApi):
             self._persist_auth_session()
             access = str(refreshed["access_token"])
 
-        body = {"action": action, **fields}
-        body.setdefault("platform", "windows")
+        body = {**fields, "action": action, "platform": "windows"}
         request = Request(
             SUPABASE_URL + "/functions/v1/sesm-education-admin",
             data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
