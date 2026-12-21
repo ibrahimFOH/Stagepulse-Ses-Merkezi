@@ -1,0 +1,63 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+WIN_UI = ROOT / "ui"
+ANDROID_UI = REPO / "android" / "app" / "src" / "main" / "assets" / "ui"
+ANDROID_MAIN = REPO / "android" / "app" / "src" / "main" / "java" / "com" / "stagepulse" / "sesmerkezi" / "MainActivity.kt"
+WINDOWS_API = ROOT / "Merkez.py"
+EDGE = REPO / "supabase" / "functions" / "sesm-education-admin" / "index.ts"
+
+
+def test_student_exam_ui_uses_server_actions_and_never_client_grades():
+    win = (WIN_UI / "academy_plus.js").read_text("utf-8")
+    android = (ANDROID_UI / "academy_plus.js").read_text("utf-8")
+    assert win == android
+    for action in ("published_exams", "exam_begin", "exam_submit"):
+        assert "request('" + action + "'" in win
+    assert "Resmî sınavlar" in win
+    assert "Puanlama sunucuda yapıldı" in win
+    assert "q.correct_answer" not in win
+    assert "result.result" in win
+
+
+def test_student_education_bridge_is_limited_to_student_actions():
+    windows = WINDOWS_API.read_text("utf-8")
+    android = ANDROID_MAIN.read_text("utf-8")
+    for action in ("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"):
+        assert action in windows
+        assert action in android
+    assert '"/functions/v1/sesm-education-admin"' in windows
+    assert '"/functions/v1/sesm-education-admin"' in android
+    assert 'if action not in allowed' in windows
+    assert 'if (action !in allowed)' in android
+
+
+def test_education_edge_function_implements_student_exam_and_pdf_endpoints():
+    source = EDGE.read_text("utf-8")
+    for action in ("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"):
+        assert 'action=="' + action + '"' in source
+    start = source.index('if(action=="exam_begin")')
+    end = source.index('if(action=="exam_submit")', start)
+    begin_block = source[start:end]
+    assert "correct_answer" not in begin_block
+    assert 'createSignedUrl(doc.data.storage_path,600)' in source
+
+
+def test_remote_student_pdf_uses_logged_signed_link_not_public_storage():
+    windows = (WIN_UI / "app.js").read_text("utf-8")
+    android = (ANDROID_UI / "app.js").read_text("utf-8")
+    for source in (windows, android):
+        assert "published_documents" in source
+        assert "document_open" in source
+        assert "item.remote" in source
+    assert "open_remote_pdf" in android
+
+
+def test_android_remote_pdf_url_is_restricted_to_the_private_education_bucket():
+    source = ANDROID_MAIN.read_text("utf-8")
+    contract = (REPO / "android/app/src/main/java/com/stagepulse/sesmerkezi/SecurityContract.kt").read_text("utf-8")
+    tests = (REPO / "android/app/src/test/java/com/stagepulse/sesmerkezi/SecurityContractTest.kt").read_text("utf-8")
+    assert "isTrustedEducationPdfUrl" in source
+    assert "sesm-education-pdfs" in contract
+    assert "remoteEducationPdfMustUseTrustedSignedStorageUrl" in tests
