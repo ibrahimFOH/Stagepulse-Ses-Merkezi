@@ -1139,6 +1139,60 @@ class AppApi(AcousticAnalysisApi):
             raise RuntimeError(str(code))
         return result
 
+    def save_remote_education_pdf(self, document_id: str, filename: str) -> dict[str, Any]:
+        """Download a published student PDF using a short-lived signed URL and a native save dialog."""
+        import webview
+
+        clean_id = str(document_id or "").strip()
+        try:
+            uuid.UUID(clean_id)
+        except (ValueError, AttributeError) as exc:
+            raise ValueError("Eğitim PDF belge kimliği geçersiz.") from exc
+
+        safe_name = Path(str(filename or "")).name
+        if not safe_name.lower().endswith(".pdf") or safe_name in ("", ".", "..") or len(safe_name) > 180:
+            raise ValueError("Eğitim PDF dosya adı geçersiz.")
+
+        result = self.education_request("document_open", {
+            "document_id": clean_id,
+            "event_type": "download",
+        })
+        signed_url = str(result.get("url") or "")
+        parsed = urlsplit(signed_url)
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname != "itasctyjzyewcykozuex.supabase.co"
+            or not parsed.path.startswith("/storage/v1/object/sign/sesm-education-pdfs/")
+            or not parsed.query
+        ):
+            raise RuntimeError("Eğitim PDF indirme bağlantısı güvenli depoya ait değil.")
+
+        destination = _dialog_path(self.window.create_file_dialog(
+            webview.SAVE_DIALOG,
+            save_filename=safe_name,
+            file_types=("PDF dosyası (*.pdf)",),
+        ))
+        if not destination:
+            return {"ok": False, "cancelled": True}
+
+        request = Request(signed_url, headers={"Accept": "application/pdf", "Cache-Control": "no-store"})
+        try:
+            with urlopen(request, timeout=30) as response:
+                data = response.read(64 * 1024 * 1024 + 1)
+        except (HTTPError, URLError, TimeoutError, OSError) as exc:
+            raise RuntimeError("Yayımlanmış PDF indirilemedi.") from exc
+        if len(data) > 64 * 1024 * 1024:
+            raise RuntimeError("PDF dosyası 64 MB sınırını aşıyor.")
+        if not data.startswith(b"%PDF-"):
+            raise RuntimeError("İndirilen dosya geçerli bir PDF değil.")
+
+        target = Path(destination)
+        if target.suffix.lower() != ".pdf":
+            target = target.with_suffix(".pdf")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(target, data)
+        return {"ok": True, "path": str(target), "title": safe_name}
+
     def teacher_students(self) -> dict[str, Any]:
         return self._edge_call("teacher_students")
 
