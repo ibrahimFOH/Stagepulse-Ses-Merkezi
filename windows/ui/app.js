@@ -298,11 +298,15 @@ async function stagepulseFetchVideoCatalog(url) {
   const response = await fetch(url, {cache:'no-store'});
   if (!response.ok) throw new Error('Video kataloğu alınamadı (HTTP '+response.status+').');
   const catalog = await response.json();
-  if (!catalog || catalog.version !== '1.0.0' || catalog.bucket !== 'github-lfs' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
-    throw new Error('Video kataloğu biçimi geçersiz; beklenen 20 ders ve GitHub LFS deposu bilgisi bulunamadı.');
+  if (!catalog || catalog.version !== '1.0.0' || catalog.bucket !== 'github-lfs' ||
+      catalog.playback !== 'github-lfs-batch-range' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
+    throw new Error('Video kataloğu biçimi geçersiz; Git LFS Batch akışı ve 20 ders bekleniyor.');
   }
-  if (catalog.lessons.some(x => !x || !/^[a-z0-9_]+$/.test(String(x.id || '')) || !/^videos\/[A-Za-z0-9_.-]+\.mp4$/.test(String(x.storage_path || '')))) {
-    throw new Error('Video kataloğunda güvenli olmayan ders kimliği veya GitHub video yolu var.');
+  if (catalog.lessons.some(x => !x || !/^[a-z0-9_]+$/.test(String(x.id || '')) ||
+      !/^videos\/[A-Za-z0-9_.-]+\.mp4$/.test(String(x.storage_path || '')) ||
+      !/^[a-f0-9]{64}$/.test(String(x.lfs_oid || '')) ||
+      !Number.isSafeInteger(x.lfs_size) || x.lfs_size < 16)) {
+    throw new Error('Video kataloğunda güvenli olmayan yol veya geçersiz Git LFS kimliği/boyutu var.');
   }
   return catalog;
 }
@@ -323,11 +327,21 @@ async function stagepulseLoadVideoCatalog() {
   stagepulseVideoLessons = catalog.lessons;
   stagepulseRenderVideoLessons();
 }
-function stagepulseVideoUrl(lesson) {
-  if (!lesson) return '';
-  const path = String(lesson.storage_path || '');
-  if (!/^videos\/[A-Za-z0-9_.-]+\.mp4$/.test(path)) return '';
-  return STAGEPULSE_VIDEO_RAW_BASE+path.split('/').map(encodeURIComponent).join('/');
+async function stagepulseVideoUrl(lesson) {
+  if (!lesson || !/^[a-f0-9]{64}$/.test(String(lesson.lfs_oid || '')) ||
+      !Number.isSafeInteger(lesson.lfs_size) || lesson.lfs_size < 16) {
+    throw new Error('Video LFS kimliği veya boyutu geçersiz.');
+  }
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const bridge = api() || (typeof accountApi === 'function' ? accountApi() : null);
+    if (bridge && typeof bridge.resolve_video_lfs_url === 'function') {
+      const result = await bridge.resolve_video_lfs_url(lesson.lfs_oid, lesson.lfs_size);
+      if (!result || result.ok !== true || !result.url) throw new Error('Git LFS güvenli video bağlantısı döndürmedi.');
+      return result.url;
+    }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error('Yerel video bağlantısı hazır değil. Uygulamayı kapatıp yeniden aç.');
 }
 function stagepulseRenderVideoLessons() {
   const list = stagepulseVideoEl('videoLessonList');
@@ -340,11 +354,11 @@ function stagepulseRenderVideoLessons() {
     const selected = lesson.id === stagepulseSelectedVideoLesson;
     return '<button type="button" class="video-lesson-item'+(selected?' active':'')+'" data-video-lesson="'+stagepulseVideoSafe(lesson.id)+'">'+
       '<strong>'+String(index+1).padStart(2,'0')+'. '+stagepulseVideoSafe(lesson.title)+'</strong>'+
-      '<small>GitHub’dan aç</small></button>';
+      '<small>Git LFS’den aç</small></button>';
   }).join('');
   list.querySelectorAll('[data-video-lesson]').forEach(button => button.addEventListener('click', () => stagepulseSelectVideoLesson(button.dataset.videoLesson)));
 }
-function stagepulseSelectVideoLesson(id) {
+async function stagepulseSelectVideoLesson(id) {
   const lesson = stagepulseVideoLessons.find(x => x.id === id);
   if (!lesson) return;
   stagepulseSelectedVideoLesson = id;
@@ -359,25 +373,33 @@ function stagepulseSelectVideoLesson(id) {
   if (order) order.textContent = 'DERS '+String(index+1).padStart(2,'0');
   if (duration) duration.textContent = lesson.duration_seconds ? Math.round(lesson.duration_seconds/60)+' dakika' : 'Tam ders';
   if (description) description.textContent = lesson.description || '';
-  const url = stagepulseVideoUrl(lesson);
   if (player) {
     player.pause();
     player.removeAttribute('src');
     player.load();
     player.onerror = () => {
-      if (status) status.textContent = 'Bu dersin MP4 dosyası GitHub üzerinden alınamadı. Beklenen yol: '+lesson.storage_path;
+      if (status && stagepulseSelectedVideoLesson === id) status.textContent = 'MP4 akışı yüklenemedi. Bağlantıyı kontrol edip yeniden dene.';
     };
     player.onloadedmetadata = () => {
-      if (status) status.textContent = 'Video GitHub üzerinden yüklendi. Oynat düğmesine basarak dersi başlat.';
+      if (status && stagepulseSelectedVideoLesson === id) {
+        const minutes = Number.isFinite(player.duration) ? Math.round(player.duration/60) : 0;
+        if (duration && minutes > 0) duration.textContent = minutes+' dakika';
+        status.textContent = 'Gerçek MP4 akışı yüklendi. Oynat düğmesine basarak dersi başlat.';
+      }
     };
-    if (url) {
-      if (status) status.textContent = 'Yalnızca seçilen ders GitHub’dan isteniyor…';
-      player.src = url;
-      player.load();
-    }
   }
-  if (status && !url) status.textContent = 'Bu ders için geçerli bir GitHub video yolu bulunamadı.';
+  if (status) status.textContent = 'Git LFS güvenli video bağlantısı hazırlanıyor…';
   stagepulseRenderVideoLessons();
+  try {
+    const url = await stagepulseVideoUrl(lesson);
+    if (stagepulseSelectedVideoLesson !== id) return;
+    if (!player) throw new Error('Video oynatıcı ekranı bulunamadı.');
+    player.src = url;
+    player.load();
+    if (status) status.textContent = 'Git LFS üzerinden video akışı bağlandı; MP4 metadata bekleniyor.';
+  } catch (error) {
+    if (status && stagepulseSelectedVideoLesson === id) status.textContent = 'Video bağlantısı kurulamadı: '+(error.message || String(error));
+  }
 }
 function stagepulseInitVideoAcademy() {
   const retry = stagepulseVideoEl('videoLessonRetry');
