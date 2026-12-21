@@ -313,7 +313,7 @@ try:
             or video_catalog.get("visibility") != "public"
             or video_catalog.get("platform_sync") != "windows+android"
             or video_catalog.get("upload_state") != "complete"
-            or video_catalog.get("playback") != "html5-video"
+            or video_catalog.get("playback") != "github-lfs-batch-range"
         ):
             errors.append("Video ders kataloğu sürümü veya Git LFS dağıtım sözleşmesi geçersiz.")
         if len(lessons) != 20 or len({item.get("id") for item in lessons}) != 20:
@@ -332,6 +332,23 @@ try:
                 break
             if file_name != storage_path.rsplit("/", 1)[-1]:
                 errors.append("Video dosya adı ile storage_path eşleşmiyor: " + lesson_id)
+                break
+            pointer_path = ROOT / storage_path
+            try:
+                pointer_text = pointer_path.read_text(encoding="utf-8")
+            except OSError:
+                errors.append("Video Git LFS pointer dosyası bulunamadı: " + lesson_id)
+                break
+            expected_pointer = (
+                "version https://git-lfs.github.com/spec/v1\\n"
+                + "oid sha256:" + str(item.get("lfs_oid", "")) + "\\n"
+                + "size " + str(item.get("lfs_size", "")) + "\\n"
+            )
+            if pointer_text != expected_pointer or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("lfs_oid", ""))):
+                errors.append("Video LFS OID/size manifest ile pointer arasında uyuşmuyor: " + lesson_id)
+                break
+            if not isinstance(item.get("lfs_size"), int) or item.get("lfs_size", 0) < 1:
+                errors.append("Video LFS nesne boyutu geçersiz: " + lesson_id)
                 break
             if item.get("status") != "available":
                 errors.append("Video kataloğunda yayımlanmamış veya doğrulanmamış ders var: " + lesson_id)
