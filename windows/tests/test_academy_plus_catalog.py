@@ -7,6 +7,8 @@ WIN_UI = ROOT / "ui"
 ANDROID_UI = REPO / "android" / "app" / "src" / "main" / "assets" / "ui"
 WIN_PDF = ROOT / "egitim_paketleri"
 ANDROID_PDF = REPO / "android" / "app" / "src" / "main" / "assets" / "egitim_paketleri"
+WIN_TRACKS = ROOT / "egitim_paketleri" / "stagepulse_egitim_katalogu_v1.json"
+ANDROID_TRACKS = REPO / "android" / "app" / "src" / "main" / "assets" / "egitim_paketleri" / "stagepulse_egitim_katalogu_v1.json"
 
 
 def load_catalog():
@@ -20,15 +22,16 @@ def test_academy_plus_catalog_is_complete_and_platform_identical():
     catalog = load_catalog()
     modules = catalog["modules"]
     assert catalog["schema_version"] == "1.0.0"
-    assert len(modules) == 24
-    assert len({module["id"] for module in modules}) == 24
+    assert catalog["curriculum_version"] == "1.1.0"
+    assert len(modules) == 46
+    assert len({module["id"] for module in modules}) == 46
     assert len(catalog["reference_cards"]) == 30
     assert len({card["id"] for card in catalog["reference_cards"]}) == 30
-    assert sum(len(module["tasks"]) for module in modules) == 72
-    assert sum(len(module["questions"]) for module in modules) == 72
+    assert sum(len(module["tasks"]) for module in modules) == 138
+    assert sum(len(module["questions"]) for module in modules) == 138
 
     required = {
-        "title", "level", "order", "objective", "flow", "points",
+        "title", "level", "order", "track_id", "objective", "flow", "points",
         "formula", "worked_example", "caution", "pdf_file", "video_id",
         "tasks", "questions"
     }
@@ -46,6 +49,27 @@ def test_academy_plus_catalog_is_complete_and_platform_identical():
             assert len(question["options"]) >= 3
             assert 0 <= question["answer_index"] < len(question["options"])
             assert question["explanation"].strip()
+
+
+def test_academy_modules_are_linked_to_all_nine_specialization_tracks():
+    catalog = load_catalog()
+    windows_bytes = WIN_TRACKS.read_bytes()
+    android_bytes = ANDROID_TRACKS.read_bytes()
+    assert windows_bytes == android_bytes
+    tracks_catalog = json.loads(windows_bytes.decode("utf-8"))
+    tracks = {track["id"]: track for track in tracks_catalog["tracks"]}
+    assert len(tracks) == 9
+
+    seen = set()
+    for module in catalog["modules"]:
+        track_id = module["track_id"]
+        assert track_id in tracks
+        track = tracks[track_id]
+        assert module["id"] in track["academy_module_ids"]
+        assert module["title"] in track["modules"]
+        seen.add(module["id"])
+    assert len(seen) == 46
+    assert tracks_catalog["catalog_version"] == "1.1.0"
 
 
 def test_academy_plus_links_existing_video_and_student_pdf_assets():
