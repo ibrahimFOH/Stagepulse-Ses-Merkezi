@@ -899,3 +899,81 @@ def test_education_request_uses_authenticated_bearer_and_student_allowlist(monke
     assert captured["authorization"] == "Bearer test-access-token"
     assert captured["body"]["action"] == "published_exams"
     assert captured["body"]["platform"] == "windows"
+
+
+def test_video_lfs_url_rejects_invalid_object_ids_before_network(monkeypatch):
+    api = Merkez.AppApi()
+    called = {"value": False}
+    monkeypatch.setattr(Merkez, "urlopen", lambda *args, **kwargs: called.update(value=True))
+    with pytest.raises(ValueError, match="kimliği"):
+        api.resolve_video_lfs_url("not-a-sha256", 1024)
+    with pytest.raises(ValueError, match="boyutu"):
+        api.resolve_video_lfs_url("a" * 64, 8)
+    assert called["value"] is False
+
+
+def test_video_lfs_url_uses_batch_api_and_validates_signed_download(monkeypatch):
+    api = Merkez.AppApi()
+    oid = "a" * 64
+    size = 123456
+    signed = "https://github-cloud.s3.amazonaws.com/repository/objects?token=test"
+    payload = {
+        "objects": [{
+            "oid": oid,
+            "size": size,
+            "actions": {"download": {"href": signed, "header": {}}}
+        }]
+    }
+
+    class FakeResponse:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, limit): return json.dumps(payload).encode("utf-8")
+
+    captured = {}
+    def fake_urlopen(request, timeout=0):
+        captured["url"] = request.full_url
+        captured["headers"] = dict(request.header_items())
+        captured["body"] = json.loads(request.data.decode("utf-8"))
+        captured["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(Merkez, "urlopen", fake_urlopen)
+    result = api.resolve_video_lfs_url(oid, size)
+    assert result["ok"] is True
+    assert result["url"] == signed
+    assert result["oid"] == oid and result["size"] == size
+    assert captured["url"].endswith(".git/info/lfs/objects/batch")
+    assert captured["headers"]["Accept"] == "application/vnd.git-lfs+json"
+    assert captured["body"]["operation"] == "download"
+    assert captured["body"]["objects"] == [{"oid": oid, "size": size}]
+
+
+def test_video_lfs_url_rejects_untrusted_download_hosts_and_custom_headers(monkeypatch):
+    api = Merkez.AppApi()
+    oid = "b" * 64
+    size = 456
+    responses = [
+        {"objects": [{"oid": oid, "size": size, "actions": {"download": {
+            "href": "https://attacker.invalid/file.mp4?token=x", "header": {}
+        }}}]},
+        {"objects": [{"oid": oid, "size": size, "actions": {"download": {
+            "href": "https://github-cloud.s3.amazonaws.com/file.mp4?token=x",
+            "header": {"Authorization": "Bearer hidden"}
+        }}}]},
+    ]
+
+    class FakeResponse:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, limit): return json.dumps(self.payload).encode("utf-8")
+
+    def fake_urlopen(request, timeout=0):
+        return FakeResponse(responses.pop(0))
+
+    monkeypatch.setattr(Merkez, "urlopen", fake_urlopen)
+    with pytest.raises(RuntimeError, match="güvenli"):
+        api.resolve_video_lfs_url(oid, size)
+    with pytest.raises(RuntimeError, match="özel başlıklar"):
+        api.resolve_video_lfs_url(oid, size)
