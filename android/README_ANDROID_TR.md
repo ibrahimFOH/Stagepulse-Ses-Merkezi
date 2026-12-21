@@ -1,7 +1,7 @@
-# Stagepulse Ses Mühendisliği Merkezi 4.1.6 · Android
+# Stagepulse Ses Mühendisliği Merkezi 4.1.8 · Android
 
 **Uygulama kimliği:** `com.stagepulse.sesmerkezi`  
-**Sürüm kodu:** `40106`  
+**Sürüm kodu:** `40108`  
 **Minimum Android:** API 26  
 **Hedef Android:** API 35  
 **Derleme:** JDK 17 · Gradle 8.13 (wrapper ve CI eşleşir) · Android Gradle Plugin 8.13.2 · Android SDK 35
@@ -16,7 +16,7 @@
 
 ## Android'de bulunan özellikler
 
-Kaynak sürümü 4.1.6'dır. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
+Kaynak sürümü 4.1.8'dir. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
 
 - Frekans Bulucu ve Kulak Eğitimi: nota/frekans tanıma, EQ dinleme, compressor ve noise gate A/B alıştırmaları.
 - Teknik Hesaplayıcılar: dBu/Vrms, dB oranları, dalga ve akustik ön hesapları.
@@ -24,7 +24,7 @@ Kaynak sürümü 4.1.6'dır. Özellik listesi kaynak kodda tanımlı kapsamı ö
 - Cue/Video Notları, saha kontrol listeleri ve öğrenci çalışma profili.
 - WAV kalite analizi: desteklenen WAV biçimlerinde peak/RMS ve dosya temel özellikleri. Windows masaüstündeki A/C/Z Leq, Fast/Slow ve L10/L50/L90 analiz kapsamıyla aynı değildir.
 - Tarayıcı tabanlı yaklaşık LUFS/LRA düzeyleme ve stereo PCM WAV dışa aktarma; Windows masaüstündeki DeMan K-weighting motoru ve EBU Loudness Test Set toplu referans karşılaştırması Android'de bulunmaz. EBU/ITU sertifikalı ölçüm veya profesyonel mastering limiteri değildir.
-- Video Ders Kütüphanesi: video ders senaryosu/storyboard ve oynatıcı arayüzü. Ekranın bulunması, bütün ders videolarının yayımlanmış olduğu anlamına gelmez.
+- Video Ders Kütüphanesi: 20 derslik Git LFS kataloğu ve HTML5 oynatıcı. Katalog yolları `videos/<dosya>.mp4` biçimindedir. LFS pointer'larının bulunması tek başına gerçek medya indirme, HTTP Range/seek veya cihazda oynatma kabulü değildir; bunlar ayrıca doğrulanmalıdır.
 - Eğitim Müfredatı: dokuz uzmanlık dalı, L0–L5 öğrenme basamakları, uygulama görevleri ve kısa bilgi sınavları. Yerel görev tikleri kişisel takiptir; resmî usta onayı değildir.
 - Öğrenci ilerlemesi, öğretmen değerlendirmesi ve PDF katılım belgesi. Katılım belgesi resmî yeterlilik veya akreditasyon sağlamaz.
 - OSC/UDP: IPv4 hedefe float/integer/string parametre gönderimi; M32/X32 için varsayılan port 10023. UDP paketi gönderildi bilgisi cihazın komutu uyguladığını kanıtlamaz.
@@ -73,7 +73,7 @@ APK yolu:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
-Debug APK geliştirme/test paketidir. 4.1.6 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
+Debug APK geliştirme/test paketidir. 4.1.8 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
 
 ## Gerçek cihaz kabul listesi
 
@@ -84,6 +84,8 @@ Bu liste açık kabul testleridir; tamamlandı işareti ancak test kanıtı kayd
 3. Mikrofon izni, RTA akışı ve ses girişini durdurma.
 4. WAV dosyası seçme, geçersiz biçim reddi ve analiz sonucu.
 5. Kırk bir PDF'nin harici görüntüleyicide açılması.
+9. 46 modülün, 138 görevin, 138 sorunun ve dokuz uzmanlık yolunun Android'de açılması ve ilerlemenin korunması.
+10. 20 video kataloğu kaydının gerçek LFS nesnelerine erişmesi; MP4 metadata, byte-range/seek ve ağ kesintisi testleri.
 6. Supabase giriş, çıkış, oturum geri yükleme, lisans etkinleştirme ve rol denetimi.
 7. Groq bağlantı testi, yanlış anahtar/yanlış model ve onay verilmemiş istek reddi.
 8. Güncelleme bildirimi, SHA-256 hatası ve imza uyumsuzluğu senaryoları.
