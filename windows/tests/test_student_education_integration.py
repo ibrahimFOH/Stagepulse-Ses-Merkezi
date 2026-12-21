@@ -15,7 +15,7 @@ def test_student_exam_ui_uses_server_actions_and_never_client_grades():
     assert win == android
     for action in ("published_exams", "exam_begin", "exam_submit"):
         assert "request('" + action + "'" in win
-    assert "Resmî sınavlar" in win
+    assert "Yayımlanmış sınavlar" in win
     assert "Puanlama sunucuda yapıldı" in win
     assert "q.correct_answer" not in win
     assert "result.result" in win
