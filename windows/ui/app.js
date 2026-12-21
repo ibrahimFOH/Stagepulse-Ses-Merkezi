@@ -1376,18 +1376,74 @@ const fallbackStudentPdfs=[
  {file:"Yeni_Konu_Sahne_Yonetimi_Protokol.pdf",title:"Sahne Yönetimi ve Protokol",description:"Sahne koordinasyonu ve operasyon protokolleri."}
 ];
 let studentPdfs=fallbackStudentPdfs,selectedStudentPdf=fallbackStudentPdfs[1].file;
+let remoteStudentPdfs=[];
 function initDocs(){
- $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
+ $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(item.remote){await openStudentPdf(item.file,true,'download');return;}if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
 }
 async function loadStudentPdfs(){
- if(api()){try{const list=await api().list_student_pdfs();if(Array.isArray(list)&&list.length)studentPdfs=list;}catch(_){} }
  const list=$('studentPdfButtons');if(!list)return;
- list.innerHTML=studentPdfs.map(item=>`<button class="student-pdf-btn ${item.file===selectedStudentPdf?'active':''}" data-student-pdf="${safeText(item.file)}"><strong>${safeText(item.title)}</strong><span>${safeText(item.description||'Öğrenci eğitim materyali')}</span></button>`).join('');
+ let localPdfs=fallbackStudentPdfs;
+ if(api()){
+  try{const local=await api().list_student_pdfs();if(Array.isArray(local)&&local.length)localPdfs=local;}
+  catch(error){console.warn('Yerel PDF kataloğu alınamadı:',error);}
+ }
+ remoteStudentPdfs=[];let remoteError='';
+ if(currentRole==='student'&&appAuthorized&&window.StagepulseEducationApi){
+  try{
+   const result=await window.StagepulseEducationApi.request('published_documents');
+   remoteStudentPdfs=(result.documents||[]).map(doc=>({
+    file:'remote:'+doc.id,document_id:doc.id,remote:true,title:doc.title,
+    description:(doc.description||doc.category||'Yayımlanmış eğitim PDF dosyası')+' · v'+doc.version,
+    category:doc.category||'genel',version:doc.version
+   }));
+  }catch(error){remoteError=error.message||'Sunucu PDF kataloğu alınamadı.';}
+ }
+ studentPdfs=[...localPdfs,...remoteStudentPdfs];
+ if(!list)return;
+ list.innerHTML=studentPdfs.map(item=>'<button class="student-pdf-btn '+(item.file===selectedStudentPdf?'active':'')+'" data-student-pdf="'+safeText(item.file)+'"><strong>'+safeText(item.title)+'</strong><span>'+safeText(item.description||'Öğrenci eğitim materyali')+(item.remote?' · Çevrimiçi':' · Çevrimdışı')+'</span></button>').join('');
+ if(remoteError){
+  const note=document.createElement('p');note.className='muted';note.textContent='Yayımlanmış sunucu PDF kataloğu yüklenemedi: '+remoteError;list.appendChild(note);
+ }
  list.querySelectorAll('[data-student-pdf]').forEach(btn=>btn.addEventListener('click',()=>openStudentPdf(btn.dataset.studentPdf)));
- if(!studentPdfs.some(x=>x.file===selectedStudentPdf))selectedStudentPdf=studentPdfs[0].file;
- openStudentPdf(selectedStudentPdf,false);
+ if(!studentPdfs.some(x=>x.file===selectedStudentPdf))selectedStudentPdf=studentPdfs[0]?.file||'';
+ if(selectedStudentPdf)await openStudentPdf(selectedStudentPdf,false);
 }
-function openStudentPdf(filename,updateButtons=true){const item=studentPdfs.find(x=>x.file===filename);if(!item)return;selectedStudentPdf=item.file;$('studentPdfTitle').textContent=item.title;$('studentPdfDescription').textContent=item.description||'Öğrenci eğitim PDF dosyası.';$('pdfFrame').src='/egitim_paketleri/'+encodeURIComponent(item.file);if(updateButtons)document.querySelectorAll('[data-student-pdf]').forEach(b=>b.classList.toggle('active',b.dataset.studentPdf===item.file));setStatus('Açık eğitim PDF’si: '+item.title);}
+async function openStudentPdf(filename,updateButtons=true,eventType='view'){
+ const item=studentPdfs.find(x=>x.file===filename);if(!item)return;
+ selectedStudentPdf=item.file;
+ $('studentPdfTitle').textContent=item.title;
+ $('studentPdfDescription').textContent=item.description||'Öğrenci eğitim PDF dosyası.';
+ if(updateButtons)document.querySelectorAll('[data-student-pdf]').forEach(b=>b.classList.toggle('active',b.dataset.studentPdf===item.file));
+ if(item.remote){
+  $('studentPdfDescription').textContent=(item.description||'Yayımlanmış eğitim PDF dosyası.')+' · Güvenli bağlantı 10 dakika geçerlidir.';
+  setStatus('Yayımlanmış PDF yetkisi doğrulanıyor: '+item.title);
+  try{
+   const result=await window.StagepulseEducationApi.request('document_open',{
+    document_id:item.document_id,event_type:eventType,platform:'windows'
+   });
+   if(!result.url)throw new Error('Sunucu imzalı PDF bağlantısı döndürmedi.');
+   if(true){
+    $('pdfFrame').src=result.url;
+    setStatus('Sunucudan açılan eğitim PDF’si: '+item.title);
+   }else{
+    await window.StagepulseEducationApi.openRemotePdf(result.url);
+    setStatus('PDF cihazın harici görüntüleyicisinde açılıyor: '+item.title);
+   }
+  }catch(error){
+   $('studentPdfDescription').textContent='PDF açılamadı: '+(error.message||String(error));
+   setStatus('Sunucu PDF erişimi başarısız: '+(error.message||String(error)));
+  }
+  return;
+ }
+ if(true){
+  $('pdfFrame').src='/egitim_paketleri/'+encodeURIComponent(item.file);
+ }else{
+  $('pdfFrame').src='about:blank';
+  $('studentPdfDescription').textContent=(item.description||'Öğrenci eğitim PDF dosyası.')+' Android PDF görüntüleyicisinde açmak için üstteki düğmeyi kullan.';
+ }
+ setStatus('Seçili eğitim PDF dosyası: '+item.title);
+}
+
 async function loadDocs(){if(!$('docSelect').options.length){let list=[];try{list=api()?await api().list_docs():await fetch('/ui/docs-list.json').then(r=>r.json());}catch(_){list=[];}if(!list.length)list=[{file:'00_BASLANGIC_TR.md',title:'Başlangıç ve güvenli kullanım'}];$('docSelect').innerHTML=list.map(d=>`<option value="${safeText(d.file)}">${safeText(d.title)}</option>`).join('');$('docListButtons').innerHTML=list.map(d=>`<button class="doc-select-btn" data-doc="${safeText(d.file)}">${safeText(d.title)}</button>`).join('');$('docSelect').addEventListener('change',()=>openDoc($('docSelect').value));$('docListButtons').querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>openDoc(b.dataset.doc)));}if($('docSelect').value)openDoc($('docSelect').value);}
 async function openDoc(filename){try{let d;if(api())d=await api().read_doc(filename);else{const response=await fetch('/assets/docs/'+encodeURIComponent(filename));d={title:filename,content:await response.text()};} const friendlyTitle=$('docSelect').selectedOptions?.[0]?.textContent;$('docTitle').textContent=friendlyTitle||d.title||'Ders kılavuzu';$('docBody').innerHTML=renderMarkdown(d.content||'');$('docSelect').value=filename;document.querySelectorAll('[data-doc]').forEach(b=>b.classList.toggle('active',b.dataset.doc===filename));}catch(err){$('docTitle').textContent='Belge açılamadı';$('docBody').textContent=err.message;}}
 function renderMarkdown(md){
@@ -1551,6 +1607,20 @@ function initMeasurementAdminPanel(){
 }
 
 function commerceApi(){return api();}
+window.StagepulseEducationApi = window.StagepulseEducationApi || {
+ platform: 'windows',
+ request: async (action, payload = {}) => {
+  const bridge = api() || (typeof accountApi === 'function' ? accountApi() : null);
+  if (!bridge || typeof bridge.education_request !== 'function') throw new Error('Eğitim sunucusu bağlantısı bulunamadı.');
+  return bridge.education_request(action, payload);
+ },
+ openRemotePdf: async (url) => {
+  const bridge = api() || (typeof accountApi === 'function' ? accountApi() : null);
+  if (true) return { opened: false, url };
+  if (!bridge || typeof bridge.open_remote_pdf !== 'function') throw new Error('Android PDF görüntüleyici köprüsü bulunamadı.');
+  return bridge.open_remote_pdf(url);
+ }
+};
 function applyAccountContext(context){
  currentAccountContext=context||null;currentRole=context?.role||'guest';
  const license=context?.licensed||{},trial=context?.trial||{};appAuthorized=currentRole==='owner'||license.active===true||trial.active===true;
