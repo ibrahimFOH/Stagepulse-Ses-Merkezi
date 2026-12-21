@@ -1378,7 +1378,7 @@ const fallbackStudentPdfs=[
 let studentPdfs=fallbackStudentPdfs,selectedStudentPdf=fallbackStudentPdfs[1].file;
 let remoteStudentPdfs=[];
 function initDocs(){
- $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(item.remote){await openStudentPdf(item.file,true,'download');return;}if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
+ $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(item.remote){const saved=await api().save_remote_education_pdf(item.document_id,item.file_name);if(saved&&saved.ok)setStatus('Yayımlanmış PDF kaydedildi: '+saved.path);else if(!(saved&&saved.cancelled))setStatus((saved&&saved.error)||'PDF kaydedilemedi.');return;}if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
 }
 async function loadStudentPdfs(){
  const list=$('studentPdfButtons');if(!list)return;
@@ -1394,7 +1394,7 @@ async function loadStudentPdfs(){
    remoteStudentPdfs=(result.documents||[]).map(doc=>({
     file:'remote:'+doc.id,document_id:doc.id,remote:true,title:doc.title,
     description:(doc.description||doc.category||'Yayımlanmış eğitim PDF dosyası')+' · v'+doc.version,
-    category:doc.category||'genel',version:doc.version
+    file_name:doc.file_name,category:doc.category||'genel',version:doc.version
    }));
   }catch(error){remoteError=error.message||'Sunucu PDF kataloğu alınamadı.';}
  }
