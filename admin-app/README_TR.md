@@ -20,12 +20,13 @@ Bu ayrı uygulama Stagepulse Ses Mühendisliği Merkezi'nin sahibi/usta öğretm
 - Ayarlar: yönetici şifresi değiştirme.
 - Eğitim Kataloğu: öğrenci uygulamasındaki eğitim paketleri.
 
-## Henüz olmayan özellikler
-- Ayrı öğrenci hesabı oluşturma ve parola sıfırlama işlemleri bu yönetim sürümünde ayrıca doğrulanmalıdır; hesap silme `sesm-education-admin` Edge Function üzerinden yürütülür.
-- Sınav/soru bankası/otomatik notlandırma Edge Function ve tablo dağıtımının Supabase üretim ortamında ayrıca doğrulanması gerekir.
-- Eğitim PDF yönetimi: yönetici paneli 4.1.2 ile yükleme, metadata düzenleme, sunucu kataloğunda yayınlama, silme ve kullanım istatistikleri bağlandı. Öğrenci uygulamasındaki PDF ekranına sunucu kataloğunun eklenmesi ayrıca gerekir.
-- Sınav yönetimi: yönetici paneli 4.1.2 ile sınav oluşturma/düzenleme, soru ekleme/silme, yayımlama ve öğrenci sonuçlarını görüntüleme bağlandı. Öğrenci uygulamasında sınav ekranı ayrıca entegre edilmelidir.
-Bu özellikler varmış gibi gösterilmez.
+## Öğrenci eğitim akışı ve kalan kapsam
+- Yönetici sınav/soru bankası oluşturma, yayımlama ve öğrenci sonuçlarını görme işlemlerini bu ayrı yönetim uygulamasından yürütür.
+- Öğrenci uygulaması, `sesm-education-admin` Edge Function üzerinden `published_exams`, `exam_begin` ve `exam_submit` işlemlerini yapar. Doğru cevaplar öğrenci istemcisine verilmez; puanlama sunucuda yapılır.
+- Yönetici PDF kataloğunda yayımlanan belgeler, öğrenci uygulamasında `published_documents` ile listelenir. Açma/indirme isteği `document_open` ile kayda alınır ve özel `sesm-education-pdfs` bucket'ından 10 dakikalık imzalı URL verilir.
+- Öğrenci sınavları ve PDF'ler etkin, onaylı öğrenci kaydı ile ödemesi onaylanmış etkin lisans gerektirir. Yerel çalışma kitapları ve paket içi PDF'ler çevrimdışı kalır.
+- Üretim ortamında Edge Function, SQL migration'ları, private Storage bucket ve RLS politikaları Supabase projesinde ayrıca dağıtılmış olmalıdır. Kaynak depoda bulunmaları tek başına canlı projeye dağıtıldıklarını kanıtlamaz.
+- Otomatik ödeme/abonelik, e-Fatura/e-Arşiv entegrasyonu ve CRM akışları bu yönetim uygulamasının parçası değildir; mevcut banka transferi ve manuel lisans onayı otomatik tahsilat sayılmaz.
 
 ## Sürüm
 
