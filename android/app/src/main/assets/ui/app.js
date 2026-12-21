@@ -352,16 +352,9 @@ async function stagepulseLoadVideoCatalog() {
 }
 function stagepulseVideoUrl(lesson) {
   if (!lesson) return '';
-  if (lesson.public_url) {
-    try {
-      const url = new URL(lesson.public_url);
-      if (url.protocol === 'https:' && url.hostname === 'itasctyjzyewcykozuex.supabase.co') return url.href;
-    } catch (_) { /* Kayıtlı URL geçersizse güvenli Storage yolu denenir. */ }
-  }
   const path = String(lesson.storage_path || '');
-  if (!/^courses\/[a-z0-9_]+\/[A-Za-z0-9_.-]+\.mp4$/.test(path)) return '';
-  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-  return STAGEPULSE_SUPABASE_URL+'/storage/v1/object/public/'+encodeURIComponent(stagepulseVideoBucket)+'/'+encodedPath;
+  if (!/^videos\\/[A-Za-z0-9_.-]+\\.mp4$/.test(path)) return '';
+  return STAGEPULSE_VIDEO_RAW_BASE+path.split('/').map(encodeURIComponent).join('/');
 }
 function stagepulseRenderVideoLessons() {
   const list = stagepulseVideoEl('videoLessonList');
