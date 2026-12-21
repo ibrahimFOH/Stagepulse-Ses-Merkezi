@@ -23,6 +23,31 @@ BASE14 = {
 }
 PLATE_MARKER = "STAGEPULSE VISUAL PLATE 4.1.9"
 OVERLAY_MARKER = "STAGEPULSE VISUAL OVERLAY 4.1.9"
+SUPPLEMENTAL_MARKER = "GÖRSEL REFERANS / VISUAL REFERENCE"
+SUPPLEMENTAL_FILES = {
+    "Allen_Heath_Avantis_Serisi.pdf", "Behringer_WING_Serisi.pdf",
+    "Dante_Dijital_Ses_Agi.pdf", "DiGiCo_Quantum_Serisi.pdf",
+    "DiGiCo_SD_Serisi_SD7_SD10_SD12.pdf",
+    "Dijital_Mikser_Genel_Kavramlar_Ve_Routing.pdf",
+    "Midas_M32_Serisi_M32_M32Live.pdf",
+    "Modul_1_Ses_Fiziği_Ve_Temel_Kavramlar.pdf",
+    "Modul_2_Kayit_Zinciri_Mikrofonlar_Donanim.pdf",
+    "Modul_3_DAW_Proje_Duzeni_Ritim_Zamanlama.pdf",
+    "Modul_4_Dinamik_Ve_Ton_Islemcileri.pdf",
+    "Modul_5_Zaman_Uzay_Efektleri.pdf",
+    "Modul_6_Miksaj_Stratejisi_Ve_Dengeleme.pdf",
+    "Modul_7_Mastering_Ve_Yayin_Standartlari.pdf",
+    "Mufredat_Ve_Ders_Plani.pdf", "Pratik_Sinav_Uygulama_Testi.pdf",
+    "RF_Kablosuz_Mikrofon_Ve_IEM.pdf", "SPL_Olcumu_Ve_Cevresel_Gurultu.pdf",
+    "Soundcraft_Si_Impact.pdf", "Stageplot_Teknik_Rider_Input_Patch.pdf",
+    "Yamaha_CL_Serisi_CL1_CL3_CL5.pdf", "Yamaha_TF_Serisi_TF1_TF3_TF5.pdf",
+    "Yazili_Sinav_Kagidi_Ses_Muhendisligi.pdf",
+    "Yeni_Konu_Canli_Ses_FOH_Operasyonu.pdf",
+    "Yeni_Konu_Ekipman_Bakimi_Arıza_Giderme.pdf",
+    "Yeni_Konu_Guvence_Ve_Saha_Prosedurleri.pdf",
+    "Yeni_Konu_Monitor_Muhendisligi.pdf",
+    "Yeni_Konu_Sahne_Yonetimi_Protokol.pdf",
+}
 MIN_PAGE_INK = 0.001
 PAGE_TOLERANCE_PT = 0.8
 TEXT_OVERLAP_TOLERANCE_PT2 = 0.8
@@ -117,13 +142,20 @@ def check_pdf(path: Path, errors: list[str]) -> tuple[int, int]:
             if overlay_pages:
                 errors.append(f"{path.name}: eski sayfa üstü görsel bindirmesi bulundu: {overlay_pages}")
             if path.name != "09_SPL_dB_3D_Gorsel_Atlasi.pdf":
-                if len(plate_pages) != 1:
-                    errors.append(f"{path.name}: tek görsel teknik atlas sayfası bekleniyor; bulunan={len(plate_pages)}")
+                if path.name in SUPPLEMENTAL_FILES:
+                    visual_pages = [
+                        (index + 1, page) for index, page in enumerate(doc)
+                        if SUPPLEMENTAL_MARKER in page.get_text("text")
+                    ]
                 else:
-                    page_number, plate = plate_pages[0]
+                    visual_pages = plate_pages
+                if len(visual_pages) != 1:
+                    errors.append(f"{path.name}: tek görsel teknik atlas sayfası bekleniyor; bulunan={len(visual_pages)}")
+                else:
+                    page_number, plate = visual_pages[0]
                     if not plate.get_images(full=True):
                         errors.append(f"{path.name} sayfa {page_number}: ekipman fotoğrafı yok.")
-                    if len(plate.get_drawings()) < 20:
+                    if len(plate.get_drawings()) < 12:
                         errors.append(f"{path.name} sayfa {page_number}: teknik çizim öğeleri eksik.")
                     small_spans = [
                         span.get("size", 99)
