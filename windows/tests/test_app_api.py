@@ -893,7 +893,7 @@ def test_education_request_uses_authenticated_bearer_and_student_allowlist(monke
         captured["body"] = json.loads(request.data.decode("utf-8"))
         return FakeResponse()
     monkeypatch.setattr(Merkez, "urlopen", fake_urlopen)
-    result = api.education_request("published_exams")
+    result = api.education_request("published_exams", {"action": "exam_save", "platform": "android"})
     assert result == {"ok": True, "exams": []}
     assert captured["url"].endswith("/functions/v1/sesm-education-admin")
     assert captured["authorization"] == "Bearer test-access-token"
