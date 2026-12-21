@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { soleOwnerUserId } from "../../../../shared/contracts/owner_policy.ts";
 
-const MODULES = new Set(["frequency", "ear", "calculators", "protocol", "acoustics", "rta", "mixer", "wav", "lufs", "cues", "checklists", "docs"]);
+const MODULES = new Set(["frequency","ear","calculators","protocol","acoustics","rta","mixer","wav","lufs","cues","checklists","docs","sesin_temelleri","sinyal_akisi_gain","mikrofonlar","dijital_mikser","eq","dinamik_islemciler","efektler","pa_sistem","sistem_hizalama","monitor_iem","rf_kablosuz","dante_aglari","akustik_mekan","spl_guvenlik","sahne_operasyonu","kayit_daw","miksaj","mastering","ariza_teshis","teknik_dokumantasyon","yazilimlar_uzak","elektronik_servis","yayincilik","yapay_zeka","stage_power_distribution","cable_build_testing","analog_console_advanced","speaker_crossover_amp_subarray","system_analyzer_transfer_tuning","line_array_rigging_safety","fixed_install_70v_100v","live_multitrack_pro_tools","live_playback_click_cues","backline_instrument_care","tour_production_budget","critical_listening_reference_mix","stereo_miking_placement","vocal_comping_tuning_layering","advanced_mix_automation","mastering_loudness_delivery_qc","wireless_workbench_coordination","wireless_antenna_distribution","wireless_backup_frequencies","wireless_network_management","wireless_battery_firmware","wmas_advanced_wireless"]);
 const APP_URL = "https://stagepulse.com.tr";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
