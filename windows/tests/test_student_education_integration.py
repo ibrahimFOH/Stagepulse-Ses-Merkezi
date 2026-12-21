@@ -52,6 +52,11 @@ def test_remote_student_pdf_uses_logged_signed_link_not_public_storage():
         assert "document_open" in source
         assert "item.remote" in source
     assert "open_remote_pdf" in android
+    assert "file_name:doc.file_name" in windows
+    assert "file_name:doc.file_name" in android
+    assert "save_remote_education_pdf" in windows
+    assert "event_type': \"download\"" in (ROOT / "Merkez.py").read_text("utf-8")
+    assert "isTrustedEducationPdfUrl" in (REPO / "android/app/src/main/java/com/stagepulse/sesmerkezi/SecurityContract.kt").read_text("utf-8")
 
 
 def test_android_remote_pdf_url_is_restricted_to_the_private_education_bucket():
