@@ -495,6 +495,34 @@ class MainActivity : Activity() {
         return response
     }
 
+    private fun callEducationEdge(action: String, fields: JSONObject = JSONObject()): JSONObject {
+        val allowed = setOf("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open")
+        if (action !in allowed) throw IllegalArgumentException("Eğitim işlemi bu uygulama köprüsünde izinli değil.")
+        val token = requireMobileAccessToken()
+        val body = JSONObject(fields.toString()).put("action", action).put("platform", "android")
+        val response = requestSupabase("POST", "/functions/v1/sesm-education-admin", body, token)
+        if (!response.optBoolean("ok", false)) {
+            throw IllegalStateException(response.optString("error").ifBlank { "Eğitim servisi isteği tamamlayamadı." })
+        }
+        return response
+    }
+
+    private fun openRemoteEducationPdf(rawUrl: String): JSONObject {
+        val uri = android.net.Uri.parse(rawUrl)
+        val valid = uri.scheme.equals("https", true) &&
+            uri.host.equals("itasctyjzyewcykozuex.supabase.co", true) &&
+            uri.encodedPath.orEmpty().startsWith("/storage/v1/object/sign/sesm-education-pdfs/") &&
+            !uri.getQueryParameter("token").isNullOrBlank()
+        if (!valid) throw IllegalArgumentException("PDF bağlantısı güvenli eğitim deposuna ait değil.")
+        val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+        try {
+            startActivity(intent)
+        } catch (error: Exception) {
+            throw IllegalStateException("PDF görüntüleyici açılamadı. Cihazda uyumlu bir uygulama bulunmalı.", error)
+        }
+        return JSONObject().put("ok", true)
+    }
+
     private fun fetchMobileContext(): JSONObject {
         val context = callSesEdge("context")
         storeSecret("account_context", context.toString())
@@ -1024,6 +1052,12 @@ class MainActivity : Activity() {
             "check_updates" -> return checkMobileAppUpdates()
             "install_update" -> return queueMobileAppUpdate(payload.optString("manifest"))
             "ai_chat" -> return requestMobileAi(payload)
+            "education_request" -> {
+                val actionName = payload.optString("action")
+                val fields = payload.optJSONObject("payload") ?: JSONObject()
+                return callEducationEdge(actionName, fields)
+            }
+            "open_remote_pdf" -> return openRemoteEducationPdf(payload.optString("url"))
             "app_info" -> {
                 val cachedLicense = cachedMobileOfflineLicense()
                 val validCache = cachedLicense != null
