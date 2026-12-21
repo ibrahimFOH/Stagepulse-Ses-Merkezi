@@ -1069,6 +1069,79 @@ class AppApi(AcousticAnalysisApi):
     def license_revoke(self, license_id: str) -> dict[str, Any]:
         return self._edge_call("license_revoke", {"license_id": license_id})
 
+    def resolve_video_lfs_url(self, oid: str, size: int) -> dict[str, Any]:
+        """Resolve one public Git LFS MP4 object to a short-lived, validated download URL."""
+        clean_oid = str(oid or "").strip().lower()
+        if not re.fullmatch(r"[a-f0-9]{64}", clean_oid):
+            raise ValueError("Video LFS nesne kimliği geçersiz.")
+        try:
+            expected_size = int(size)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Video LFS nesne boyutu geçersiz.") from exc
+        if expected_size < 16 or expected_size > 2 * 1024 * 1024 * 1024:
+            raise ValueError("Video LFS nesne boyutu izin verilen sınırın dışında.")
+
+        endpoint = "https://github.com/ibrahimFOH/Stagepulse-Ses-Merkezi.git/info/lfs/objects/batch"
+        payload = {
+            "operation": "download",
+            "transfers": ["basic"],
+            "ref": {"name": "refs/heads/main"},
+            "objects": [{"oid": clean_oid, "size": expected_size}],
+        }
+        request = Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Accept": "application/vnd.git-lfs+json",
+                "Content-Type": "application/vnd.git-lfs+json",
+                "User-Agent": f"StagepulseSesMerkezi/{APP_VERSION}",
+            },
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=18) as response:
+                raw = response.read(512 * 1024 + 1)
+            if len(raw) > 512 * 1024:
+                raise RuntimeError("Git LFS Batch API yanıtı beklenenden büyük.")
+            result = json.loads(raw.decode("utf-8"))
+        except HTTPError as exc:
+            raise RuntimeError(f"Git LFS video servisi HTTP {exc.code} döndürdü.") from exc
+        except (URLError, TimeoutError, OSError) as exc:
+            raise RuntimeError("Git LFS video servisine ulaşılamadı.") from exc
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise RuntimeError("Git LFS video servisi geçerli JSON döndürmedi.") from exc
+
+        objects = result.get("objects")
+        if not isinstance(objects, list) or len(objects) != 1:
+            raise RuntimeError("Git LFS video servisi beklenen nesneyi döndürmedi.")
+        item = objects[0]
+        if item.get("oid") != clean_oid or item.get("size") != expected_size or item.get("error"):
+            raise RuntimeError("Git LFS video nesnesi bulunamadı veya boyutu uyuşmuyor.")
+        action = (item.get("actions") or {}).get("download") or {}
+        signed_url = str(action.get("href") or "")
+        parsed = urlsplit(signed_url)
+        host = (parsed.hostname or "").lower()
+        allowed_hosts = ("github.com", "githubusercontent.com", "amazonaws.com", "blob.core.windows.net")
+        if (
+            parsed.scheme != "https"
+            or parsed.username is not None
+            or parsed.password is not None
+            or not parsed.query
+            or not any(host == suffix or host.endswith("." + suffix) for suffix in allowed_hosts)
+        ):
+            raise RuntimeError("Git LFS güvenli indirme adresi döndürmedi.")
+        if action.get("header"):
+            raise RuntimeError("Git LFS indirme işlemi video oynatıcının gönderemediği özel başlıklar istiyor.")
+        expires_in = 0
+        expires_at = str(action.get("expires_at") or "")
+        if expires_at:
+            try:
+                from datetime import datetime, timezone
+                expires_in = max(0, int((datetime.fromisoformat(expires_at.replace("Z", "+00:00")) - datetime.now(timezone.utc)).total_seconds()))
+            except (TypeError, ValueError):
+                expires_in = 0
+        return {"ok": True, "url": signed_url, "expires_in": expires_in, "oid": clean_oid, "size": expected_size}
+
     def education_request(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         """Call the student-only education API; administrative actions are never exposed here."""
         allowed = {"published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"}
