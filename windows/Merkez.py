@@ -1069,6 +1069,77 @@ class AppApi(AcousticAnalysisApi):
     def license_revoke(self, license_id: str) -> dict[str, Any]:
         return self._edge_call("license_revoke", {"license_id": license_id})
 
+    def education_request(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Call the student-only education API; administrative actions are never exposed here."""
+        allowed = {"published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"}
+        action = str(action or "").strip()
+        if action not in allowed:
+            raise ValueError("Eğitim işlemi bu uygulama köprüsünde izinli değil.")
+        if payload is not None and not isinstance(payload, dict):
+            raise ValueError("Eğitim isteği alanları nesne olmalı.")
+        fields = dict(payload or {})
+        if len(json.dumps(fields, ensure_ascii=False).encode("utf-8")) > 240_000:
+            raise ValueError("Eğitim isteği çok büyük.")
+        if not self._session or not self._session.get("refresh_token"):
+            raise RuntimeError("Önce Stagepulse hesabına giriş yap.")
+
+        access = str(self._session.get("access_token") or "")
+        if not access or self._auth_user_request(access) is None:
+            refreshed = self._auth_request(
+                "/auth/v1/token?grant_type=refresh_token",
+                {"refresh_token": str(self._session["refresh_token"])},
+            )
+            if not refreshed.get("access_token") or not refreshed.get("refresh_token"):
+                self._clear_auth_session()
+                raise RuntimeError("Oturum süresi doldu. Yeniden giriş yap.")
+            self._session = refreshed
+            self._persist_auth_session()
+            access = str(refreshed["access_token"])
+
+        body = {"action": action, **fields}
+        body.setdefault("platform", "windows")
+        request = Request(
+            SUPABASE_URL + "/functions/v1/sesm-education-admin",
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": "Bearer " + access,
+            },
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=20) as response:
+                raw = response.read(1_000_001)
+            if len(raw) > 1_000_000:
+                raise RuntimeError("Eğitim servisi yanıt sınırını aştı.")
+            result = json.loads(raw.decode("utf-8"))
+        except HTTPError as exc:
+            raw = exc.read(2048).decode("utf-8", errors="replace")
+            try:
+                code = json.loads(raw).get("error", "EDUCATION_REQUEST_FAILED")
+            except json.JSONDecodeError:
+                code = "EDUCATION_REQUEST_FAILED"
+            if exc.code == 401:
+                self._clear_auth_session()
+                raise RuntimeError("Oturum geçersiz. Yeniden giriş yap.") from exc
+            messages = {
+                "STUDENT_ACCESS_REQUIRED": "Öğrenci hesabı onaylı değil veya etkin kayıt bulunamadı.",
+                "STUDENT_LICENSE_REQUIRED": "Eğitim sınavları ve sunucu PDF'leri için etkin, ödemesi onaylı lisans gerekli.",
+                "EXAM_NOT_AVAILABLE": "Sınav artık yayımlanmıyor veya erişilebilir değil.",
+                "EXAM_ATTEMPTS_EXHAUSTED": "Bu sınav için deneme hakkı doldu.",
+            }
+            raise RuntimeError(messages.get(str(code), f"Eğitim servisi isteği başarısız ({exc.code}, {code}).")) from exc
+        except (URLError, TimeoutError) as exc:
+            raise RuntimeError("Eğitim servisine ulaşılamadı. Yerel eğitim materyalleri kullanılabilir.") from exc
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise RuntimeError("Eğitim servisi geçerli JSON döndürmedi.") from exc
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            code = result.get("error", "EDUCATION_REQUEST_FAILED") if isinstance(result, dict) else "EDUCATION_REQUEST_FAILED"
+            raise RuntimeError(str(code))
+        return result
+
     def teacher_students(self) -> dict[str, Any]:
         return self._edge_call("teacher_students")
 
