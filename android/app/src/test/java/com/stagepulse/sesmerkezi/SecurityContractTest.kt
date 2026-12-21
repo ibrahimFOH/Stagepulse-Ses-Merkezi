@@ -21,6 +21,30 @@ class SecurityContractTest {
     }
 
     @Test
+    fun remoteEducationPdfMustUseTrustedSignedStorageUrl() {
+        assertTrue(SecurityContract.isTrustedEducationPdfUrl(
+            "https", "itasctyjzyewcykozuex.supabase.co",
+            "/storage/v1/object/sign/sesm-education-pdfs/user/file.pdf", true
+        ))
+        assertFalse(SecurityContract.isTrustedEducationPdfUrl(
+            "http", "itasctyjzyewcykozuex.supabase.co",
+            "/storage/v1/object/sign/sesm-education-pdfs/user/file.pdf", true
+        ))
+        assertFalse(SecurityContract.isTrustedEducationPdfUrl(
+            "https", "example.com",
+            "/storage/v1/object/sign/sesm-education-pdfs/user/file.pdf", true
+        ))
+        assertFalse(SecurityContract.isTrustedEducationPdfUrl(
+            "https", "itasctyjzyewcykozuex.supabase.co",
+            "/storage/v1/object/public/sesm-education-pdfs/user/file.pdf", true
+        ))
+        assertFalse(SecurityContract.isTrustedEducationPdfUrl(
+            "https", "itasctyjzyewcykozuex.supabase.co",
+            "/storage/v1/object/sign/sesm-education-pdfs/user/file.pdf", false
+        ))
+    }
+
+    @Test
     fun oscTargetsAreLimitedToLoopbackOrPrivateLan() {
         assertTrue(SecurityContract.isAllowedOscTarget("127.0.0.1", 9000))
         assertTrue(SecurityContract.isAllowedOscTarget("192.168.1.20", 8000))
