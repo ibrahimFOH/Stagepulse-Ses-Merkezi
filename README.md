@@ -83,7 +83,7 @@ Windows ve Android arayüzlerinde aynı 29 çalışma ekranı bulunur. Ekran adl
 
 ### Eğitim kataloğu
 
-Eğitim sistemi dokuz dal içerir: Canlı Ses/FOH/Monitör, RF/Kablosuz Mikrofon ve IEM, PA Sistem Tasarımı/DSP/Array, Stüdyo/Kayıt/Düzenleme/Miks, SPL/Akustik/Gürültü Ölçümü, Dijital Konsol, Konuşma/Podcast/Yayın, Kablolama/Bakım/Arıza Teşhisi ve Miks/Mastering. Yeterlilik basamakları L0–L5'tir. Öğrenci kitaplığında 41 PDF bulunur: 13 ana ders kitabı ve 28 tamamlayıcı eğitim dokümanı. Uygulama içindeki 12 konu kılavuzu PDF'lerden ayrı dokümanlardır. Katalog dosyası Windows ve Android varlıklarında byte düzeyinde aynı tutulur.
+Eğitim atlası 46 modül, 138 uygulama görevi, 138 açıklamalı soru ve 30 hızlı referans kartı içerir. İlk 24 temel modül ile eklenen 22 uzmanlık modülü Windows ve Android'de aynı JSON içeriğiyle dağıtılır; tüm modüller dokuz uzmanlık yolundan birine eşlenmiştir. Eğitim sistemi dokuz dal içerir: Canlı Ses/FOH/Monitör, RF/Kablosuz Mikrofon ve IEM, PA Sistem Tasarımı/DSP/Array, Stüdyo/Kayıt/Düzenleme/Miks, SPL/Akustik/Gürültü Ölçümü, Dijital Konsol, Konuşma/Podcast/Yayın, Kablolama/Bakım/Arıza Teşhisi ve Miks/Mastering. Yeterlilik basamakları L0–L5'tir. Öğrenci kitaplığında 41 PDF bulunur: 13 ana ders kitabı ve 28 tamamlayıcı eğitim dokümanı. Uygulama içindeki 12 konu kılavuzu PDF'lerden ayrı dokümanlardır. Katalog dosyası Windows ve Android varlıklarında byte düzeyinde aynı tutulur. Video kataloğu Git LFS için `github-lfs` ve `videos/<dosya>.mp4` sözleşmesini kullanır; gerçek LFS indirme ve video seek kabul testleri ayrıca yapılmalıdır.
 
 ## Depo düzeni
 
