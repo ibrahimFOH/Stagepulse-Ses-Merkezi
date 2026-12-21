@@ -39,9 +39,9 @@ def test_video_lesson_catalog_is_complete_and_mirrored():
         assert isinstance(lesson["lfs_size"], int) and lesson["lfs_size"] >= 16
         pointer = (REPO / lesson["storage_path"]).read_text("utf-8")
         assert pointer == (
-            "version https://git-lfs.github.com/spec/v1\\n"
-            f"oid sha256:{lesson['lfs_oid']}\\n"
-            f"size {lesson['lfs_size']}\\n"
+            "version https://git-lfs.github.com/spec/v1\n"
+            f"oid sha256:{lesson['lfs_oid']}\n"
+            f"size {lesson['lfs_size']}\n"
         )
 
 
