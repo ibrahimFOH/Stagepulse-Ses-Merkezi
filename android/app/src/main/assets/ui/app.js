@@ -312,9 +312,9 @@ function initCurriculumDownloads(){
 'use strict';
 const STAGEPULSE_VIDEO_CATALOG_PATH = 'video_lessons.json';
 const STAGEPULSE_VIDEO_CATALOG_REMOTE = 'https://raw.githubusercontent.com/ibrahimFOH/Stagepulse-Ses-Merkezi/main/windows/ui/video_lessons.json';
-const STAGEPULSE_SUPABASE_URL = 'https://itasctyjzyewcykozuex.supabase.co';
+const STAGEPULSE_VIDEO_RAW_BASE = 'https://raw.githubusercontent.com/ibrahimFOH/Stagepulse-Ses-Merkezi/main/';
 let stagepulseVideoLessons = [];
-let stagepulseVideoBucket = 'sesm-course-videos';
+let stagepulseVideoBucket = 'github-lfs';
 let stagepulseSelectedVideoLesson = '';
 
 function stagepulseVideoEl(id) { return document.getElementById(id); }
@@ -325,11 +325,11 @@ async function stagepulseFetchVideoCatalog(url) {
   const response = await fetch(url, {cache:'no-store'});
   if (!response.ok) throw new Error('Video kataloğu alınamadı (HTTP '+response.status+').');
   const catalog = await response.json();
-  if (!catalog || catalog.version !== '1.0.0' || catalog.bucket !== 'sesm-course-videos' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
-    throw new Error('Video kataloğu biçimi geçersiz; beklenen 20 ders ve Stagepulse Storage bucket bilgisi bulunamadı.');
+  if (!catalog || catalog.version !== '1.0.0' || catalog.bucket !== 'github-lfs' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
+    throw new Error('Video kataloğu biçimi geçersiz; beklenen 20 ders ve GitHub LFS deposu bilgisi bulunamadı.');
   }
   if (catalog.lessons.some(x => !x || !/^[a-z0-9_]+$/.test(String(x.id || '')) || !/^courses\/[a-z0-9_]+\/[A-Za-z0-9_.-]+\.mp4$/.test(String(x.storage_path || '')))) {
-    throw new Error('Video kataloğunda güvenli olmayan ders kimliği veya Storage yolu var.');
+    throw new Error('Video kataloğunda güvenli olmayan ders kimliği veya GitHub video yolu var.');
   }
   return catalog;
 }
@@ -374,7 +374,7 @@ function stagepulseRenderVideoLessons() {
     const selected = lesson.id === stagepulseSelectedVideoLesson;
     return '<button type="button" class="video-lesson-item'+(selected?' active':'')+'" data-video-lesson="'+stagepulseVideoSafe(lesson.id)+'">'+
       '<strong>'+String(index+1).padStart(2,'0')+'. '+stagepulseVideoSafe(lesson.title)+'</strong>'+
-      '<small>Supabase Storage’dan aç</small></button>';
+      '<small>GitHub’dan aç</small></button>';
   }).join('');
   list.querySelectorAll('[data-video-lesson]').forEach(button => button.addEventListener('click', () => stagepulseSelectVideoLesson(button.dataset.videoLesson)));
 }
@@ -399,18 +399,18 @@ function stagepulseSelectVideoLesson(id) {
     player.removeAttribute('src');
     player.load();
     player.onerror = () => {
-      if (status) status.textContent = 'Bu dersin MP4 dosyası Supabase Storage’da bulunamadı veya erişilemedi. Beklenen yol: '+lesson.storage_path;
+      if (status) status.textContent = 'Bu dersin MP4 dosyası GitHub üzerinden alınamadı. Beklenen yol: '+lesson.storage_path;
     };
     player.onloadedmetadata = () => {
-      if (status) status.textContent = 'Video Supabase Storage’dan yüklendi. Oynat düğmesine basarak dersi başlat.';
+      if (status) status.textContent = 'Video GitHub üzerinden yüklendi. Oynat düğmesine basarak dersi başlat.';
     };
     if (url) {
-      if (status) status.textContent = 'Yalnızca seçilen ders Supabase Storage’dan isteniyor…';
+      if (status) status.textContent = 'Yalnızca seçilen ders GitHub’dan isteniyor…';
       player.src = url;
       player.load();
     }
   }
-  if (status && !url) status.textContent = 'Bu ders için geçerli bir Supabase Storage yolu bulunamadı.';
+  if (status && !url) status.textContent = 'Bu ders için geçerli bir GitHub video yolu bulunamadı.';
   stagepulseRenderVideoLessons();
 }
 function stagepulseInitVideoAcademy() {
