@@ -15,6 +15,12 @@ internal object SecurityContract {
         scheme.equals("https", ignoreCase = true) &&
             host.equals("appassets.androidplatform.net", ignoreCase = true)
 
+    fun isTrustedEducationPdfUrl(scheme: String, host: String, path: String, hasToken: Boolean): Boolean =
+        scheme.equals("https", ignoreCase = true) &&
+            host.equals("itasctyjzyewcykozuex.supabase.co", ignoreCase = true) &&
+            path.startsWith("/storage/v1/object/sign/sesm-education-pdfs/") &&
+            hasToken
+
     fun isAllowedOscTarget(host: String, port: Int): Boolean {
         if (port !in 1..65535) return false
         val parts = host.split('.')
