@@ -16,4 +16,4 @@ Bir ses dosyası harici servise yüklendiğinde cihazından çıkar ve sağlayı
 
 ## Stagepulse Ses Merkezi
 
-Uygulamanın temel masaüstü araçları yerel çalışır. Harici yapay zekâ özelliğini kullanırken seçtiğin sağlayıcıya bağlantı kurulabilir; gönderilecek metin veya dosyanın kapsamını işlemden önce kontrol et.
+Uygulamanın temel Android araçları cihazda çalışır. Yerel Ollama yalnızca aynı cihazda/yerel ağda açıkça yapılandırılmış bir sunucuya istek gönderir; Groq gibi çevrimiçi sağlayıcılar onaylanan istem metnini sağlayıcının altyapısına iletir. İstek gövdesine ses/metin dosyası veya başka içerik ekleniyorsa bu veri de cihazdan çıkar. Her istekte kullanılan sağlayıcıyı, endpoint'i ve gönderilecek içeriği kontrol et. Müşteri, sanatçı, yayın veya etkinlik kayıtlarını ancak veri sahibi/işveren yetkisi ve uygulanabilir hukuki dayanak varsa gönder. Sağlayıcının güncel saklama, model eğitimi, bölgesel işleme ve silme koşullarını ayrıca incele. Arayüzdeki onay kutusu, üçüncü tarafın saklama politikasını değiştirmez veya hukuki izin yerine geçmez.
