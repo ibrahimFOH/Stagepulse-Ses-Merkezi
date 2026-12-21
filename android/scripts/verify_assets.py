@@ -340,9 +340,9 @@ try:
                 errors.append("Video Git LFS pointer dosyası bulunamadı: " + lesson_id)
                 break
             expected_pointer = (
-                "version https://git-lfs.github.com/spec/v1\\n"
-                + "oid sha256:" + str(item.get("lfs_oid", "")) + "\\n"
-                + "size " + str(item.get("lfs_size", "")) + "\\n"
+                "version https://git-lfs.github.com/spec/v1\n"
+                + "oid sha256:" + str(item.get("lfs_oid", "")) + "\n"
+                + "size " + str(item.get("lfs_size", "")) + "\n"
             )
             if pointer_text != expected_pointer or not re.fullmatch(r"[a-f0-9]{64}", str(item.get("lfs_oid", ""))):
                 errors.append("Video LFS OID/size manifest ile pointer arasında uyuşmuyor: " + lesson_id)
