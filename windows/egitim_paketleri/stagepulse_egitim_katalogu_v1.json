@@ -54,7 +54,13 @@
         "Rider, stageplot, input list, arıza teşhisi ve show dosyası",
         "Elektrik ve Sahne Güç Dağıtımı",
         "Canlı Playback, Click ve Cue Sistemleri",
-        "Tur Prodüksiyonu, Bütçe ve Müzik Sektörü"
+        "Tur Prodüksiyonu, Bütçe ve Müzik Sektörü",
+        "Sesin Temelleri",
+        "Sinyal Akışı ve Gain Staging",
+        "Mikrofonlar ve Sinyal Zinciri",
+        "Monitör ve IEM Mühendisliği",
+        "Etkinlik ve Sahne Operasyonu",
+        "Teknik Dokümantasyon ve Rider"
       ],
       "practicals": [
         "32 kanallı sanal/kağıt patch planını hazırla ve eğitmenle doğrula",
@@ -67,7 +73,13 @@
       "academy_module_ids": [
         "stage_power_distribution",
         "live_playback_click_cues",
-        "tour_production_budget"
+        "tour_production_budget",
+        "sesin_temelleri",
+        "sinyal_akisi_gain",
+        "mikrofonlar",
+        "monitor_iem",
+        "sahne_operasyonu",
+        "teknik_dokumantasyon"
       ]
     },
     {
@@ -85,7 +97,8 @@
         "Yedek Frekans ve RF Acil Durum Planı",
         "Ağ Üzerinden Kablosuz Sistem Yönetimi",
         "Kablosuz Sistemlerde Batarya ve Firmware Yönetimi",
-        "WMAS ve İleri Kablosuz Ses Sistemleri"
+        "WMAS ve İleri Kablosuz Ses Sistemleri",
+        "RF, Kablosuz Mikrofon ve IEM"
       ],
       "practicals": [
         "Gerçek cihaz modeli/bölgesi için üretici aralığını doğrula",
@@ -101,7 +114,8 @@
         "wireless_backup_frequencies",
         "wireless_network_management",
         "wireless_battery_firmware",
-        "wmas_advanced_wireless"
+        "wmas_advanced_wireless",
+        "rf_kablosuz"
       ]
     },
     {
@@ -117,7 +131,9 @@
         "Crossover, Amplifikatör Eşleştirme ve Sub-Array",
         "Sistem Analizörü, Transfer Function ve Tuning",
         "Line Array Kurulumu ve Rigging Güvenliği",
-        "Sabit Tesisat ve 70/100 V Hat Sistemleri"
+        "Sabit Tesisat ve 70/100 V Hat Sistemleri",
+        "PA Sistemleri ve Hoparlör Temelleri",
+        "Sistem Tuning, Faz ve Zaman Hizalama"
       ],
       "practicals": [
         "Mekan ölçülerinden kapsama ve dinleme noktaları planı çıkar",
@@ -131,7 +147,9 @@
         "speaker_crossover_amp_subarray",
         "system_analyzer_transfer_tuning",
         "line_array_rigging_safety",
-        "fixed_install_70v_100v"
+        "fixed_install_70v_100v",
+        "pa_sistem",
+        "sistem_hizalama"
       ]
     },
     {
@@ -146,7 +164,10 @@
         "Loudness, peak/true-peak sınırları ve teslim formatları",
         "Canlı Çok Kanallı Kayıt ve Pro Tools",
         "Stereo Mikrofonlama ve Mikrofon Yerleşimi",
-        "Vokal Comping, Tuning, Doubling ve Layering"
+        "Vokal Comping, Tuning, Doubling ve Layering",
+        "Kayıt Zinciri ve DAW",
+        "Ses Mühendisliği Yazılımları ve İş Akışı",
+        "Yapay Zekâ ve Geleceğin Ses İş Akışları"
       ],
       "practicals": [
         "Kuru kaynakları düzenle, dosya isimlendirme ve oturum arşivi kur",
@@ -159,7 +180,10 @@
       "academy_module_ids": [
         "live_multitrack_pro_tools",
         "stereo_miking_placement",
-        "vocal_comping_tuning_layering"
+        "vocal_comping_tuning_layering",
+        "kayit_daw",
+        "yazilimlar_uzak",
+        "yapay_zeka"
       ]
     },
     {
@@ -171,7 +195,9 @@
         "Kalibrasyon, cihaz sınıfı ve ölçüm belirsizliği",
         "Mesafe, yansıma, oda modları, RT60 ve soğurma",
         "Ölçüm noktası, süre, arka plan ve tekrar ölçümü",
-        "Saha raporu, sınırlamalar ve resmi mevzuat doğrulama"
+        "Saha raporu, sınırlamalar ve resmi mevzuat doğrulama",
+        "Akustik ve Mekân Ses Sistemleri",
+        "SPL Ölçümü ve İşitme Güvenliği"
       ],
       "practicals": [
         "Kalibratör ve ölçer bilgilerini ölçüm formuna kaydet",
@@ -179,7 +205,11 @@
         "Arka plan ölçümü ve tekrar ölçümünü karşılaştır",
         "Varsayım ve ölçülmüş veriyi ayıran teknik rapor teslim et"
       ],
-      "master_gate": "Kalibrasyon ve ölçüm koşulları belgeli rapor; dBFS/RTA verisini dB SPL diye sunmama; ölçüm belirsizliği ve sınırlar doğru yazılmalı."
+      "master_gate": "Kalibrasyon ve ölçüm koşulları belgeli rapor; dBFS/RTA verisini dB SPL diye sunmama; ölçüm belirsizliği ve sınırlar doğru yazılmalı.",
+      "academy_module_ids": [
+        "akustik_mekan",
+        "spl_guvenlik"
+      ]
     },
     {
       "id": "digital_console",
@@ -191,7 +221,9 @@
         "Scene/safe/recall scope, show dosyası ve yedekleme",
         "FOH/monitör/IEM iş akışı ve konsol arızaları",
         "Dante/ağ sesinin temelleri ve saat/örnekleme mantığı",
-        "Analog Mikser ve İleri Routing"
+        "Analog Mikser ve İleri Routing",
+        "Dijital Mikser ve Routing",
+        "Dante ve Dijital Ses Ağları"
       ],
       "practicals": [
         "M32 üzerinde sıfırdan show dosyası kur",
@@ -202,7 +234,9 @@
       ],
       "master_gate": "Gerçek konsolda görev kontrol listesi, doğru routing, güvenli recall ve bağımsız arıza çözümü.",
       "academy_module_ids": [
-        "analog_console_advanced"
+        "analog_console_advanced",
+        "dijital_mikser",
+        "dante_aglari"
       ]
     },
     {
@@ -214,7 +248,8 @@
         "Anlaşılabilirlik, EQ, de-esser, kompresyon ve gate",
         "Hibrit/uzaktan bağlantı, mix-minus ve geri besleme önleme",
         "Yayın loudness ve kayıt teslim standartları",
-        "Konuşma QC, telaffuz ve edit notları"
+        "Konuşma QC, telaffuz ve edit notları",
+        "Yayıncılık, Podcast ve Dijital Ses"
       ],
       "practicals": [
         "60 saniyelik konuşma kaydı ve oda tonu al",
@@ -222,7 +257,10 @@
         "Mix-minus sinyal akış şeması çiz ve test et",
         "Teslim loudness/QC raporu oluştur"
       ],
-      "master_gate": "Kesintisiz konuşma zinciri, anlaşılabilirlik değerlendirmesi ve teknik teslim standardı."
+      "master_gate": "Kesintisiz konuşma zinciri, anlaşılabilirlik değerlendirmesi ve teknik teslim standardı.",
+      "academy_module_ids": [
+        "yayincilik"
+      ]
     },
     {
       "id": "maintenance",
@@ -235,7 +273,9 @@
         "Hum/buzz, RF, dijital clock ve network arızaları",
         "Bakım kaydı, etiketleme, yedek ve envanter",
         "Kablo Yapımı, Lehimleme ve Test",
-        "Backline Kurulumu ve Enstrüman Bakımı"
+        "Backline Kurulumu ve Enstrüman Bakımı",
+        "Ekipman Bakımı ve Arıza Teşhisi",
+        "Elektronik Temeller ve Teknik Servis"
       ],
       "practicals": [
         "XLR 3 pin kabloyu şemaya göre test et",
@@ -247,7 +287,9 @@
       "master_gate": "Kablo test cihazı sonuçları, güvenli arıza teşhisi ve bakım kayıtları; elektrik panosu/şebeke müdahalesi yalnız yetkili personelde.",
       "academy_module_ids": [
         "cable_build_testing",
-        "backline_instrument_care"
+        "backline_instrument_care",
+        "ariza_teshis",
+        "elektronik_servis"
       ]
     },
     {
@@ -263,7 +305,12 @@
         "Referans A/B, premaster, LUFS ve true-peak kontrolü",
         "Critical Listening ve Referans Miks Analizi",
         "İleri Miks Otomasyonu",
-        "Mastering, Loudness ve Teslim QC"
+        "Mastering, Loudness ve Teslim QC",
+        "Ekolayzer (EQ) ve Filtreler",
+        "Compressor, Gate ve Dinamikler",
+        "Reverb, Delay ve Zaman Tabanlı Efektler",
+        "Miksaj Stratejisi ve Dengeleme",
+        "Mastering ve Yayın Standartları"
       ],
       "practicals": [
         "Ham çok kanallı oturumdan düzenli bir proje ve yedek oluştur.",
@@ -1228,7 +1275,12 @@
       "academy_module_ids": [
         "critical_listening_reference_mix",
         "advanced_mix_automation",
-        "mastering_loudness_delivery_qc"
+        "mastering_loudness_delivery_qc",
+        "eq",
+        "dinamik_islemciler",
+        "efektler",
+        "miksaj",
+        "mastering"
       ]
     }
   ],
