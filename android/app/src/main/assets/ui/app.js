@@ -1696,7 +1696,7 @@ const fallbackStudentPdfs=[
 let studentPdfs=fallbackStudentPdfs,selectedStudentPdf=fallbackStudentPdfs[1].file;
 let remoteStudentPdfs=[];
 function initDocs(){
- $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(item.remote){await openStudentPdf(item.file,true,'download');return;}if(window.StagepulseAndroid&&typeof window.StagepulseAndroid.openPdf==='function'){const ok=window.StagepulseAndroid.openPdf(item.file);if(!ok)throw new Error('PDF dosyası bulunamadı.');setStatus('PDF görüntüleyici açılıyor: '+item.title);return;}if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/assets/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
+ $('pdfDownload').addEventListener('click',async()=>{const item=studentPdfs.find(x=>x.file===selectedStudentPdf)||studentPdfs[0];try{if(item.remote){await openStudentPdf(item.file,true,'view');return;}if(window.StagepulseAndroid&&typeof window.StagepulseAndroid.openPdf==='function'){const ok=window.StagepulseAndroid.openPdf(item.file);if(!ok)throw new Error('PDF dosyası bulunamadı.');setStatus('PDF görüntüleyici açılıyor: '+item.title);return;}if(api()){const r=await api().save_student_pdf_dialog(item.file);if(r&&r.ok)setStatus('PDF kaydedildi: '+r.path);else if(!(r&&r.cancelled))setStatus((r&&r.error)||'PDF kaydedilemedi.');}else{const a=document.createElement('a');a.href='/assets/egitim_paketleri/'+encodeURIComponent(item.file);a.download=item.file;document.body.appendChild(a);a.click();a.remove();}}catch(err){setStatus('PDF kaydedilemedi: '+err.message);}});
 }
 async function loadStudentPdfs(){
  const list=$('studentPdfButtons');if(!list)return;
@@ -1712,7 +1712,7 @@ async function loadStudentPdfs(){
    remoteStudentPdfs=(result.documents||[]).map(doc=>({
     file:'remote:'+doc.id,document_id:doc.id,remote:true,title:doc.title,
     description:(doc.description||doc.category||'Yayımlanmış eğitim PDF dosyası')+' · v'+doc.version,
-    category:doc.category||'genel',version:doc.version
+    file_name:doc.file_name,category:doc.category||'genel',version:doc.version
    }));
   }catch(error){remoteError=error.message||'Sunucu PDF kataloğu alınamadı.';}
  }
