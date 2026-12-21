@@ -4,7 +4,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
-VIDEO_PATH = re.compile(r"videos/[A-Za-z0-9_.-]+\.mp4\Z")
+VIDEO_PATH = re.compile(r"videos/[A-Za-z0-9_.-]+\\.mp4\\Z")
+OID_PATH = re.compile(r"[a-f0-9]{64}\\Z")
 
 
 def test_video_lesson_catalog_is_complete_and_mirrored():
@@ -22,7 +23,7 @@ def test_video_lesson_catalog_is_complete_and_mirrored():
     assert catalog["visibility"] == "public"
     assert catalog["platform_sync"] == "windows+android"
     assert catalog["upload_state"] == "complete"
-    assert catalog["playback"] == "html5-video"
+    assert catalog["playback"] == "github-lfs-batch-range"
 
     lessons = catalog["lessons"]
     assert len(lessons) == 20
@@ -34,6 +35,14 @@ def test_video_lesson_catalog_is_complete_and_mirrored():
         assert VIDEO_PATH.fullmatch(lesson["storage_path"])
         assert lesson["file"] == lesson["storage_path"].rsplit("/", 1)[-1]
         assert lesson["status"] == "available"
+        assert OID_PATH.fullmatch(lesson["lfs_oid"])
+        assert isinstance(lesson["lfs_size"], int) and lesson["lfs_size"] >= 16
+        pointer = (REPO / lesson["storage_path"]).read_text("utf-8")
+        assert pointer == (
+            "version https://git-lfs.github.com/spec/v1\\n"
+            f"oid sha256:{lesson['lfs_oid']}\\n"
+            f"size {lesson['lfs_size']}\\n"
+        )
 
 
 def test_video_catalog_contract_matches_the_player_on_both_platforms():
@@ -45,9 +54,11 @@ def test_video_catalog_contract_matches_the_player_on_both_platforms():
     for source in (win_js, android_js):
         assert "function stagepulseInitVideoAcademy" in source
         assert "stagepulseLoadVideoCatalog()" in source
-        assert "stagepulseSelectVideoLesson" in source
-        assert r"/^videos\/[A-Za-z0-9_.-]+\.mp4$/" in source
-        assert r"/^courses\/" not in source
+        assert "async function stagepulseVideoUrl(lesson)" in source
+        assert "resolve_video_lfs_url" in source
+        assert "github-lfs-batch-range" in source
+        assert "STAGEPULSE_VIDEO_RAW_BASE+path" not in source
+        assert "Git LFS üzerinden video akışı bağlandı" in source
 
     for source in (win_html, android_html):
         assert 'data-page="videoacademy"' in source
