@@ -4,7 +4,7 @@
   "visibility": "public",
   "platform_sync": "windows+android",
   "upload_state": "complete",
-  "playback": "html5-video",
+  "playback": "github-lfs-batch-range",
   "lessons": [
     {
       "id": "sesin_temelleri",
@@ -16,7 +16,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Sesin_Temelleri_v3_stok.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "499bac6e8ba75c069dcb6537b63ff3e4c9d0c9e1889b8087340450b5fd8e4357",
+      "lfs_size": 604098638
     },
     {
       "id": "canli_ses_muhendisligi",
@@ -28,7 +30,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Canli_Ses_Muhendisligi.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "683dcab2eb585a9a79f043274d20b00512d459201a24e33756c342a7d723d28e",
+      "lfs_size": 240646694
     },
     {
       "id": "mikrofon_sinyal_zinciri",
@@ -40,7 +44,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Mikrofon_ve_Sinyal_Zinciri.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "d980c7b33e1cfa578b8f24484316a933214c1c3ae0464b008edbe8b510951724",
+      "lfs_size": 222957229
     },
     {
       "id": "dijital_mikser",
@@ -52,7 +58,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Dijital_Mikser_Uzmanligi.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "72e1d1a7d188d1e54702a9ec1f54f913fee9bdf01d6279e4b893b3b8ddb9cf2c",
+      "lfs_size": 516551058
     },
     {
       "id": "dinamik_islemciler",
@@ -64,7 +72,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Dinamik_Islemciler_ve_Efektler.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "dfa94b30c9253f609543d7d05e0eb9812362e1787530da29f06cb3237d19d0ac",
+      "lfs_size": 185747697
     },
     {
       "id": "pa_sistem_muhendisligi",
@@ -76,7 +86,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_PA_Sistem_Muhendisligi.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "aa442ac970186ce92d33435652c901fbb8844c24bf644aefbabfa51e549f377b",
+      "lfs_size": 185122879
     },
     {
       "id": "monitor_iem",
@@ -88,7 +100,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Monitor_ve_IEM_Muhendisligi.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "cd5c608c68d310e183c5a687f9448c98af058bb8fea797e77a4fd9490752952b",
+      "lfs_size": 213420300
     },
     {
       "id": "rf_kablosuz",
@@ -100,7 +114,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_RF_ve_Kablosuz_Sistemler.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "7a976a417877d4cac24c196b70d3e0cfdce5a26dadc3d248a6c15896693dde0b",
+      "lfs_size": 188198875
     },
     {
       "id": "dante_aglari",
@@ -112,7 +128,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Dante_ve_Dijital_Ses_Aglari.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "8a33bd179babb317779f8ae026c648eab946fcad85efa1eca366d31ad602ea4f",
+      "lfs_size": 233081504
     },
     {
       "id": "ses_guvenligi",
@@ -124,7 +142,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Ses_Guvenligi_ve_Ses_Basinci.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "c04544aab99f08a9db02871a5651eb77168d43b7a13c4e080b3d55675a61a43a",
+      "lfs_size": 249775205
     },
     {
       "id": "akustik_mekan",
@@ -136,7 +156,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Akustik_ve_Mekan_Ses_Sistemleri.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "e16c1c83b66643b747cfa6ed8e69000b4ab8c3f9bc9a1c9ee28dbbea996dee83",
+      "lfs_size": 187601691
     },
     {
       "id": "sistem_tasarimi",
@@ -148,7 +170,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Sistem_Tasarimi_ve_Projelendirme.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "8cd84d0c8e9b5f41b3e7d75a9282f4ccf8a8d64dec640937d51dd5a4dbad4131",
+      "lfs_size": 225388820
     },
     {
       "id": "etkinlik_sahne",
@@ -160,7 +184,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Etkinlik_ve_Sahne_Operasyonu.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "7e4af530fd86761c6791aff07f6d32b22495ce7da531a183479dee22ee07a82b",
+      "lfs_size": 254636852
     },
     {
       "id": "teknik_dokumantasyon",
@@ -172,7 +198,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Profesyonel_Teknik_Dokumantasyon.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "9032dd1c14d6f71bb59f786c0c2e68bc4cfc9202620d3c7910ef3778e9339858",
+      "lfs_size": 235307720
     },
     {
       "id": "studyo_kayit",
@@ -184,7 +212,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Studyo_Kayit_ve_Produksiyon.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "102c080f8616b4294c3ad2936bc3403767124e3fc15a4ed67d35b5ed44ea92a5",
+      "lfs_size": 210156549
     },
     {
       "id": "yazilimlar",
@@ -196,7 +226,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Ses_Muhendisligi_Yazilimlari.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "e4343510d5245f56947dbd38304f8e0d64983af43d41729225788c3c8fd3537e",
+      "lfs_size": 223621749
     },
     {
       "id": "ileri_seviye",
@@ -208,7 +240,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Ileri_Seviye_Ses_Muhendisligi.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "675f4e62b3d115115c67422a926f49fe542accc39e4401f1278d7a0e3ba5197b",
+      "lfs_size": 221372281
     },
     {
       "id": "elektronik_servis",
@@ -220,7 +254,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Elektronik_ve_Teknik_Servis.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "3f6d50b5dc403046bd5c84d2d8e42d3bdd745f065a6968e547aa82f5137e8013",
+      "lfs_size": 233984716
     },
     {
       "id": "yayin_dijital",
@@ -232,7 +268,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Yayincilik_ve_Dijital_Ses.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "e8c8dc405c6307235c45403f451898b5af95223ee6c482a37735d7ad475f1d4e",
+      "lfs_size": 226399200
     },
     {
       "id": "yapay_zeka",
@@ -244,7 +282,9 @@
       "status": "available",
       "storage_path": "videos/STAGEPULSE_Yapay_Zeka_ve_Gelecegin_Ses_Teknolojileri.mp4",
       "public_url": null,
-      "content_type": "video/mp4"
+      "content_type": "video/mp4",
+      "lfs_oid": "7984401155ead66824f7afac0672133b923e420ee2c0d002e0b0ef18abaf5678",
+      "lfs_size": 214484055
     }
   ]
 }
