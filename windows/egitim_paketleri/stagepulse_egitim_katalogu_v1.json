@@ -51,15 +51,24 @@
         "Midas M32 Live üzerinde input, bus, DCA, FX ve scene",
         "FOH denge, monitör miksleri, IEM ve soundcheck",
         "PA yerleşimi, sub hizalama, delay ve SPL güvenliği",
-        "Rider, stageplot, input list, arıza teşhisi ve show dosyası"
+        "Rider, stageplot, input list, arıza teşhisi ve show dosyası",
+        "Elektrik ve Sahne Güç Dağıtımı",
+        "Canlı Playback, Click ve Cue Sistemleri",
+        "Tur Prodüksiyonu, Bütçe ve Müzik Sektörü"
       ],
       "practicals": [
         "32 kanallı sanal/kağıt patch planını hazırla ve eğitmenle doğrula",
         "M32 üzerinde line-check, gain ve 4 monitör mix'i kur",
         "Soundcheck senaryosunda 5 arızayı ölçülebilir sırayla teşhis et",
-        "Etkinlik sonrası show dosyası ve teknik rapor teslim et"
+        "Etkinlik sonrası show dosyası ve teknik rapor teslim et",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Eğitmen gözetiminde eksiksiz kurulum, güvenli soundcheck ve arıza senaryosu; 85/100 teorik sınav ve tüm kritik güvenlik maddeleri geçer."
+      "master_gate": "Eğitmen gözetiminde eksiksiz kurulum, güvenli soundcheck ve arıza senaryosu; 85/100 teorik sınav ve tüm kritik güvenlik maddeleri geçer.",
+      "academy_module_ids": [
+        "stage_power_distribution",
+        "live_playback_click_cues",
+        "tour_production_budget"
+      ]
     },
     {
       "id": "rf_wireless",
@@ -70,15 +79,30 @@
         "Tarama, intermodülasyon ve frekans koordinasyonu",
         "Anten çeşitleri, yön, dağıtım, kablo kaybı ve yerleşim",
         "Shure ULX-D/PSM ve benzeri sistemlerde koordinasyon iş akışı",
-        "Pil yönetimi, yedek planı, drop-out ve parazit teşhisi"
+        "Pil yönetimi, yedek planı, drop-out ve parazit teşhisi",
+        "Wireless Workbench ile RF Koordinasyonu",
+        "Kablosuz Anten Seçimi, Yerleşimi ve Dağıtımı",
+        "Yedek Frekans ve RF Acil Durum Planı",
+        "Ağ Üzerinden Kablosuz Sistem Yönetimi",
+        "Kablosuz Sistemlerde Batarya ve Firmware Yönetimi",
+        "WMAS ve İleri Kablosuz Ses Sistemleri"
       ],
       "practicals": [
         "Gerçek cihaz modeli/bölgesi için üretici aralığını doğrula",
         "RF tarama raporu ve kanal koordinasyon tablosu oluştur",
         "Mikrofon + IEM kanallarını birlikte test edip kesilme günlüğü tut",
-        "Yedek frekans ve arıza kurtarma planını canlı test et"
+        "Yedek frekans ve arıza kurtarma planını canlı test et",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Bant uygunluğu doğrulanmadan yayın açmama, çakışmasız planı kanıtla ve en az 3 arıza senaryosunu çöz."
+      "master_gate": "Bant uygunluğu doğrulanmadan yayın açmama, çakışmasız planı kanıtla ve en az 3 arıza senaryosunu çöz.",
+      "academy_module_ids": [
+        "wireless_workbench_coordination",
+        "wireless_antenna_distribution",
+        "wireless_backup_frequencies",
+        "wireless_network_management",
+        "wireless_battery_firmware",
+        "wmas_advanced_wireless"
+      ]
     },
     {
       "id": "pa_system",
@@ -89,15 +113,26 @@
         "Aktif/pasif sistemler, crossover, gain structure ve limiter",
         "Sub dizilimi, polarite, zaman hizalama ve ölçüm mantığı",
         "Kapsama, SPL tahmini, mekan geometrisi ve çevresel etki",
-        "Üretici yazılımı, preset ve güvenli rigging sınırları"
+        "Üretici yazılımı, preset ve güvenli rigging sınırları",
+        "Crossover, Amplifikatör Eşleştirme ve Sub-Array",
+        "Sistem Analizörü, Transfer Function ve Tuning",
+        "Line Array Kurulumu ve Rigging Güvenliği",
+        "Sabit Tesisat ve 70/100 V Hat Sistemleri"
       ],
       "practicals": [
         "Mekan ölçülerinden kapsama ve dinleme noktaları planı çıkar",
         "Üretici verileriyle SPL tahmin tablosu oluştur ve belirsizlikleri yaz",
         "Sub/ana sistem hizalamasını ölçüm mikrofonu ile doğrula",
-        "Önce/sonra ölçüm ve limiter/clip güvenlik kontrolü raporla"
+        "Önce/sonra ölçüm ve limiter/clip güvenlik kontrolü raporla",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Üretici verisi, ölçüm ve model varsayımları açıkça ayrılmış sistem raporu; gerçek saha doğrulaması ve güvenlik kontrolü."
+      "master_gate": "Üretici verisi, ölçüm ve model varsayımları açıkça ayrılmış sistem raporu; gerçek saha doğrulaması ve güvenlik kontrolü.",
+      "academy_module_ids": [
+        "speaker_crossover_amp_subarray",
+        "system_analyzer_transfer_tuning",
+        "line_array_rigging_safety",
+        "fixed_install_70v_100v"
+      ]
     },
     {
       "id": "studio_post",
@@ -108,15 +143,24 @@
         "DAW oturumu, routing, editing, comping ve dosya yönetimi",
         "EQ, kompresör, gate, de-esser, reverb ve otomasyon",
         "Faz/polarite, mono uyumu, gürültü ve artefakt kontrolü",
-        "Loudness, peak/true-peak sınırları ve teslim formatları"
+        "Loudness, peak/true-peak sınırları ve teslim formatları",
+        "Canlı Çok Kanallı Kayıt ve Pro Tools",
+        "Stereo Mikrofonlama ve Mikrofon Yerleşimi",
+        "Vokal Comping, Tuning, Doubling ve Layering"
       ],
       "practicals": [
         "Kuru kaynakları düzenle, dosya isimlendirme ve oturum arşivi kur",
         "Konuşma kaydını temizle; artefakt öncesi/sonrası A/B kanıtı al",
         "Miks ve alternatif teslimleri doğru örnekleme/bit derinliğiyle dışa aktar",
-        "Dosyayı yeniden açıp QC formunu doldur"
+        "Dosyayı yeniden açıp QC formunu doldur",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Oturum dosyası, ham kaynak, miks, teslim formatı ve kalite kontrol raporu eksiksiz; kör A/B dinleme sınavı."
+      "master_gate": "Oturum dosyası, ham kaynak, miks, teslim formatı ve kalite kontrol raporu eksiksiz; kör A/B dinleme sınavı.",
+      "academy_module_ids": [
+        "live_multitrack_pro_tools",
+        "stereo_miking_placement",
+        "vocal_comping_tuning_layering"
+      ]
     },
     {
       "id": "spl_acoustics",
@@ -146,15 +190,20 @@
         "Bus, subgroup, matrix, DCA, mute group ve FX routing",
         "Scene/safe/recall scope, show dosyası ve yedekleme",
         "FOH/monitör/IEM iş akışı ve konsol arızaları",
-        "Dante/ağ sesinin temelleri ve saat/örnekleme mantığı"
+        "Dante/ağ sesinin temelleri ve saat/örnekleme mantığı",
+        "Analog Mikser ve İleri Routing"
       ],
       "practicals": [
         "M32 üzerinde sıfırdan show dosyası kur",
         "FOH + 6 monitor + 2 IEM bus planı oluştur",
         "Scene recall sırasında güvenli parametreleri test et",
-        "Konsol yedeğini dışa aktar ve geri yükle"
+        "Konsol yedeğini dışa aktar ve geri yükle",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Gerçek konsolda görev kontrol listesi, doğru routing, güvenli recall ve bağımsız arıza çözümü."
+      "master_gate": "Gerçek konsolda görev kontrol listesi, doğru routing, güvenli recall ve bağımsız arıza çözümü.",
+      "academy_module_ids": [
+        "analog_console_advanced"
+      ]
     },
     {
       "id": "speech_broadcast",
@@ -184,15 +233,22 @@
         "Kablo test, lehimleme, süreklilik ve kısa devre",
         "Güç, topraklama ve elektrik güvenliği sınırları",
         "Hum/buzz, RF, dijital clock ve network arızaları",
-        "Bakım kaydı, etiketleme, yedek ve envanter"
+        "Bakım kaydı, etiketleme, yedek ve envanter",
+        "Kablo Yapımı, Lehimleme ve Test",
+        "Backline Kurulumu ve Enstrüman Bakımı"
       ],
       "practicals": [
         "XLR 3 pin kabloyu şemaya göre test et",
         "Arızalı kabloda sorunu bul ve onarım sonrası yeniden test et",
         "Hum/buzz için güvenli teşhis ağacı uygula",
-        "Envanter ve bakım formu oluştur"
+        "Envanter ve bakım formu oluştur",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
-      "master_gate": "Kablo test cihazı sonuçları, güvenli arıza teşhisi ve bakım kayıtları; elektrik panosu/şebeke müdahalesi yalnız yetkili personelde."
+      "master_gate": "Kablo test cihazı sonuçları, güvenli arıza teşhisi ve bakım kayıtları; elektrik panosu/şebeke müdahalesi yalnız yetkili personelde.",
+      "academy_module_ids": [
+        "cable_build_testing",
+        "backline_instrument_care"
+      ]
     },
     {
       "id": "mix_mastering",
@@ -204,13 +260,17 @@
         "40 belirti, teşhis ve ilk müdahale rehberi",
         "Gain staging, EQ, compressor, gate ve de-esser",
         "Reverb, delay, stereo, faz ve mono uyumu",
-        "Referans A/B, premaster, LUFS ve true-peak kontrolü"
+        "Referans A/B, premaster, LUFS ve true-peak kontrolü",
+        "Critical Listening ve Referans Miks Analizi",
+        "İleri Miks Otomasyonu",
+        "Mastering, Loudness ve Teslim QC"
       ],
       "practicals": [
         "Ham çok kanallı oturumdan düzenli bir proje ve yedek oluştur.",
         "Vokal, bas ve davul için seviye eşlenmiş EQ/kompresör A/B örnekleri üret.",
         "Aynı miksin referans karşılaştırmasını ve mono kontrolünü raporla.",
-        "Premaster ve mastering çıktısını LUFS, true-peak ve dinleme notlarıyla teslim et."
+        "Premaster ve mastering çıktısını LUFS, true-peak ve dinleme notlarıyla teslim et.",
+        "İleri uzmanlık modüllerinden en az bir görev için ölçülebilir kanıt, teknik kayıt ve risk/sınırlama notu teslim et."
       ],
       "master_gate": "Öğrenci 12 aşamalı akışı tamamlamalı, 72 karttan seçilen uygulamaları kanıtlamalı, 40 belirti dizininden en az 5 vakayı doğru teşhis etmeli ve eğitmen değerlendirmesinden geçmelidir. Otomatik test tek başına yeterlilik vermez.",
       "workflow": [
@@ -1164,6 +1224,11 @@
           "use": "EBU R128 ölçüm motoru. Mevcut pyloudnorm uygulamasına göre bu aşamada ek fayda sağlamadığı için ikinci motor olarak eklenmez.",
           "status": "İncelendi / şu an eklenmedi"
         }
+      ],
+      "academy_module_ids": [
+        "critical_listening_reference_mix",
+        "advanced_mix_automation",
+        "mastering_loudness_delivery_qc"
       ]
     }
   ],
@@ -1348,5 +1413,5 @@
     "source_note": "Website service pages describe quote-based pricing depending on equipment, event duration, venue, setup/teardown and technical crew; the app must not invent a final service quote without project inputs."
   },
   "active_commercial_model": "FULL_PACKAGE_ONLY",
-  "catalog_version": "4.0.0"
+  "catalog_version": "1.1.0"
 }
