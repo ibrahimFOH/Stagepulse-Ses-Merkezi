@@ -1121,6 +1121,11 @@ class MainActivity : Activity() {
             "check_updates" -> return checkMobileAppUpdates()
             "install_update" -> return queueMobileAppUpdate(payload.optString("manifest"))
             "ai_chat" -> return requestMobileAi(payload)
+            "resolve_video_lfs_url" -> {
+                val oid = payload.optString("oid")
+                val size = payload.optLong("size", -1L)
+                return resolveVideoLfsUrl(oid, size)
+            }
             "education_request" -> {
                 val actionName = payload.optString("action")
                 val fields = payload.optJSONObject("payload") ?: JSONObject()
