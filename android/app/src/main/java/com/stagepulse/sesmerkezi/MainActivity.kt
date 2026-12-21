@@ -495,6 +495,75 @@ class MainActivity : Activity() {
         return response
     }
 
+    private fun resolveVideoLfsUrl(oidValue: String, sizeValue: Long): JSONObject {
+        val oid = oidValue.trim().lowercase()
+        require(oid.matches(Regex("^[a-f0-9]{64}$"))) { "Video LFS nesne kimliği geçersiz." }
+        require(sizeValue in 16L..(2L * 1024L * 1024L * 1024L)) { "Video LFS nesne boyutu izin verilen sınırın dışında." }
+
+        val endpoint = URL("https://github.com/ibrahimFOH/Stagepulse-Ses-Merkezi.git/info/lfs/objects/batch")
+        val connection = (endpoint.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 18000
+            readTimeout = 18000
+            doOutput = true
+            setRequestProperty("Accept", "application/vnd.git-lfs+json")
+            setRequestProperty("Content-Type", "application/vnd.git-lfs+json")
+            setRequestProperty("User-Agent", "StagepulseSesMerkezi/" + BuildConfig.VERSION_NAME)
+        }
+        try {
+            val body = JSONObject()
+                .put("operation", "download")
+                .put("transfers", org.json.JSONArray().put("basic"))
+                .put("ref", JSONObject().put("name", "refs/heads/main"))
+                .put("objects", org.json.JSONArray().put(JSONObject().put("oid", oid).put("size", sizeValue)))
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            if (status != 200) throw IllegalStateException("Git LFS video servisi HTTP $status döndürdü.")
+            val raw = connection.inputStream.use { input ->
+                val output = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > 512 * 1024) throw IllegalStateException("Git LFS Batch API yanıtı beklenenden büyük.")
+                    output.write(buffer, 0, count)
+                }
+                output.toString("UTF-8")
+            }
+            val result = JSONObject(raw)
+            val objects = result.optJSONArray("objects")
+                ?: throw IllegalStateException("Git LFS video servisi nesne listesi döndürmedi.")
+            if (objects.length() != 1) throw IllegalStateException("Git LFS video servisi beklenen nesneyi döndürmedi.")
+            val item = objects.getJSONObject(0)
+            if (item.optString("oid") != oid || item.optLong("size", -1L) != sizeValue || item.has("error")) {
+                throw IllegalStateException("Git LFS video nesnesi bulunamadı veya boyutu uyuşmuyor.")
+            }
+            val action = item.optJSONObject("actions")?.optJSONObject("download")
+                ?: throw IllegalStateException("Git LFS indirme adresi döndürmedi.")
+            val signed = Uri.parse(action.optString("href"))
+            val host = signed.host.orEmpty().lowercase()
+            val suffixes = listOf("github.com", "githubusercontent.com", "amazonaws.com", "blob.core.windows.net")
+            val safeHost = suffixes.any { host == it || host.endsWith(".$it") }
+            if (!signed.scheme.equals("https", true) || !safeHost || signed.userInfo != null || signed.query.isNullOrBlank()) {
+                throw IllegalStateException("Git LFS güvenli indirme adresi döndürmedi.")
+            }
+            val headers = action.optJSONObject("header")
+            if (headers != null && headers.length() > 0) {
+                throw IllegalStateException("Git LFS indirme işlemi video oynatıcının gönderemediği özel başlıklar istiyor.")
+            }
+            return JSONObject()
+                .put("ok", true)
+                .put("url", signed.toString())
+                .put("expires_in", action.optString("expires_at"))
+                .put("oid", oid)
+                .put("size", sizeValue)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     private fun callEducationEdge(action: String, fields: JSONObject = JSONObject()): JSONObject {
         val allowed = setOf("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open")
         if (action !in allowed) throw IllegalArgumentException("Eğitim işlemi bu uygulama köprüsünde izinli değil.")
