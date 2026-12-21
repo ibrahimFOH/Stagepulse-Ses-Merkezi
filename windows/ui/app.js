@@ -301,7 +301,7 @@ async function stagepulseFetchVideoCatalog(url) {
   if (!catalog || catalog.version !== '1.0.0' || catalog.bucket !== 'github-lfs' || !Array.isArray(catalog.lessons) || catalog.lessons.length !== 20) {
     throw new Error('Video kataloğu biçimi geçersiz; beklenen 20 ders ve GitHub LFS deposu bilgisi bulunamadı.');
   }
-  if (catalog.lessons.some(x => !x || !/^[a-z0-9_]+$/.test(String(x.id || '')) || !/^courses\/[a-z0-9_]+\/[A-Za-z0-9_.-]+\.mp4$/.test(String(x.storage_path || '')))) {
+  if (catalog.lessons.some(x => !x || !/^[a-z0-9_]+$/.test(String(x.id || '')) || !/^videos\/[A-Za-z0-9_.-]+\.mp4$/.test(String(x.storage_path || '')))) {
     throw new Error('Video kataloğunda güvenli olmayan ders kimliği veya GitHub video yolu var.');
   }
   return catalog;
