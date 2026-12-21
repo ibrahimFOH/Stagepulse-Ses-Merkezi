@@ -17,7 +17,7 @@ def test_every_academy_module_is_teacher_trackable_on_both_platforms():
     windows = (ROOT / "ui/app.js").read_text("utf-8")
     android = (REPO / "android/app/src/main/assets/ui/app.js").read_text("utf-8")
     edge = (REPO / "windows/supabase/functions/ses-merkezi-desktop/index.ts").read_text("utf-8")
-    migration = (REPO / "supabase/migrations/20261119052518_sesm_progress_protocol_module.sql").read_text("utf-8")
+    migration = (REPO / "supabase/migrations/20261221180000_sesm_progress_academy_46_modules.sql").read_text("utf-8")
 
     for module_id in expected:
         assert "['" + module_id + "'" in windows
