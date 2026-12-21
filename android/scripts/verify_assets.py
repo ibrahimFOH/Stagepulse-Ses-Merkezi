@@ -294,7 +294,7 @@ if HTML.is_file():
         if menu_pos < 0 or title_pos < 0 or menu_pos > title_pos:
             errors.append("Mobil menü düğmesi sayfa başlığının solunda değil.")
 
-# Stagepulse Academy video library: the same 20-entry catalogue must ship on both platforms.
+# Stagepulse Academy video library: validate the shared Git LFS manifest on both platforms.
 WINDOWS_VIDEO_CATALOG = ROOT / "windows" / "ui" / "video_lessons.json"
 ANDROID_VIDEO_CATALOG = UI / "video_lessons.json"
 try:
@@ -307,21 +307,41 @@ try:
             errors.append("Windows ve Android video ders katalogları byte düzeyinde eşleşmiyor.")
         video_catalog = json.loads(windows_video_bytes.decode("utf-8"))
         lessons = video_catalog.get("lessons", [])
-        if video_catalog.get("version") != "1.0.0" or video_catalog.get("bucket") != "sesm-course-videos":
-            errors.append("Video ders kataloğu sürümü veya Storage bucket adı geçersiz.")
+        if (
+            video_catalog.get("version") != "1.0.0"
+            or video_catalog.get("bucket") != "github-lfs"
+            or video_catalog.get("visibility") != "public"
+            or video_catalog.get("platform_sync") != "windows+android"
+            or video_catalog.get("upload_state") != "complete"
+            or video_catalog.get("playback") != "html5-video"
+        ):
+            errors.append("Video ders kataloğu sürümü veya Git LFS dağıtım sözleşmesi geçersiz.")
         if len(lessons) != 20 or len({item.get("id") for item in lessons}) != 20:
             errors.append("Video ders kataloğu 20 benzersiz ders içermeli.")
+        seen_orders = set()
         for item in lessons:
-            if item.get("content_type") != "video/mp4" or not str(item.get("storage_path", "")).startswith("courses/"):
-                errors.append("Video ders kaydının MIME türü veya Storage yolu geçersiz: " + str(item.get("id")))
+            lesson_id = str(item.get("id", ""))
+            storage_path = str(item.get("storage_path", ""))
+            file_name = str(item.get("file", ""))
+            order = item.get("order")
+            if not re.fullmatch(r"[a-z0-9_]+", lesson_id):
+                errors.append("Video ders kimliği geçersiz: " + lesson_id)
                 break
-            if item.get("status") == "published" and not item.get("public_url"):
-                errors.append("Yayımlanmış video dersinin public_url alanı boş: " + str(item.get("id")))
-            if item.get("status") == "pending_upload" and item.get("public_url"):
-                errors.append("Yükleme bekleyen video dersi oynatılabilir URL taşıyamaz: " + str(item.get("id")))
+            if item.get("content_type") != "video/mp4" or not re.fullmatch(r"videos/[A-Za-z0-9_.-]+\.mp4", storage_path):
+                errors.append("Video ders kaydının MIME türü veya Git LFS yolu geçersiz: " + lesson_id)
+                break
+            if file_name != storage_path.rsplit("/", 1)[-1]:
+                errors.append("Video dosya adı ile storage_path eşleşmiyor: " + lesson_id)
+                break
+            if item.get("status") != "available":
+                errors.append("Video kataloğunda yayımlanmamış veya doğrulanmamış ders var: " + lesson_id)
+                break
+            if not isinstance(order, int) or order < 1 or order in seen_orders:
+                errors.append("Video ders sırası geçersiz veya tekrar ediyor: " + lesson_id)
+                break
+            seen_orders.add(order)
 except (UnicodeDecodeError, json.JSONDecodeError, TypeError, AttributeError) as exc:
     errors.append("Video ders kataloğu JSON denetimi başarısız: " + str(exc))
-
 WINDOWS_HTML_CHECK = ROOT / "windows" / "ui" / "index.html"
 WINDOWS_CSS_CHECK = ROOT / "windows" / "ui" / "style.css"
 if WINDOWS_HTML_CHECK.is_file():
