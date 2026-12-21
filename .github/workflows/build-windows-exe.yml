@@ -83,6 +83,8 @@ jobs:
           cp windows/egitim_paketleri/*.pdf android/app/src/main/assets/egitim_paketleri/
       - name: PDF içerik, sayfa ve kopya denetimi
         run: python windows/scripts/verify_education_pdfs.py
+      - name: Tüm PDF sayfalarında font, Unicode, sınır ve metin çakışması preflight
+        run: python windows/scripts/preflight_education_pdf_layout.py
       - name: Android paket varlıklarını doğrula
         run: python android/scripts/verify_assets.py
       - name: PDF çıktılarının doğrulanması
@@ -182,6 +184,7 @@ jobs:
         shell: pwsh
         run: |
           python windows/scripts/verify_education_pdfs.py
+          python windows/scripts/preflight_education_pdf_layout.py
           if ($LASTEXITCODE -ne 0) { throw "Windows eğitim PDF doğrulaması başarısız." }
           python android/scripts/verify_assets.py
           if ($LASTEXITCODE -ne 0) { throw "Android eğitim varlık doğrulaması başarısız." }

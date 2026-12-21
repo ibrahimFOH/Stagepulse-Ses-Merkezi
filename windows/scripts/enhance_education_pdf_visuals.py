@@ -170,6 +170,7 @@ def draw_console(c,x,y,w,h):
         for j in range(3):
             c.setFillColor([TEAL,BLUE,GOLD][(i+j)%3]);c.circle(xx+cw/2,y+h-27-j*11,2,fill=1,stroke=0)
         c.setStrokeColor(GREY);c.line(xx+cw/2,y+23,xx+cw/2,y+h-70);c.setFillColor(WHITE);c.roundRect(xx+cw*.34,y+30+(i%4)*6,max(4,cw*.32),7,2,fill=1,stroke=0)
+        text(c,f"CH {i+1}",xx+cw/2,y+4,4.8,WHITE,True,True)
     text(c,"GENEL DİJİTAL MİKSER KONTROL YÜZEYİ",x+9,y+h-12,5.7,WHITE,True)
 
 def draw_network(c,x,y,w,h):
@@ -197,24 +198,100 @@ def signalflow(c,x,y,w,h):
     node(c,x+w*.35,y+10,w*.28,30,"MONITOR BUS","Pre / post",TEAL);arr(c,x+w*.5,yy-1,x+w*.5,y+41,TEAL)
 
 def daw(c,x,y,w,h):
-    left=x+35;ww=w-42;rh=(h-18)/5
-    for i,t in enumerate(["VOX","GTR","BASS","DRUM","FX"]):
-        yy=y+8+i*rh;c.setFillColor(PALE if i%2==0 else WHITE);c.rect(left,yy,ww,rh-2,fill=1,stroke=0);text(c,t,x+3,yy+rh*.4,5.5,GREY,True)
-        for j in range(4):
-            bx=left+ww*(j+.08*(i%2))/4;c.setFillColor([BLUE,TEAL,GOLD,RED][i%4]);c.roundRect(bx,yy+3,ww*.18,rh-8,2,fill=1,stroke=0)
-    c.setStrokeColor(RED);c.line(left+ww*.61,y+5,left+ww*.61,y+h-4)
+    """Etiketli DAW zaman çizelgesi; renkli blokların her biri okunabilir bölge adı taşır."""
+    left=x+35;ww=w-42
+    track_bottom=y+16;track_top=y+h-19
+    track_height=track_top-track_bottom;rh=track_height/5
+    lane_names=["VOX","GTR","BASS","DRUM","FX"]
+    regions=[
+        ["V1","CH","DBL","OUT"],
+        ["DI","RHY","LD","FX"],
+        ["DI","AMP","SUB","FX"],
+        ["KICK","SN","OH","RM"],
+        ["REV","DLY","FX","BUS"],
+    ]
+    c.setFillColor(GREY)
+    for j in range(4):
+        ruler_x=left+ww*(j+.5)/4
+        text(c,str(j+1),ruler_x,y+h-9,5.2,GREY,True,True)
+        c.setStrokeColor(LINE);c.setDash(1.5,2);c.line(left+ww*j/4,track_bottom,left+ww*j/4,track_top);c.setDash()
+    for i,lane in enumerate(lane_names):
+        yy=track_bottom+i*rh
+        c.setFillColor(PALE if i%2==0 else WHITE);c.rect(left,yy,ww,rh-2,fill=1,stroke=0)
+        text(c,lane,x+3,yy+rh*.38,5.5,GREY,True)
+        for j,label in enumerate(regions[i]):
+            bx=left+ww*(j+.08*(i%2))/4;bw=ww*.18;bh=max(9,rh-9)
+            c.setFillColor([BLUE,TEAL,GOLD,RED][i%4])
+            c.roundRect(bx,yy+4,bw,bh,2,fill=1,stroke=0)
+            text(c,label,bx+bw/2,yy+rh*.42,4.9,WHITE,True,True)
+    playhead_x=left+ww*.61
+    c.setStrokeColor(RED);c.setLineWidth(1.1);c.line(playhead_x,track_bottom-2,playhead_x,track_top+3)
+    text(c,"PLAYHEAD",playhead_x,y+3,4.8,RED,True,True)
+    text(c,"BAR / ZAMAN",left+ww/2,y+h-2,5.2,INK,True,True)
 
 def forms(c,x,y,w,h):
     labels=[("Hedef","Görev"),("Uygula","Prosedür"),("Kanıt","Dosya/ölçüm"),("Değerlendir","Rubrik")]
-    gap=8;nw=(w-gap*3)/4;yy=y+h*.72-18
+    gap=8;nw=(w-gap*3)/4
+    fx=x+4;fy=y+12;fw=w-8;rowh=max(16,min(22,h*.13))
+    header_top=fy+rowh*4
+    # Akış kutuları tablo başlığından en az 10 pt uzakta ve panel sınırları içinde tutulur.
+    yy=max(y+h*.72-18,header_top+10)
+    if yy+36>y+h-5:
+        raise ValueError(f"Form görseli için dikey alan yetersiz: h={h}, node_top={yy+36}, panel_top={y+h}")
     for i,(a,b) in enumerate(labels):
         xx=x+i*(nw+gap);node(c,xx,yy,nw,36,a,b,[GOLD,BLUE,TEAL,GREEN][i])
         if i<3:arr(c,xx+nw+1,yy+18,xx+nw+gap-1,yy+18)
-    fx=x+4;fy=y+12;fw=w-8;rowh=max(16,min(22,h*.13));heads=["Tarih","Cihaz/görev","Beklenen","Gerçek","Kanıt"]
+    heads=["Tarih","Cihaz/görev","Beklenen","Gerçek","Kanıt"]
     cw=fw/5
     for i,t in enumerate(heads):
         xx=fx+i*cw;c.setFillColor(DARK);c.rect(xx,fy+rowh*3,cw-1,rowh,fill=1,stroke=0);text(c,t,xx+cw/2,fy+rowh*3+rowh/2-2,5,WHITE,True,True)
         for r in range(3):c.setFillColor(PAPER);c.setStrokeColor(LINE);c.rect(xx,fy+r*rowh,cw-1,rowh-1,fill=1,stroke=1)
+
+
+def evidence_panel(c,x,y,w,h):
+    """Form kitaplarında tekrar eden akış/tabloyu üst üste bindirmek yerine kanıt türlerini özetler."""
+    labels=[("GÖREV","Hedef"),("ÖLÇÜM","SPL / RTA"),("DOSYA","Show / PDF"),("GÖZLEM","Eğitmen")]
+    gap=5;card_w=(w-gap*3)/4;card_y=y+h-43
+    for i,(title,sub) in enumerate(labels):
+        xx=x+i*(card_w+gap)
+        node(c,xx,card_y,card_w,34,title,sub,[GOLD,BLUE,TEAL,GREEN][i])
+        if i<3:arr(c,xx+card_w+1,card_y+17,xx+card_w+gap-1,card_y+17)
+    rows=[
+        "Tarih, cihaz ve konum kaydı",
+        "Beklenen / gerçekleşen sonuç",
+        "Dosya, ölçüm veya eğitmen gözlemi",
+    ]
+    for i,label in enumerate(rows):
+        yy=y+55-i*19
+        c.setFillColor(GOLD);c.circle(x+8,yy+2,2.4,fill=1,stroke=0)
+        text(c,label,x+16,yy,5.8,INK,False)
+
+
+def risk_matrix(c,x,y,w,h):
+    """Renkleri etiketsiz kareler olarak bırakmayan, 3x3 saha risk matrisi."""
+    gx=x+28;gy=y+24;cell=min(28,(w-90)/3,(h-48)/3);gap=2
+    colors_grid=[
+        [GREEN,GOLD,RED],
+        [GREEN,GOLD,RED],
+        [GOLD,RED,RED],
+    ]
+    labels=[
+        ["DÜŞÜK","ORTA","YÜKSEK"],
+        ["DÜŞÜK","ORTA","YÜKSEK"],
+        ["ORTA","YÜKSEK","YÜKSEK"],
+    ]
+    for row in range(3):
+        for col in range(3):
+            xx=gx+col*(cell+gap);yy=gy+row*(cell+gap)
+            c.setFillColor(colors_grid[row][col]);c.roundRect(xx,yy,cell,cell,2,fill=1,stroke=0)
+            text(c,labels[row][col],xx+cell/2,yy+cell/2-2,4.6,WHITE,True,True)
+    text(c,"OLASILIK →",gx+1.5*(cell+gap),y+5,5.4,GREY,True,True)
+    text(c,"ETKİ ↑",x+2,y+h*.5,5.4,GREY,True)
+    legend_x=gx+3*(cell+gap)+7
+    for i,(color,label) in enumerate([(GREEN,"Kabul"),(GOLD,"Kontrol"),(RED,"Durdur")]):
+        yy=y+h-28-i*27
+        c.setFillColor(color);c.roundRect(legend_x,yy,10,10,2,fill=1,stroke=0)
+        text(c,label,legend_x+14,yy+2,5.4,INK,True)
 
 def draw(c,kind,x,y,w,h):
     if h<100:return
@@ -265,12 +342,9 @@ def draw(c,kind,x,y,w,h):
     elif kind=="maintenance":
         draw_console(c,x+8,y+8,w*.56,h-16);node(c,x+w*.66,y+h*.42,w*.28,42,"KABLO TESTİ","Pin / süreklilik",TEAL)
     elif kind=="safety":
-        gx=x+w*.14;gy=y+h*.2;sz=min(w*.48,h*.6)/3
-        for r in range(3):
-            for col in range(3):
-                c.setFillColor(GREEN if r+col<2 else GOLD if r+col<4 else RED);c.rect(gx+col*sz,gy+r*sz,sz-1,sz-1,fill=1,stroke=0)
-        node(c,x+w*.64,y+h*.4,w*.28,42,"KONTROL","İzolasyon/onay",RED)
-    elif kind in ("forms","learning"):forms(c,x+5,y+5,w-10,h-10)
+        risk_matrix(c,x,y,w,h)
+    elif kind in ("forms","learning"):
+        forms(c,x+5,y+5,w-10,h-10)
     else:wave(c,x+10,y+20,w-20,h-40,3)
 
 def plate(data):
@@ -287,12 +361,14 @@ def plate(data):
     c.drawImage(ImageReader(str(photo_path)),42,438,width=136,height=195,
                 preserveAspectRatio=True,anchor="c",mask="auto")
     photo_title,photo_credit=PHOTO_CREDIT[photo_name]
-    text(c,"GERÇEK EKİPMAN FOTOĞRAFI",42,423,5.7,GOLD,True)
-    text(c,photo_title[:34],42,411,4.6,GREY)
-    text(c,("Wikimedia Commons · "+photo_credit)[:48],42,401,4.5,GREY)
+    text(c,"GERÇEK EKİPMAN FOTOĞRAFI",42,423,6.1,GOLD,True)
+    text(c,photo_title[:34],42,411,5.6,GREY)
+    text(c,("Wikimedia Commons · "+photo_credit)[:48],42,401,5.0,GREY)
     text(c,"SİSTEM / KAVRAM ŞEMASI",216,660,7.2,GOLD,True);draw(c,kind,210,405,W-250,225)
     panel(c,30,132,(W-74)/2,238);panel(c,(W+14)/2,132,(W-74)/2,238)
-    text(c,"TEKNİK GRAFİK / KARAKTERİSTİK",44,351,6.6,GOLD,True);text(c,"SAHADA KONTROL / DOĞRULAMA",(W+28)/2,351,6.6,GOLD,True)
+    left_heading="KANIT TÜRLERİ / KAYIT DİSİPLİNİ" if kind in ("forms","learning") else "RİSK MATRİSİ / TEKNİK GRAFİK" if kind=="safety" else "TEKNİK GRAFİK / KARAKTERİSTİK"
+    text(c,left_heading,44,351,6.5,GOLD,True)
+    text(c,"SAHADA KONTROL / DOĞRULAMA",(W+28)/2,351,6.6,GOLD,True)
     x=44;y=158;w=(W-98)/2;h=166
     if kind=="polar":
         for i,(p,t,col) in enumerate([("cardioid","CARDIOID",BLUE),("figure8","FIGURE-8",TEAL)]):
@@ -307,15 +383,14 @@ def plate(data):
     elif kind=="stageplot":stage(c,x+6,y+12,w-12,h-24)
     elif kind=="maintenance":node(c,x+30,y+55,w-60,48,"KABLO / PIN TESTİ","Görsel şema",TEAL)
     elif kind=="safety":
-        for r in range(3):
-            for col in range(3):
-                c.setFillColor(GREEN if r+col<2 else GOLD if r+col<4 else RED);c.rect(x+50+col*35,y+35+r*32,33,30,fill=1,stroke=0)
-    elif kind in ("forms","learning"):forms(c,x+5,y+8,w-10,h-30)
+        risk_matrix(c,x+5,y+8,w-10,h-30)
+    elif kind in ("forms","learning"):
+        evidence_panel(c,x+5,y+8,w-10,h-30)
     else:wave(c,x+10,y+22,w-20,h-44,3)
     rx=(W+28)/2+12;rw=(W-74)/2-24
     for i,(num,t) in enumerate([("01","Kaynağı ve cihazı doğrula"),("02","Birim / port / ayarı doğrula"),("03","Sonucu ölç veya dinle"),("04","Kanıtı kaydet ve sınırı yaz")]):
         yy=310-i*43;c.setFillColor(PALE if i%2==0 else WHITE);c.setStrokeColor(LINE);c.roundRect(rx,yy,rw,32,5,fill=1,stroke=1);c.setFillColor(GOLD);c.circle(rx+15,yy+16,9,fill=1,stroke=0);text(c,num,rx+15,yy+14,5.4,WHITE,True,True);text(c,t,rx+31,yy+13,5.8,INK,True)
-    c.setStrokeColor(GOLD);c.line(32,66,W-32,66);text(c,"STAGEPULSE • TEKNİK ŞEMA + LİSANSLI EKİPMAN FOTOĞRAFI",34,50,6.0,GREY);text(c,"Fotoğraf temsili örnektir; marka/model doğrulaması ve saha ölçümü yerine geçmez.",34,38,5.4,GREY);c.setFillColor(GOLD);c.setFont("SPVB",6.4);c.drawRightString(W-34,50,PLATE);c.save();return buf.getvalue()
+    c.setStrokeColor(GOLD);c.line(32,66,W-32,66);text(c,"STAGEPULSE • TEKNİK ŞEMA + LİSANSLI EKİPMAN FOTOĞRAFI",34,50,6.0,GREY);text(c,"Fotoğraf temsili örnektir; marka/model doğrulaması ve saha ölçümü yerine geçmez.",34,38,5.6,GREY);c.setFillColor(GOLD);c.setFont("SPVB",6.4);c.drawRightString(W-34,50,PLATE);c.save();return buf.getvalue()
 
 def page_kind(page_text,default):
     h=" ".join(page_text.splitlines()[:7]).casefold()
