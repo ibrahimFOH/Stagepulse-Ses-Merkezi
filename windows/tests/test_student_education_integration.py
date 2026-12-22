@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
@@ -36,7 +37,7 @@ def test_student_education_bridge_is_limited_to_student_actions():
 def test_education_edge_function_implements_student_exam_and_pdf_endpoints():
     source = EDGE.read_text("utf-8")
     for action in ("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"):
-        assert 'action=="' + action + '"' in source
+        assert 'action==="' + action + '"' in source
     start = source.index('if(action=="exam_begin")')
     end = source.index('if(action=="exam_submit")', start)
     begin_block = source[start:end]
@@ -95,3 +96,34 @@ def test_git_lfs_manifest_and_streaming_resolvers_are_shared_across_platforms():
         assert "resolve_video_lfs_url" in source
         assert "async function stagepulseVideoUrl(lesson)" in source
         assert "STAGEPULSE_VIDEO_RAW_BASE+path" not in source
+
+
+
+def test_admin_teacher_progress_catalog_matches_all_student_and_server_modules():
+    student_app = (WIN_UI / "app.js").read_text("utf-8")
+    desktop_admin = (REPO / "admin-app/desktop/assets/app.js").read_text("utf-8")
+    android_admin = (REPO / "admin-app/android/app/src/main/assets/app.js").read_text("utf-8")
+    desktop_html = (REPO / "admin-app/desktop/assets/index.html").read_text("utf-8")
+    android_html = (REPO / "admin-app/android/app/src/main/assets/index.html").read_text("utf-8")
+    edge_desktop = (REPO / "windows/supabase/functions/ses-merkezi-desktop/index.ts").read_text("utf-8")
+
+    student_start = student_app.index("const progressModules = [")
+    student_end = student_app.index("];", student_start) + 2
+    expected = re.findall(r"\\['([a-z0-9_]+)','([^']+)'\\]", student_app[student_start:student_end])
+
+    def admin_modules(source):
+        start = source.index("const MODULES=")
+        end = source.index("];", start) + 2
+        return re.findall(r"\\['([a-z0-9_]+)','([^']+)'\\]", source[start:end])
+
+    assert len(expected) == 58
+    assert desktop_admin == android_admin
+    assert desktop_html == android_html
+    assert admin_modules(desktop_admin) == expected
+
+    server_match = re.search(r"const MODULES = new Set\\(\\[(.*?)\\]\\);", edge_desktop, re.S)
+    assert server_match, "Sunucu ilerleme modül izin listesi bulunamadı."
+    server_ids = set(re.findall(r'"([a-z0-9_]+)"', server_match.group(1)))
+    assert server_ids == {module_id for module_id, _ in expected}
+    assert "Öğrenci ilerlemesi: 58 modül" in (REPO / "admin-app/README_TR.md").read_text("utf-8")
+    assert "öğrenci PDF kitaplığında görünür" in desktop_html

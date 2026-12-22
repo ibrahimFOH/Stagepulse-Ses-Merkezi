@@ -14,7 +14,7 @@ Bu ayrı uygulama Stagepulse Ses Mühendisliği Merkezi'nin sahibi/usta öğretm
 ## Uygulamadaki gerçek işlevler
 - Genel Bakış: lisans ve öğrenci özetleri.
 - Öğrenciler: öğretmene bağlı öğrenci kayıtlarının listesi, ilerleme yönetimi ve yönetici onaylı hesap silme.
-- Öğrenci ilerlemesi: 12 modül (OSC / MIDI protokolleri dahil) için tamamlandı/tamamlanmadı işaretleme ve öğretmen notu kaydetme.
+- Öğrenci ilerlemesi: 58 modül (12 temel uygulama aşaması ve 46 Akademi Atlası modülü dahil) için tamamlandı/tamamlanmadı işaretleme ve öğretmen notu kaydetme.
 - Lisanslar: lisans oluşturma, paket seçme, cihaz sınırı, süre, ödeme bilgisi, ödeme onayı, uzatma, iptal.
 - Raporlar: lisans CSV dışa aktarma ve yönetici işlem geçmişi.
 - Ayarlar: yönetici şifresi değiştirme.
@@ -30,7 +30,7 @@ Bu ayrı uygulama Stagepulse Ses Mühendisliği Merkezi'nin sahibi/usta öğretm
 
 ## Sürüm
 
-Yönetim uygulamasının Android ve Windows sürümü ana Ses Merkezi ile birlikte `4.1.6` olarak tutulur. Android `versionCode` değeri `40106` olmalıdır. Android paket kimliği `com.stagepulse.yonetim` olarak ana uygulamadan ayrıdır.
+Yönetim uygulamasının Android ve Windows sürümü ana Ses Merkezi ile birlikte `4.1.7` olarak tutulur. Android `versionCode` değeri `40107` olmalıdır. Android paket kimliği `com.stagepulse.yonetim` olarak ana uygulamadan ayrıdır.
 
 ## Derleme
 GitHub Actions `Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE` workflow'u Windows EXE ve Android debug APK üretir. Android APK debug anahtarıyla imzalanır ve test/kurum içi dağıtım içindir; mağaza veya herkese açık üretim dağıtımı için release keystore ile imzalanmalıdır. Windows masaüstü sürümü, CORS izin listesiyle eşleşen `127.0.0.1:5173` yerel arayüz sunucusunu kullanır.
