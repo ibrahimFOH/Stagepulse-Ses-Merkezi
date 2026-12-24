@@ -58,16 +58,28 @@ jobs:
 
           gradle = Path("admin-app/android/app/build.gradle").read_text(encoding="utf-8")
           desktop = Path("admin-app/desktop/main.py").read_text(encoding="utf-8")
-          av = re.search(r"versionName\s+'([^']+)'", gradle)
-          ac = re.search(r"versionCode\s+(\d+)", gradle)
-          dv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', desktop)
-          if not av or not ac or not dv or av.group(1) != dv.group(1):
+          main_gradle = Path("android/app/build.gradle").read_text(encoding="utf-8")
+          main_desktop = Path("windows/Merkez.py").read_text(encoding="utf-8")
+          av = re.search(r"versionName\\s+'([^']+)'", gradle)
+          ac = re.search(r"versionCode\\s+(\\d+)", gradle)
+          dv = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', desktop)
+          mav = re.search(r"versionName\\s+'([^']+)'", main_gradle)
+          mdv = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', main_desktop)
+          if not all((av, ac, dv, mav, mdv)):
+              raise SystemExit("Ana veya yönetim uygulaması sürüm alanlarından biri bulunamadı.")
+          if av.group(1) != dv.group(1):
               raise SystemExit("Android/Windows yönetim sürümleri eşleşmiyor.")
-          match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", av.group(1))
+          if mav.group(1) != mdv.group(1):
+              raise SystemExit("Android/Windows ana uygulama sürümleri eşleşmiyor.")
+          if av.group(1) != mav.group(1):
+              raise SystemExit(
+                  f"Yönetim sürümü ({av.group(1)}) ana Ses Merkezi sürümüyle ({mav.group(1)}) eşleşmiyor."
+              )
+          match = re.fullmatch(r"(\\d+)\\.(\\d+)\\.(\\d+)", av.group(1))
           expected = int(match.group(1))*10000 + int(match.group(2))*100 + int(match.group(3)) if match else -1
           if expected != int(ac.group(1)):
               raise SystemExit("Android versionCode sürümle eşleşmiyor.")
-          print("Yönetim sürümü doğrulandı:", av.group(1))
+          print("Ana ve yönetim uygulaması sürümü doğrulandı:", av.group(1))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"name={av.group(1)}\n")
           PY
@@ -168,16 +180,26 @@ jobs:
         run: |
           $desktop = Get-Content admin-app/desktop/main.py -Raw
           $android = Get-Content admin-app/android/app/build.gradle -Raw
-          $desktopVersion = [regex]::Match($desktop, 'APP_VERSION\s*=\s*"([^"]+)"')
-          $androidVersion = [regex]::Match($android, "versionName\s+'([^']+)'")
-          if (-not $desktopVersion.Success -or -not $androidVersion.Success) {
-            throw "Android/Windows yönetim sürümü bulunamadı."
+          $mainDesktop = Get-Content windows/Merkez.py -Raw
+          $mainAndroid = Get-Content android/app/build.gradle -Raw
+          $desktopVersion = [regex]::Match($desktop, 'APP_VERSION\\s*=\\s*"([^"]+)"')
+          $androidVersion = [regex]::Match($android, "versionName\\s+'([^']+)'")
+          $mainDesktopVersion = [regex]::Match($mainDesktop, 'APP_VERSION\\s*=\\s*"([^"]+)"')
+          $mainAndroidVersion = [regex]::Match($mainAndroid, "versionName\\s+'([^']+)'")
+          if (-not $desktopVersion.Success -or -not $androidVersion.Success -or -not $mainDesktopVersion.Success -or -not $mainAndroidVersion.Success) {
+            throw "Ana veya yönetim uygulaması sürüm bilgisi bulunamadı."
           }
           if ($desktopVersion.Groups[1].Value -ne $androidVersion.Groups[1].Value) {
             throw "Android ve Windows yönetim sürümleri eşleşmiyor."
           }
-          if ($desktopVersion.Groups[1].Value -notmatch '^\d+\.\d+\.\d+$') {
-            throw "Windows yönetim uygulaması sürümü X.Y.Z biçiminde değil."
+          if ($mainDesktopVersion.Groups[1].Value -ne $mainAndroidVersion.Groups[1].Value) {
+            throw "Android ve Windows ana uygulama sürümleri eşleşmiyor."
+          }
+          if ($desktopVersion.Groups[1].Value -ne $mainDesktopVersion.Groups[1].Value) {
+            throw "Usta Öğretmen Yönetim Paneli sürümü ana Ses Merkezi sürümüyle eşleşmiyor."
+          }
+          if ($desktopVersion.Groups[1].Value -notmatch '^\\d+\\.\\d+\\.\\d+$') {
+            throw "Yönetim uygulaması sürümü X.Y.Z biçiminde değil."
           }
           "name=$($desktopVersion.Groups[1].Value)" >> $env:GITHUB_OUTPUT
 
