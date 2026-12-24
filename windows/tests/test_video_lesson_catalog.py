@@ -5,7 +5,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 VIDEO_PATH = re.compile(r"videos/[A-Za-z0-9_.-]+\.mp4\Z")
-OID_PATH = re.compile(r"[a-f0-9]{64}\\Z")
+OID_PATH = re.compile(r"[a-f0-9]{64}\Z")
 
 
 def test_video_lesson_catalog_is_complete_and_mirrored():
