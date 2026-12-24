@@ -60,11 +60,11 @@ jobs:
           desktop = Path("admin-app/desktop/main.py").read_text(encoding="utf-8")
           main_gradle = Path("android/app/build.gradle").read_text(encoding="utf-8")
           main_desktop = Path("windows/Merkez.py").read_text(encoding="utf-8")
-          av = re.search(r"versionName\\s+'([^']+)'", gradle)
-          ac = re.search(r"versionCode\\s+(\\d+)", gradle)
-          dv = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', desktop)
-          mav = re.search(r"versionName\\s+'([^']+)'", main_gradle)
-          mdv = re.search(r'APP_VERSION\\s*=\\s*"([^"]+)"', main_desktop)
+          av = re.search(r"versionName\s+'([^']+)'", gradle)
+          ac = re.search(r"versionCode\s+(\d+)", gradle)
+          dv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', desktop)
+          mav = re.search(r"versionName\s+'([^']+)'", main_gradle)
+          mdv = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', main_desktop)
           if not all((av, ac, dv, mav, mdv)):
               raise SystemExit("Ana veya yönetim uygulaması sürüm alanlarından biri bulunamadı.")
           if av.group(1) != dv.group(1):
@@ -75,7 +75,7 @@ jobs:
               raise SystemExit(
                   f"Yönetim sürümü ({av.group(1)}) ana Ses Merkezi sürümüyle ({mav.group(1)}) eşleşmiyor."
               )
-          match = re.fullmatch(r"(\\d+)\\.(\\d+)\\.(\\d+)", av.group(1))
+          match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", av.group(1))
           expected = int(match.group(1))*10000 + int(match.group(2))*100 + int(match.group(3)) if match else -1
           if expected != int(ac.group(1)):
               raise SystemExit("Android versionCode sürümle eşleşmiyor.")
@@ -182,10 +182,10 @@ jobs:
           $android = Get-Content admin-app/android/app/build.gradle -Raw
           $mainDesktop = Get-Content windows/Merkez.py -Raw
           $mainAndroid = Get-Content android/app/build.gradle -Raw
-          $desktopVersion = [regex]::Match($desktop, 'APP_VERSION\\s*=\\s*"([^"]+)"')
-          $androidVersion = [regex]::Match($android, "versionName\\s+'([^']+)'")
-          $mainDesktopVersion = [regex]::Match($mainDesktop, 'APP_VERSION\\s*=\\s*"([^"]+)"')
-          $mainAndroidVersion = [regex]::Match($mainAndroid, "versionName\\s+'([^']+)'")
+          $desktopVersion = [regex]::Match($desktop, 'APP_VERSION\s*=\s*"([^"]+)"')
+          $androidVersion = [regex]::Match($android, "versionName\s+'([^']+)'")
+          $mainDesktopVersion = [regex]::Match($mainDesktop, 'APP_VERSION\s*=\s*"([^"]+)"')
+          $mainAndroidVersion = [regex]::Match($mainAndroid, "versionName\s+'([^']+)'")
           if (-not $desktopVersion.Success -or -not $androidVersion.Success -or -not $mainDesktopVersion.Success -or -not $mainAndroidVersion.Success) {
             throw "Ana veya yönetim uygulaması sürüm bilgisi bulunamadı."
           }
@@ -198,7 +198,7 @@ jobs:
           if ($desktopVersion.Groups[1].Value -ne $mainDesktopVersion.Groups[1].Value) {
             throw "Usta Öğretmen Yönetim Paneli sürümü ana Ses Merkezi sürümüyle eşleşmiyor."
           }
-          if ($desktopVersion.Groups[1].Value -notmatch '^\\d+\\.\\d+\\.\\d+$') {
+          if ($desktopVersion.Groups[1].Value -notmatch '^\d+\.\d+\.\d+$') {
             throw "Yönetim uygulaması sürümü X.Y.Z biçiminde değil."
           }
           "name=$($desktopVersion.Groups[1].Value)" >> $env:GITHUB_OUTPUT
