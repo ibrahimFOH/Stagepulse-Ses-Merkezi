@@ -145,7 +145,8 @@ def test_gate_processing_yields_and_is_cached_on_both_platforms():
     android_block = android[android_start:android.index(end, android_start)]
 
     assert win_block == android_block
-    assert "await new Promise(resolve=>setTimeout(resolve,0))" in win_block
+    assert "await yieldToUi()" in win_block
+    assert "function yieldToUi(){return new Promise(resolve=>setTimeout(resolve,0));}" in windows
     assert "yieldEveryWindows=256" in win_block
     assert "const gateCache = new WeakMap()" in win_block
     assert "async function gateBufferCached(" in win_block
@@ -156,3 +157,23 @@ def test_gate_processing_yields_and_is_cached_on_both_platforms():
         render_end = source.index("function audioBufferToWav(", render_start)
         render = source[render_start:render_end]
         assert "await gateBufferCached(t,t.buffer,t.gate)" in render
+
+
+def test_multitrack_render_and_wav_export_yield_to_the_ui_thread():
+    for ui in (WIN_UI, ANDROID_UI):
+        app = (ui / "app.js").read_text("utf-8")
+
+        render_start = app.index("async function renderMix(")
+        wav_start = app.index("async function audioBufferToWav(", render_start)
+        preview_start = app.index("async function previewMix(", wav_start)
+        render = app[render_start:wav_start]
+        encoder = app[wav_start:preview_start]
+
+        assert "await yieldToUi()" in render
+        assert "scanCount%1048576" in render
+        assert "await yieldToUi()" in encoder
+        assert "%262144===0" in encoder
+
+        download_start = app.index("async function renderAndDownloadMix(")
+        download_end = app.index("function exportMixProject(", download_start)
+        assert "await audioBufferToWav(rendered)" in app[download_start:download_end]
