@@ -235,3 +235,15 @@ def test_browser_loudness_dsp_is_async_and_mirrored_without_formula_drift():
         "lra_step_seconds:.1",
     ):
         assert required in win_block, required
+
+
+def test_all_html_routes_resolve_and_dom_ids_are_unique_on_both_platforms():
+    for ui in (WIN_UI, ANDROID_UI):
+        html = (ui / "index.html").read_text("utf-8")
+        pages = set(re.findall(r'data-page="([^"]+)"', html))
+        routes = set(re.findall(r'data-route="([^"]+)"', html))
+        ids = re.findall(r'\bid="([^"]+)"', html)
+
+        assert len(pages) == 29
+        assert routes.issubset(pages), "HTML contains a route without a destination page."
+        assert len(ids) == len(set(ids)), "HTML contains duplicate DOM IDs."
