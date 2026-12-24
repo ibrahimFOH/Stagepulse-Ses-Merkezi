@@ -972,3 +972,36 @@ button:active{transform:translateY(1px)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Stageplan, RF and loudness: task hierarchy and workspace density. */
+.page[data-page="systemplan"] .planner-layout{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(480px,1.28fr);gap:16px;align-items:start}
+.page[data-page="systemplan"] .planner-controls{display:flex;flex-direction:column;gap:9px}
+.page[data-page="systemplan"] .planner-controls h3{margin:10px 0 2px;padding-bottom:8px;border-bottom:1px solid var(--ui-border)}
+.page[data-page="systemplan"] .planner-canvas-panel{min-width:0}
+.page[data-page="systemplan"] #stageCanvas{display:block;width:100%;height:auto;max-height:70vh;min-height:360px;object-fit:contain;border:1px solid var(--ui-border);border-radius:10px;background:#0b1118}
+.page[data-page="systemplan"] .table-panel{margin-top:17px}
+.page[data-page="systemplan"] .planner-controls .row-actions{display:flex;flex-wrap:wrap;gap:8px}
+.page[data-page="rf"] .calc-grid{grid-template-columns:minmax(300px,.9fr) minmax(420px,1.1fr);align-items:start}
+.page[data-page="rf"] .calc-card{min-width:0}
+.page[data-page="rf"] .calc-card .table-scroll{max-height:360px;overflow:auto}
+.page[data-page="rf"] .rf-coordinator-panel{padding:22px}
+.page[data-page="rf"] .rf-coordinator-panel .row-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.page[data-page="rf"] .rf-coordinator-panel .table-scroll{max-height:420px;overflow:auto;margin-top:14px}
+.page[data-page="rf"] .rf-coordinator-panel .table-scroll thead th{position:sticky;top:0;z-index:2;background:#1a222d}
+.page[data-page="lufs"] .two-col{grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);gap:16px;align-items:stretch}
+.page[data-page="lufs"] .two-col>.panel{min-height:260px;padding:22px}
+.page[data-page="lufs"] #lufsReport{min-height:180px}
+.page[data-page="lufs"] .two-col .btn{margin-top:14px}
+.page[data-page="wavelab"] .panel{margin-bottom:15px}
+.page[data-page="wavelab"] canvas{max-width:100%;border-radius:10px}
+.page[data-page="wavelab"] .section-heading{padding-bottom:9px;border-bottom:1px solid var(--ui-border)}
+@media(max-width:1100px){
+ .page[data-page="systemplan"] .planner-layout,.page[data-page="rf"] .calc-grid,.page[data-page="lufs"] .two-col{grid-template-columns:1fr}
+ .page[data-page="systemplan"] #stageCanvas{max-height:none;min-height:280px}
+ .page[data-page="rf"] .rf-coordinator-panel .row-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .page[data-page="rf"] .rf-coordinator-panel .row-fields{grid-template-columns:1fr}
+ .page[data-page="systemplan"] .planner-controls .row-actions .btn{flex:1 1 100%}
+}
