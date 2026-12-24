@@ -158,16 +158,16 @@ class TFCapture:
         }
 
     def _cb(self, indata, frames, time_info, status) -> None:
-        arr = np.asarray(indata, dtype=np.float32)
+        # The PortAudio callback only copies the two input channels into the ring buffer.
+        # Sample sanitizing, peak metering and FFT work are performed by the worker thread.
+        arr = indata
         if arr.ndim != 2 or arr.shape[1] < 2 or not arr.size:
             return
-        ref = np.nan_to_num(arr[:, 0], nan=0.0, posinf=0.0, neginf=0.0)
-        mic = np.nan_to_num(arr[:, 1], nan=0.0, posinf=0.0, neginf=0.0)
+        ref = arr[:, 0]
+        mic = arr[:, 1]
         with self._lock:
             if not self._running:
                 return
-            self._peak_ref = 20.0 * math.log10(max(float(np.max(np.abs(ref))), 1e-6))
-            self._peak_mic = 20.0 * math.log10(max(float(np.max(np.abs(mic))), 1e-6))
             if status:
                 self._callback_status = str(status)
             n = ref.size
@@ -211,12 +211,18 @@ class TFCapture:
                 window = self._window
                 energy = self._window_energy
             try:
+                np.nan_to_num(ref, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+                np.nan_to_num(mic, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+                peak_ref = 20.0 * math.log10(max(float(np.max(np.abs(ref))), 1e-6))
+                peak_mic = 20.0 * math.log10(max(float(np.max(np.abs(mic))), 1e-6))
                 x = np.fft.rfft(ref.astype(np.float64) * window)
                 y = np.fft.rfft(mic.astype(np.float64) * window)
                 pxx = np.abs(x) ** 2 / energy
                 pyy = np.abs(y) ** 2 / energy
                 pyx = np.conj(x) * y / energy
                 with self._lock:
+                    self._peak_ref = peak_ref
+                    self._peak_mic = peak_mic
                     if self._avg_count < self._num_avg:
                         self._sxx += pxx
                         self._syy += pyy
