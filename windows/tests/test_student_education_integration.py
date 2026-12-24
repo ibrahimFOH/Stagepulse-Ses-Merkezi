@@ -126,4 +126,4 @@ def test_admin_teacher_progress_catalog_matches_all_student_and_server_modules()
     server_ids = set(re.findall(r'"([a-z0-9_]+)"', server_match.group(1)))
     assert server_ids == {module_id for module_id, _ in expected}
     assert "Öğrenci ilerlemesi: 58 modül" in (REPO / "admin-app/README_TR.md").read_text("utf-8")
-    assert "öğrenci PDF kitaplığında görünür" in desktop_html
+    assert "öğrencilerin uygulama içi PDF kitaplığında görünür" in desktop_html
