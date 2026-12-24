@@ -353,3 +353,69 @@ def test_live_tf_h1_reports_known_gain_phase_and_coherence_without_hardware():
     assert result["mag_db"][index] == pytest.approx(-6.0206, abs=0.01)
     assert result["phase_deg"][index] == pytest.approx(-90.0, abs=0.1)
     assert result["coherence"][index] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_stale_worker_spl_result_is_discarded_after_recalibration(monkeypatch):
+    import threading
+    import time
+    import core.acoustic_engine as acoustic_engine
+    from core.rta_capture import RTACapture
+
+    first_started = threading.Event()
+    release_first = threading.Event()
+    offsets = []
+
+    def controlled_measure_spl(samples, sample_rate, calibration_offset_db=None):
+        offsets.append(calibration_offset_db)
+        if len(offsets) == 1:
+            first_started.set()
+            assert release_first.wait(2.0), "Timed out waiting to release the first SPL calculation."
+        return {
+            "ok": True,
+            "weightings": {"A": -20.0, "C": -20.0, "Z": -20.0},
+            "calibrated_spl": calibration_offset_db is not None,
+            "offset": calibration_offset_db,
+        }
+
+    monkeypatch.setattr(acoustic_engine, "measure_spl", controlled_measure_spl)
+    capture = RTACapture()
+    capture._running = True
+    capture._sample_rate = 48000
+    capture._fft_size = 8192
+    capture._buffer = np.full(8192, 0.1, dtype=np.float32)
+    capture._filled = 8192
+    capture._frames_since_analysis = 1200
+    capture._started_monotonic = time.monotonic()
+    capture._last_callback_monotonic = capture._started_monotonic
+    capture._samples_received = 8192
+    capture._rms_dbfs = -20.0
+
+    worker = threading.Thread(target=capture._analysis_loop, daemon=True)
+    worker.start()
+    try:
+        capture._event.set()
+        assert first_started.wait(2.0), "RTA worker did not start the first SPL calculation."
+        calibration = capture.calibrate_spl(94.0)
+        release_first.set()
+        capture._audio_callback(
+            np.full((1200, 1), 0.1, dtype=np.float32), 1200, None, None
+        )
+
+        deadline = time.monotonic() + 3.0
+        while (
+            (capture._spl_measurement is None
+             or capture._spl_measurement.get("offset") != calibration["offset_db"])
+            and time.monotonic() < deadline
+        ):
+            time.sleep(0.01)
+
+        assert offsets[0] is None
+        assert len(offsets) >= 2
+        assert capture._spl_measurement["offset"] == calibration["offset_db"]
+        assert capture._spl_measurement["calibrated_spl"] is True
+    finally:
+        release_first.set()
+        capture._running = False
+        capture._event.set()
+        worker.join(timeout=1.0)
+        assert not worker.is_alive()
