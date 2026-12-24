@@ -102,3 +102,32 @@ def test_audio_callbacks_keep_heavy_numpy_work_on_worker_threads():
     assert "spectrum_power_db(samples, sample_rate)" in (WIN_CORE / "rta_capture.py").read_text("utf-8")
     assert "np.fft.rfft(ref.astype(np.float64) * window)" in (WIN_CORE / "tf_capture.py").read_text("utf-8")
     assert "measure_spl(samples, sample_rate, spl_offset)" in (WIN_CORE / "rta_capture.py").read_text("utf-8")
+
+
+def test_audio_memory_profiles_and_import_guards_match_between_platforms():
+    windows = (WIN_UI / "app.js").read_text("utf-8")
+    android = (ANDROID_UI / "app.js").read_text("utf-8")
+
+    def extract(source, start_marker, end_marker):
+        start = source.index(start_marker)
+        end = source.index(end_marker, start)
+        return source[start:end]
+
+    win_profile = extract(windows, "const AUDIO_MEMORY_PROFILE =", "let lastMasterGainDb")
+    android_profile = extract(android, "const AUDIO_MEMORY_PROFILE =", "let lastMasterGainDb")
+    assert win_profile == android_profile
+    assert "navigator.deviceMemory" in win_profile
+    assert "navigator.hardwareConcurrency" in win_profile
+    assert "Düşük bellek" in win_profile
+    assert "128 * mib" in win_profile
+    assert "96 * mib" in win_profile
+    assert "256 * mib" in win_profile
+
+    win_loader = extract(windows, "async function loadTrackFiles(files){", "function renderTracks(){")
+    android_loader = extract(android, "async function loadTrackFiles(files){", "function renderTracks(){")
+    assert win_loader == android_loader
+    assert "decodeAudioData(encodedBytes)" in win_loader
+    assert "encodedBytes=null" in win_loader
+    assert "buffer.numberOfChannels>2" in win_loader
+    assert "MAX_AUDIO_WORK_BYTES" in win_loader
+    assert "12-mixerTracks.length" in win_loader
