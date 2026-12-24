@@ -205,3 +205,33 @@ def test_browser_audio_analysis_uses_shared_memory_limits_and_yields():
     lufs = windows[windows.index(blocks[0][0]):windows.index(blocks[0][1])]
     assert "estimatedWorkBytes=Number(file.size||0)+estimatedPcmBytes*5" in lufs
     assert "encodedBytes=null" in lufs
+
+
+def test_browser_loudness_dsp_is_async_and_mirrored_without_formula_drift():
+    windows = (WIN_UI / "app.js").read_text("utf-8")
+    android = (ANDROID_UI / "app.js").read_text("utf-8")
+    start_marker = "async function stagepulseApplyBiquad("
+    end_marker = "function chooseBrowserLufs("
+    win_start = windows.index(start_marker)
+    android_start = android.index(start_marker)
+    win_block = windows[win_start:windows.index(end_marker, win_start)]
+    android_block = android[android_start:android.index(end_marker, android_start)]
+
+    assert win_block == android_block
+    for required in (
+        "async function stagepulseApplyBiquad(",
+        "async function stagepulseMeasureLoudness(",
+        "async function stagepulseTruePeak4x(",
+        "await stagepulseApplyBiquad(",
+        "await yieldToUi()",
+        "await stagepulseMeasureLoudness(channels,rate)",
+        "await stagepulseTruePeak4x(channels)",
+        "absolute_gate_lufs:-70",
+        "relative_gate_lu:-10",
+        "block_ms:400",
+        "overlap_percent:75",
+        "lra_relative_gate_lu:-20",
+        "lra_block_seconds:3",
+        "lra_step_seconds:.1",
+    ):
+        assert required in win_block, required
