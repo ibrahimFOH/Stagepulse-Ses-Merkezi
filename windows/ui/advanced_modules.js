@@ -131,7 +131,7 @@ function stopMixLab(){
  mixChannels.forEach(ch=>{if(ch.source){try{ch.source.stop();ch.source.disconnect();}catch(_){}ch.source=null;}});if($('mixLabStop'))$('mixLabStop').disabled=true;if(mixFrame)cancelAnimationFrame(mixFrame);mixFrame=0;
 }
 function meterMixLab(){
- mixChannels.forEach((ch,i)=>{const data=new Float32Array(ch.analyser.fftSize);ch.analyser.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;const rms=Math.sqrt(sum/data.length),db=rms>0?20*Math.log10(rms):-120,fill=$('mixlabMeter'+i),label=$('mixlabMeterText'+i);if(fill)fill.style.height=clamp((db+60),0,60)/60*100+'%';if(label)label.textContent=db<=-119?'−∞ dBFS':fmt(db,1)+' dBFS';});
+ mixChannels.forEach((ch,i)=>{const data=new Float32Array(ch.analyser.fftSize);ch.analyser.getFloatTimeDomainData(data);let sum=0;for(const v of data)sum+=v*v;const rms=Math.sqrt(sum/data.length),db=rms>0?20*Math.log10(rms):-120,fill=$('mixlabMeter'+i),label=$('mixlabMeterText'+i);if(fill){fill.style.height=clamp((db+60),0,60)/60*100+'%';fill.parentElement.setAttribute('aria-valuenow',String(Math.max(-60,Math.min(0,Math.round(db)))));}if(label)label.textContent=db<=-119?'−∞ dBFS':fmt(db,1)+' dBFS';});
  if(mixChannels.some(c=>c.source))mixFrame=requestAnimationFrame(meterMixLab);
 }
 async function playMixLab(){
