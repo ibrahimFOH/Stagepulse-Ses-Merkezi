@@ -843,3 +843,132 @@ canvas,img,iframe{max-width:100%}
   .mixlab-signal-flow { justify-content:flex-start; overflow-x:auto; }
   .mixlab-strip-bottom { min-height:190px; }
 }
+
+
+/* Stagepulse GUI refinement · readable controls and task-oriented workspaces */
+:root{
+  --ui-space-1:6px;--ui-space-2:10px;--ui-space-3:14px;--ui-space-4:18px;--ui-space-5:24px;
+  --ui-border:rgba(148,163,184,.18);--ui-surface:#111821;--ui-surface-raised:#151e29;
+}
+html,body{font-size:14px;line-height:1.55}
+.main-area>section.page{padding:26px 30px 34px}
+.page-intro{align-items:center;padding:0 2px 15px;margin-bottom:20px;border-bottom:1px solid var(--ui-border)}
+.page-intro h2{font-size:26px;line-height:1.2;letter-spacing:-.7px;margin:4px 0 7px}
+.page-intro p{font-size:13px;line-height:1.65;max-width:980px}
+.eyebrow{font-size:10px;letter-spacing:1.45px}
+.panel{padding:20px 21px;border-color:var(--ui-border);background:linear-gradient(155deg,#151c25,#10161e);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.panel h3{font-size:15px;line-height:1.35}
+.panel-head{margin-bottom:14px}
+.field label,.field-label,.field-row label{font-size:12px;line-height:1.45;color:#c0cad6}
+.field input,.field select,.field textarea,.field-row input,.cue-form input,.cue-form select{
+  min-height:40px;padding:9px 11px;border-radius:8px;font-size:13px;border-color:#3a4655;background:#0c1219
+}
+.field textarea{min-height:92px}
+.field-row{grid-template-columns:minmax(125px,.8fr) minmax(0,1.2fr);gap:12px;margin:10px 0}
+.field-row label{font-weight:600}
+.btn{min-height:39px;padding:9px 14px;font-size:12px;font-weight:650;border-radius:8px}
+.btn-small{min-height:33px;padding:6px 10px;font-size:11px}
+.badge,.chip{font-size:11px;letter-spacing:.1px}
+.muted{line-height:1.6}
+.report-box{font-size:12px;line-height:1.7;padding:13px 14px;border-radius:9px}
+.notice{font-size:11px;line-height:1.7;padding:13px 15px}
+.notice strong{font-size:11px}
+.table-scroll th,.table-scroll td{font-size:12px;padding:10px 11px}
+.nav-item{font-size:12px;min-height:37px}
+.nav-label{font-size:10px;letter-spacing:1.2px}
+.section-heading{margin:22px 0 12px}
+.section-heading h3{font-size:17px}
+.metric-card{min-height:100px;padding:16px 17px}
+.metric-card span{font-size:10px;letter-spacing:1px}
+.metric-card strong{font-size:23px}
+.metric-card small{font-size:11px}
+
+/* Home: distinguish the general workstation from live-event operations. */
+.page[data-page="home"] .hero{min-height:230px;padding:30px 34px}
+.page[data-page="home"] .hero h2{font-size:32px}
+.page[data-page="home"] .hero p{font-size:13px;line-height:1.75}
+.page[data-page="home"] .tool-grid{gap:13px}
+.page[data-page="home"] .tool-card{min-height:148px;padding:17px;border-color:var(--ui-border);background:linear-gradient(155deg,#151c25,#10161d)}
+.page[data-page="home"] .tool-card strong{font-size:13px;line-height:1.4}
+.page[data-page="home"] .tool-card p{font-size:11px;line-height:1.65}
+.page[data-page="home"] .tool-icon{width:34px;height:34px;font-size:18px}
+.page[data-page="home"] .home-field-heading{margin-top:28px;padding-top:15px;border-top:1px solid var(--ui-border)}
+.page[data-page="home"] .home-field-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* RTA: keep the live spectrum close to the input controls. */
+.page[data-page="rta"] .rta-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:20px}
+.page[data-page="rta"] .rta-controls .field{min-width:0}
+.page[data-page="rta"] .rta-main-actions{grid-column:span 2}
+.page[data-page="rta"] .rta-spectrum-panel{margin:0 0 17px;padding:21px}
+.page[data-page="rta"] .rta-spectrum-panel .chart-header{margin-bottom:12px}
+#rtaCanvas{height:clamp(320px,44vh,510px);min-height:320px;border-radius:10px;background:linear-gradient(180deg,#0c131b,#0b1016)}
+.page[data-page="rta"] .rta-diagnostics{margin-bottom:16px}
+.page[data-page="rta"] .measurement-validation{margin:18px 0}
+.page[data-page="rta"] .acoustic-transfer-panel{margin-top:20px}
+.page[data-page="rta"] .validation-card{padding:16px}
+
+/* SPL: wider calculation cards and more room for measurement controls. */
+.page[data-page="acoustics"] .calc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.page[data-page="acoustics"] .calc-card{padding:21px}
+.page[data-page="acoustics"] .calc-card h3{font-size:15px;min-height:40px}
+.page[data-page="acoustics"] .spl-map-panel{padding:19px}
+.page[data-page="acoustics"] .spl-equipment-editor{margin-top:20px}
+.page[data-page="acoustics"] .spl-wizard-panel{margin-top:20px}
+
+/* RF and patch: prioritize readable tables, not cramped card grids. */
+.page[data-page="rf"] .calc-grid{grid-template-columns:minmax(290px,.86fr) minmax(420px,1.14fr);gap:16px}
+.page[data-page="rf"] .calc-card{padding:21px}
+.page[data-page="rf"] .rf-coordinator-panel{margin-top:20px}
+.page[data-page="rf"] table{min-width:430px}
+.page[data-page="patch"] .patch-workspace-panel{padding:22px}
+.page[data-page="patch"] .table-scroll{max-height:min(62vh,680px);overflow:auto;border:1px solid var(--ui-border);border-radius:9px}
+.page[data-page="patch"] .table-scroll thead th{position:sticky;top:0;z-index:2;background:#1a222d}
+.page[data-page="patch"] .table-scroll tbody tr:hover{background:rgba(216,180,93,.055)}
+.page[data-page="patch"] #patchSummary{padding:12px 14px;border:1px solid var(--ui-border);border-radius:9px;background:#0d141c;font-size:13px}
+
+/* WAV: separate source selection from the actual report. */
+.page[data-page="wav"] .wav-workspace{grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr);gap:16px;align-items:stretch}
+.page[data-page="wav"] .wav-input-panel,.page[data-page="wav"] .wav-report-panel{min-height:245px}
+.page[data-page="wav"] .wav-report-panel .report-box{min-height:160px}
+.page[data-page="wav"] .wav-input-panel .notice{margin-top:22px}
+
+/* Keyboard and touch accessibility. */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+button:active{transform:translateY(1px)}
+@media(min-width:1640px){
+  .main-area>section.page{padding-left:38px;padding-right:38px}
+  .page[data-page="acoustics"] .calc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1180px){
+  .main-area>section.page{padding:22px 20px 28px}
+  .page[data-page="home"] .home-field-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page[data-page="rta"] .rta-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .page[data-page="rta"] .rta-main-actions{grid-column:span 2}
+  .page[data-page="rf"] .calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+  .main-area>section.page{padding:17px 15px 24px}
+  .page-intro{align-items:flex-start;flex-direction:column}
+  .page-intro h2{font-size:23px}
+  .page-intro p{font-size:12px}
+  .page[data-page="home"] .hero{padding:22px;min-height:0}
+  .page[data-page="home"] .hero h2{font-size:26px}
+  .page[data-page="home"] .home-field-tools{grid-template-columns:1fr}
+  .page[data-page="acoustics"] .calc-grid,.page[data-page="rf"] .calc-grid,.page[data-page="wav"] .wav-workspace{grid-template-columns:1fr}
+  .page[data-page="rta"] .rta-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page[data-page="rta"] .rta-main-actions{grid-column:1/-1}
+  .page[data-page="rta"] .rta-spectrum-panel{padding:13px}
+  #rtaCanvas{height:320px;min-height:280px}
+  .field-row{grid-template-columns:1fr;gap:5px}
+  .notice{flex-direction:column;gap:4px}
+  .notice strong{flex:auto}
+}
+@media(max-width:480px){
+  .page[data-page="home"] .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page[data-page="home"] .tool-grid{grid-template-columns:1fr}
+  .page[data-page="rta"] .rta-controls{grid-template-columns:1fr}
+  .page[data-page="rta"] .rta-main-actions{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
