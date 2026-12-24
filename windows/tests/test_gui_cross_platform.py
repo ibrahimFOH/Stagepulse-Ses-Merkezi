@@ -1,0 +1,104 @@
+from pathlib import Path
+import ast
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+WIN_UI = ROOT / "ui"
+ANDROID_UI = REPO / "android" / "app" / "src" / "main" / "assets" / "ui"
+WIN_CORE = ROOT / "core"
+
+
+def page_section(source: str, page: str) -> str:
+    marker = f'data-page="{page}"'
+    marker_at = source.index(marker)
+    start = source.rfind("<section", 0, marker_at)
+    next_page = source.find('<section class="page"', marker_at + len(marker))
+    end = next_page if next_page >= 0 else len(source)
+    return source[start:end]
+
+
+def test_home_workspaces_route_to_real_pages_on_both_platforms():
+    for ui in (WIN_UI, ANDROID_UI):
+        html = (ui / "index.html").read_text("utf-8")
+        pages = set(re.findall(r'data-page="([^"]+)"', html))
+        home = page_section(html, "home")
+        routes = re.findall(r'data-route="([^"]+)"', home)
+
+        assert "mixlab" in routes, "Ana sayfa sanal mikser laboratuvarına yönlendirmeli."
+        assert {"rf", "systemplan", "patch", "wavelab"}.issubset(set(routes))
+        assert set(routes).issubset(pages), "Ana ekranda karşılığı olmayan bir yönlendirme var."
+        assert "Sanal mikseri aç" in home
+        assert "home-field-tools" in home
+
+
+def test_rta_workspace_order_and_required_controls_are_valid_on_both_platforms():
+    for ui in (WIN_UI, ANDROID_UI):
+        html = (ui / "index.html").read_text("utf-8")
+        rta = page_section(html, "rta")
+
+        diagnostics = rta.find('class="panel rta-diagnostics"')
+        spectrum = rta.find('class="panel rta-spectrum-panel"')
+        optimizer = rta.find('class="panel rta-optimizer"')
+
+        assert -1 not in (diagnostics, spectrum, optimizer)
+        assert diagnostics < spectrum < optimizer
+        for element_id in (
+            "rtaDevice", "rtaStart", "rtaStop", "rtaPeakMeterFill",
+            "rtaRmsMeterFill", "rtaCanvas", "rtaStatus",
+        ):
+            assert len(re.findall(rf'\bid="{re.escape(element_id)}"', rta)) == 1
+
+
+def test_wav_workspace_markup_is_identical_between_windows_and_android():
+    windows = (WIN_UI / "index.html").read_text("utf-8")
+    android = (ANDROID_UI / "index.html").read_text("utf-8")
+    assert page_section(windows, "wav") == page_section(android, "wav")
+
+    wav = page_section(windows, "wav")
+    for element_id in ("wavChoose", "wavSaveReport", "wavReport"):
+        assert len(re.findall(rf'\bid="{re.escape(element_id)}"', wav)) == 1
+
+
+def test_new_gui_design_tokens_and_accessibility_rules_are_mirrored():
+    windows = (WIN_UI / "style.css").read_text("utf-8")
+    android = (ANDROID_UI / "style.css").read_text("utf-8")
+    required = (
+        "home-field-tools", "rta-spectrum-panel", "wav-workspace",
+        "planner-layout", "rf-coordinator-panel", ":focus-visible",
+        "prefers-reduced-motion",
+    )
+    for token in required:
+        assert token in windows
+        assert token in android
+
+
+def test_audio_callbacks_keep_heavy_numpy_work_on_worker_threads():
+    rta = ast.parse((WIN_CORE / "rta_capture.py").read_text("utf-8"))
+    tf = ast.parse((WIN_CORE / "tf_capture.py").read_text("utf-8"))
+
+    def function_body(tree, name):
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name:
+                return node
+        raise AssertionError(f"{name} function not found")
+
+    forbidden = {
+        "asarray", "nan_to_num", "max", "min", "mean", "sqrt",
+        "rfft", "fft", "log10",
+    }
+    for tree, callback in ((rta, "_audio_callback"), (tf, "_cb")):
+        body = function_body(tree, callback)
+        called = {
+            node.func.attr
+            for node in ast.walk(body)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+        }
+        assert not (called & forbidden), (
+            f"{callback} audio callback contains heavy array or math work: "
+            f"{sorted(called & forbidden)}"
+        )
+
+    assert "spectrum_power_db(samples, sample_rate)" in (WIN_CORE / "rta_capture.py").read_text("utf-8")
+    assert "np.fft.rfft(ref.astype(np.float64) * window)" in (WIN_CORE / "tf_capture.py").read_text("utf-8")
+    assert "measure_spl(samples, sample_rate, spl_offset)" in (WIN_CORE / "rta_capture.py").read_text("utf-8")
