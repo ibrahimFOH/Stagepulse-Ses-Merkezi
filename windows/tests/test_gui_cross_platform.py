@@ -247,3 +247,28 @@ def test_all_html_routes_resolve_and_dom_ids_are_unique_on_both_platforms():
         assert len(pages) == 29
         assert routes.issubset(pages), "HTML contains a route without a destination page."
         assert len(ids) == len(set(ids)), "HTML contains duplicate DOM IDs."
+
+
+def test_teacher_admin_release_versions_match_main_windows_and_android():
+    main_windows = (ROOT / "Merkez.py").read_text("utf-8")
+    main_android = (REPO / "android/app/build.gradle").read_text("utf-8")
+    admin_windows = (REPO / "admin-app/desktop/main.py").read_text("utf-8")
+    admin_android = (REPO / "admin-app/android/app/build.gradle").read_text("utf-8")
+
+    def find(pattern, source, label):
+        match = re.search(pattern, source)
+        assert match, f"{label} release version not found."
+        return match.group(1)
+
+    main_win_version = find(r'APP_VERSION\s*=\s*"([^"]+)"', main_windows, "Main Windows")
+    main_android_version = find(r"versionName\s+'([^']+)'", main_android, "Main Android")
+    admin_win_version = find(r'APP_VERSION\s*=\s*"([^"]+)"', admin_windows, "Admin Windows")
+    admin_android_version = find(r"versionName\s+'([^']+)'", admin_android, "Admin Android")
+    admin_version_code = int(find(r"versionCode\s+(\d+)", admin_android, "Admin Android versionCode"))
+
+    assert main_win_version == main_android_version
+    assert admin_win_version == admin_android_version
+    assert admin_win_version == main_win_version
+
+    major, minor, patch = map(int, admin_win_version.split("."))
+    assert admin_version_code == major * 10000 + minor * 100 + patch
