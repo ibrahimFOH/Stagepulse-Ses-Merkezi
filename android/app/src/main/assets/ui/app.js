@@ -1477,25 +1477,27 @@ function stagepulseDeManBiquads(rate){
  const highB=[1,-2,1],highA=[1,2*(kh*kh-1)/dh,(1-kh/qHigh+kh*kh)/dh];
  return [{b:shelfB,a:shelfA},{b:highB,a:highA}];
 }
-function stagepulseApplyBiquad(samples,b,a){
+async function stagepulseApplyBiquad(samples,b,a){
  const out=new Float32Array(samples.length);let x1=0,x2=0,y1=0,y2=0;
  for(let i=0;i<samples.length;i++){
   const x=samples[i],y=b[0]*x+b[1]*x1+b[2]*x2-a[1]*y1-a[2]*y2;
   out[i]=y;x2=x1;x1=x;y2=y1;y1=y;
+  if((i+1)%1048576===0)await yieldToUi();
  }
  return out;
 }
-function stagepulseMeasureLoudness(channels,rate){
+async function stagepulseMeasureLoudness(channels,rate){
  if(!channels.length||channels.length>2)throw new Error('Tarayıcı ölçümü şu anda mono/stereo içindir. Çok kanallı 5.1 dosyayı stereo dışa aktarmadan önce ayrı bir ölçüm zincirinde değerlendirin.');
  const hop=Math.max(1,Math.round(rate*.1)),hopCount=Math.floor(channels[0].length/hop);
  if(hopCount<4)throw new Error('Integrated loudness için en az 400 ms ses gerekli.');
  const biquads=stagepulseDeManBiquads(rate),hopPower=channels.map(()=>new Float64Array(hopCount));
+ let processed=0;
  for(let c=0;c<channels.length;c++){
   let stage=channels[c];
-  for(const filter of biquads)stage=stagepulseApplyBiquad(stage,filter.b,filter.a);
+  for(const filter of biquads)stage=await stagepulseApplyBiquad(stage,filter.b,filter.a);
   for(let h=0;h<hopCount;h++){
    let sum=0,start=h*hop,end=start+hop;
-   for(let i=start;i<end;i++)sum+=stage[i]*stage[i];
+   for(let i=start;i<end;i++){sum+=stage[i]*stage[i];if(++processed%1048576===0)await yieldToUi();}
    hopPower[c][h]=sum/hop;
   }
  }
@@ -1504,6 +1506,7 @@ function stagepulseMeasureLoudness(channels,rate){
   const energy=channels.map((_,c)=>(hopPower[c][start]+hopPower[c][start+1]+hopPower[c][start+2]+hopPower[c][start+3])/4);
   const total=energy.reduce((a,b)=>a+b,0),loudness=total>0?-0.691+10*Math.log10(total):-Infinity;
   windows.push({energy,loudness});
+  if((start+1)%1024===0)await yieldToUi();
  }
  const absolute=windows.filter(x=>x.loudness>=-70);
  if(!absolute.length)throw new Error('Kaynak sessiz veya -70 LUFS mutlak kapısının altında.');
@@ -1524,6 +1527,7 @@ function stagepulseMeasureLoudness(channels,rate){
     total+=sum/30;
    }
    shortTerm.push(total>0?-0.691+10*Math.log10(total):-Infinity);
+   if((start+1)%512===0)await yieldToUi();
   }
  }
  const stAbsolute=shortTerm.filter(x=>x>=-70);
@@ -1546,14 +1550,17 @@ function stagepulseMeasureLoudness(channels,rate){
   absolute_gate_lufs:-70,relative_gate_lu:-10,block_ms:400,overlap_percent:75,
   lra_absolute_gate_lufs:-70,lra_relative_gate_lu:-20,lra_block_seconds:3,lra_step_seconds:.1};
 }
-function stagepulseTruePeak4x(channels){
- let peak=0;
+async function stagepulseTruePeak4x(channels){
+ let peak=0,scanned=0;
  for(const channel of channels){
   const n=channel.length;
-  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(channel[i]));
+  for(let i=0;i<n;i++){
+   peak=Math.max(peak,Math.abs(channel[i]));
+   if(++scanned%1048576===0)await yieldToUi();
+  }
   for(let i=2;i<n-2;i++){
    const magnitude=Math.abs(channel[i]);
-   if(magnitude<Math.abs(channel[i-1])||magnitude<Math.abs(channel[i+1]))continue;
+   if(magnitude<Math.abs(channel[i-1])||magnitude<Math.abs(channel[i+1])){if((i+1)%1048576===0)await yieldToUi();continue;}
    for(const base of [i-1,i]){
     if(base<1||base+2>=n)continue;
     const p0=channel[base-1],p1=channel[base],p2=channel[base+1],p3=channel[base+2];
@@ -1563,6 +1570,7 @@ function stagepulseTruePeak4x(channels){
      peak=Math.max(peak,Math.abs(y));
     }
    }
+   if((i+1)%1048576===0)await yieldToUi();
   }
  }
  return peak>0?20*Math.log10(peak):-120;
@@ -1588,7 +1596,7 @@ async function normalizeLoudnessBrowser(file,target,tp){
    throw new Error('Çözümlenmiş ses bu cihazın LUFS çalışma belleği bütçesini aşıyor. Daha kısa bir kaynak kullan.');
   const channels=Array.from({length:decoded.numberOfChannels},(_,c)=>decoded.getChannelData(c));
   const rate=decoded.sampleRate,frames=decoded.length;
-  const input=stagepulseMeasureLoudness(channels,rate),inputTp=stagepulseTruePeak4x(channels);
+  const input=await stagepulseMeasureLoudness(channels,rate),inputTp=await stagepulseTruePeak4x(channels);
   const requestedGain=target-input.integrated_lufs,peakLimitedGain=tp-inputTp,gainDb=Math.min(requestedGain,peakLimitedGain),gain=Math.pow(10,gainDb/20);
   const outputChannels=[];
   let transformedSamples=0;
@@ -1614,7 +1622,7 @@ async function normalizeLoudnessBrowser(file,target,tp){
     if(++writtenSamples%1048576===0)await yieldToUi();
    }
   }
-  const output=stagepulseMeasureLoudness(outputChannels,rate),outputTp=stagepulseTruePeak4x(outputChannels);
+  const output=await stagepulseMeasureLoudness(outputChannels,rate),outputTp=await stagepulseTruePeak4x(outputChannels);
   if(outputTp>tp+.15)throw new Error('Dışa aktarılan WAV true-peak tavanını aşıyor; güvenli çıktı oluşturulmadı.');
   const outName=file.name.replace(/\.[^.]+$/,'')+'_Stagepulse_Loudness.wav';
   const url=URL.createObjectURL(new Blob([ab],{type:'audio/wav'})),a=document.createElement('a');
