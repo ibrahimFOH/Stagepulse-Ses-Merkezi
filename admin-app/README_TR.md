@@ -30,7 +30,7 @@ Bu ayrı uygulama Stagepulse Ses Mühendisliği Merkezi'nin sahibi/usta öğretm
 
 ## Sürüm
 
-Yönetim uygulamasının Android ve Windows sürümü ana Ses Merkezi ile birlikte `4.1.7` olarak tutulur. Android `versionCode` değeri `40107` olmalıdır. Android paket kimliği `com.stagepulse.yonetim` olarak ana uygulamadan ayrıdır.
+Yönetim uygulamasının Android ve Windows sürümü ana Ses Merkezi ile birlikte `4.1.8` olarak tutulur. Android `versionCode` değeri `40108` olmalıdır. Android paket kimliği `com.stagepulse.yonetim` olarak ana uygulamadan ayrıdır.
 
 ## Derleme
 GitHub Actions `Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE` workflow'u Windows EXE ve Android debug APK üretir. Android APK debug anahtarıyla imzalanır ve test/kurum içi dağıtım içindir; mağaza veya herkese açık üretim dağıtımı için release keystore ile imzalanmalıdır. Windows masaüstü sürümü, CORS izin listesiyle eşleşen `127.0.0.1:5173` yerel arayüz sunucusunu kullanır.
