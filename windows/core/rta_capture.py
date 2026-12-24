@@ -421,6 +421,10 @@ class RTACapture:
             offset = reference - measured
             self._spl_calibration_offset_db = offset
             self._spl_calibration_reference_db = reference
+            # Force a fresh worker-side SPL calculation using the new offset.
+            self._spl_measurement = None
+            self._last_spl_measurement_monotonic = 0.0
+            self._event.set()
             return {
                 "ok": True,
                 "reference_spl_db": reference,
