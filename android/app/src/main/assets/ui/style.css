@@ -712,15 +712,15 @@ canvas,img,iframe{max-width:100%}
 
 
 /* Stagepulse Virtual Console: hardware-inspired, low-overhead channel-strip layout */
-.page[data-page="mixlab"] > .panel:first-of-type {
+.page[data-page="mixlab"] > .mixlab-global-controls {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   gap:12px 18px; align-items:end; padding:14px 16px;
   background:#10151c; border-color:#333e4b;
 }
-.page[data-page="mixlab"] > .panel:first-of-type .row-fields { grid-column:1/-1; margin:0; }
-.page[data-page="mixlab"] > .panel:first-of-type .row-actions { grid-column:1; margin:0; align-self:center; }
-.page[data-page="mixlab"] > .panel:first-of-type > .field-row { grid-column:2; margin:0; }
-.page[data-page="mixlab"] > .panel:first-of-type #mixLabStatus { grid-column:1/-1; min-height:0; margin:0; padding:8px 11px; font-size:11px; }
+.page[data-page="mixlab"] > .mixlab-global-controls .row-fields { grid-column:1/-1; margin:0; }
+.page[data-page="mixlab"] > .mixlab-global-controls .row-actions { grid-column:1; margin:0; align-self:center; }
+.page[data-page="mixlab"] > .mixlab-global-controls > .field-row { grid-column:2; margin:0; }
+.page[data-page="mixlab"] > .mixlab-global-controls #mixLabStatus { grid-column:1/-1; min-height:0; margin:0; padding:8px 11px; font-size:11px; }
 .mixlab-grid {
   display:grid; grid-template-columns:repeat(4,minmax(210px,1fr)); gap:10px;
   margin-top:12px; min-width:0; overflow-x:auto; overscroll-behavior-x:contain;
@@ -834,9 +834,9 @@ canvas,img,iframe{max-width:100%}
 .mixlab-state-button.active[data-mix-solo] { border-color:#c6a452; background:#493c21; color:#ffe5a5; }
 .mixlab-strip-footer > span { margin-left:auto; color:#8491a0; font:9px Consolas,monospace; }
 @media(max-width:900px) {
-  .page[data-page="mixlab"] > .panel:first-of-type { grid-template-columns:1fr; }
-  .page[data-page="mixlab"] > .panel:first-of-type .row-actions,
-  .page[data-page="mixlab"] > .panel:first-of-type > .field-row { grid-column:1; }
+  .page[data-page="mixlab"] > .mixlab-global-controls { grid-template-columns:1fr; }
+  .page[data-page="mixlab"] > .mixlab-global-controls .row-actions,
+  .page[data-page="mixlab"] > .mixlab-global-controls > .field-row { grid-column:1; }
   .mixlab-grid { grid-template-columns:repeat(4,minmax(205px,1fr)); justify-content:start; }
 }
 @media(max-width:560px) {
