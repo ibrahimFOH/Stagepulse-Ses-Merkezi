@@ -38,8 +38,8 @@ def test_education_edge_function_implements_student_exam_and_pdf_endpoints():
     source = EDGE.read_text("utf-8")
     for action in ("published_exams", "exam_begin", "exam_submit", "published_documents", "document_open"):
         assert 'action==="' + action + '"' in source
-    start = source.index('if(action=="exam_begin")')
-    end = source.index('if(action=="exam_submit")', start)
+    start = source.index('if(action==="exam_begin")')
+    end = source.index('if(action==="exam_submit")', start)
     begin_block = source[start:end]
     assert "correct_answer" not in begin_block
     assert 'createSignedUrl(doc.data.storage_path,600)' in source
@@ -109,19 +109,19 @@ def test_admin_teacher_progress_catalog_matches_all_student_and_server_modules()
 
     student_start = student_app.index("const progressModules = [")
     student_end = student_app.index("];", student_start) + 2
-    expected = re.findall(r"\\['([a-z0-9_]+)','([^']+)'\\]", student_app[student_start:student_end])
+    expected = re.findall(r"\['([a-z0-9_]+)','([^']+)'\]", student_app[student_start:student_end])
 
     def admin_modules(source):
-        start = source.index("const MODULES=")
-        end = source.index("];", start) + 2
-        return re.findall(r"\\['([a-z0-9_]+)','([^']+)'\\]", source[start:end])
+    start = source.index('if(action==="exam_begin")')
+    end = source.index('if(action==="exam_submit")', start)
+        return re.findall(r"\['([a-z0-9_]+)','([^']+)'\]", source[start:end])
 
     assert len(expected) == 58
     assert desktop_admin == android_admin
     assert desktop_html == android_html
     assert admin_modules(desktop_admin) == expected
 
-    server_match = re.search(r"const MODULES = new Set\\(\\[(.*?)\\]\\);", edge_desktop, re.S)
+    server_match = re.search(r"const MODULES = new Set\(\[(.*?)\]\);", edge_desktop, re.S)
     assert server_match, "Sunucu ilerleme modül izin listesi bulunamadı."
     server_ids = set(re.findall(r'"([a-z0-9_]+)"', server_match.group(1)))
     assert server_ids == {module_id for module_id, _ in expected}
