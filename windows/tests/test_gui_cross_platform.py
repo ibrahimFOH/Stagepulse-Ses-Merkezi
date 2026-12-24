@@ -131,3 +131,28 @@ def test_audio_memory_profiles_and_import_guards_match_between_platforms():
     assert "buffer.numberOfChannels>2" in win_loader
     assert "MAX_AUDIO_WORK_BYTES" in win_loader
     assert "12-mixerTracks.length" in win_loader
+
+
+def test_gate_processing_yields_and_is_cached_on_both_platforms():
+    windows = (WIN_UI / "app.js").read_text("utf-8")
+    android = (ANDROID_UI / "app.js").read_text("utf-8")
+
+    start = "async function gateBuffer("
+    end = "async function renderMix("
+    win_start = windows.index(start)
+    android_start = android.index(start)
+    win_block = windows[win_start:windows.index(end, win_start)]
+    android_block = android[android_start:android.index(end, android_start)]
+
+    assert win_block == android_block
+    assert "await new Promise(resolve=>setTimeout(resolve,0))" in win_block
+    assert "yieldEveryWindows=256" in win_block
+    assert "const gateCache = new WeakMap()" in win_block
+    assert "async function gateBufferCached(" in win_block
+    assert "new OfflineAudioContext" not in win_block
+
+    for source in (windows, android):
+        render_start = source.index("async function renderMix(")
+        render_end = source.index("function audioBufferToWav(", render_start)
+        render = source[render_start:render_end]
+        assert "await gateBufferCached(t,t.buffer,t.gate)" in render
