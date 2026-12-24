@@ -1234,33 +1234,50 @@ function stagepulseTruePeak4x(channels){
 }
 async function normalizeLoudnessBrowser(file,target,tp){
  if(!file)throw new Error('Ses dosyası seçilmedi.');
- if(file.size>256*1024*1024)throw new Error('Dosya 256 MB sınırını aşıyor; daha kısa bir kaynak seç.');
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtx)throw new Error('Web Audio API desteklenmiyor.');
  const ctx=new AudioCtx();
  try{
-  const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
-  if(decoded.length>decoded.sampleRate*900)throw new Error('Bu araçta 15 dakikadan uzun dosyalar sınırlandırılmıştır.');
+  const duration=await readAudioDuration(file);
+  if(duration>900)throw new Error('Bu araçta 15 dakikadan uzun dosyalar sınırlandırılmıştır.');
+  const estimatedPcmBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+  const estimatedWorkBytes=Number(file.size||0)+estimatedPcmBytes*5;
+  if(estimatedPcmBytes>MAX_DECODED_AUDIO_BYTES||estimatedWorkBytes>MAX_AUDIO_WORK_BYTES)
+   throw new Error('LUFS işlemi bu cihazın '+AUDIO_MEMORY_PROFILE.label+' bellek bütçesini aşıyor. Daha kısa veya daha küçük bir mono/stereo kaynak seç.');
+  let encodedBytes=await file.arrayBuffer();
+  const decoded=await ctx.decodeAudioData(encodedBytes);
+  encodedBytes=null;
+  const actualPcmBytes=decoded.length*decoded.numberOfChannels*4;
   if(decoded.numberOfChannels>2)throw new Error('Bu tarayıcı aracı mono/stereo dosyaları destekler. 5.1/çok kanallı dosyayı stereo downmix yapmadan işleyemez.');
+  if(actualPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+actualPcmBytes*5>MAX_AUDIO_WORK_BYTES)
+   throw new Error('Çözümlenmiş ses bu cihazın LUFS çalışma belleği bütçesini aşıyor. Daha kısa bir kaynak kullan.');
   const channels=Array.from({length:decoded.numberOfChannels},(_,c)=>decoded.getChannelData(c));
   const rate=decoded.sampleRate,frames=decoded.length;
   const input=stagepulseMeasureLoudness(channels,rate),inputTp=stagepulseTruePeak4x(channels);
   const requestedGain=target-input.integrated_lufs,peakLimitedGain=tp-inputTp,gainDb=Math.min(requestedGain,peakLimitedGain),gain=Math.pow(10,gainDb/20);
-  const outputChannels=channels.map(channel=>{
+  const outputChannels=[];
+  let transformedSamples=0;
+  for(const channel of channels){
    const out=new Float32Array(channel.length);
-   for(let i=0;i<channel.length;i++)out[i]=Math.max(-1,Math.min(1,channel[i]*gain));
-   return out;
-  });
+   for(let i=0;i<channel.length;i++){
+    out[i]=Math.max(-1,Math.min(1,channel[i]*gain));
+    if(++transformedSamples%1048576===0)await yieldToUi();
+   }
+   outputChannels.push(out);
+  }
   const bytes=44+frames*channels.length*3,ab=new ArrayBuffer(bytes),view=new DataView(ab),blockAlign=channels.length*3;
   const write=(off,s)=>{for(let i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i));};
   write(0,'RIFF');view.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels.length,true);view.setUint32(24,rate,true);view.setUint32(28,rate*blockAlign,true);view.setUint16(32,blockAlign,true);view.setUint16(34,24,true);write(36,'data');view.setUint32(40,frames*blockAlign,true);
-  let offset=44,samplePeak=0;
-  for(let i=0;i<frames;i++)for(let c=0;c<channels.length;c++){
-   const v=outputChannels[c][i],q=Math.max(-8388608,Math.min(8388607,Math.round(v*8388608)));
-   samplePeak=Math.max(samplePeak,Math.abs(v));
-   const u=q<0?q+0x1000000:q;
-   view.setUint8(offset,u&255);view.setUint8(offset+1,(u>>8)&255);view.setUint8(offset+2,(u>>16)&255);offset+=3;
-   outputChannels[c][i]=q/8388608;
+  let offset=44,samplePeak=0,writtenSamples=0;
+  for(let i=0;i<frames;i++){
+   for(let ch=0;ch<channels.length;ch++){
+    const v=outputChannels[ch][i],q=Math.max(-8388608,Math.min(8388607,Math.round(v*8388608)));
+    samplePeak=Math.max(samplePeak,Math.abs(v));
+    const u=q<0?q+0x1000000:q;
+    view.setUint8(offset,u&255);view.setUint8(offset+1,(u>>8)&255);view.setUint8(offset+2,(u>>16)&255);offset+=3;
+    outputChannels[ch][i]=q/8388608;
+    if(++writtenSamples%1048576===0)await yieldToUi();
+   }
   }
   const output=stagepulseMeasureLoudness(outputChannels,rate),outputTp=stagepulseTruePeak4x(outputChannels);
   if(outputTp>tp+.15)throw new Error('Dışa aktarılan WAV true-peak tavanını aşıyor; güvenli çıktı oluşturulmadı.');
