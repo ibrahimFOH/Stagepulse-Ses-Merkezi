@@ -112,8 +112,8 @@ def test_admin_teacher_progress_catalog_matches_all_student_and_server_modules()
     expected = re.findall(r"\['([a-z0-9_]+)','([^']+)'\]", student_app[student_start:student_end])
 
     def admin_modules(source):
-    start = source.index('if(action==="exam_begin")')
-    end = source.index('if(action==="exam_submit")', start)
+        start = source.index("const MODULES=")
+        end = source.index("];", start) + 2
         return re.findall(r"\['([a-z0-9_]+)','([^']+)'\]", source[start:end])
 
     assert len(expected) == 58
