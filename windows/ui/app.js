@@ -111,9 +111,19 @@ let earAnswered = 0;
 let eqTarget = 'low';
 let eqBuffer = null;
 let mixerTracks = [];
-const MAX_DECODED_AUDIO_BYTES = 512 * 1024 * 1024;
-const MAX_RENDER_AUDIO_BYTES = 320 * 1024 * 1024;
-const MAX_AUDIO_WORK_BYTES = 1024 * 1024 * 1024;
+const AUDIO_MEMORY_PROFILE = (() => {
+  const gib = Number(navigator.deviceMemory) || 0;
+  const cores = Number(navigator.hardwareConcurrency) || 0;
+  const low = (gib > 0 && gib <= 4) || (cores > 0 && cores <= 4) || (!gib && !cores);
+  const high = gib >= 16 && cores >= 8;
+  const mib = 1024 * 1024;
+  if (low) return { label: "Düşük bellek", decoded: 128 * mib, render: 96 * mib, work: 256 * mib };
+  if (high) return { label: "Yüksek bellek", decoded: 512 * mib, render: 320 * mib, work: 1024 * mib };
+  return { label: "Dengeli", decoded: 256 * mib, render: 160 * mib, work: 512 * mib };
+})();
+const MAX_DECODED_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.decoded;
+const MAX_RENDER_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.render;
+const MAX_AUDIO_WORK_BYTES = AUDIO_MEMORY_PROFILE.work;
 let lastMasterGainDb = 0;
 let nextTrackId = 1;
 let mixerAudioContext = null;
@@ -1301,7 +1311,57 @@ function initLufs(){
 function initMixer(){ $('trackFiles').addEventListener('change',e=>loadTrackFiles(e.target.files));$('mixPreview').addEventListener('click',previewMix);$('mixStop').addEventListener('click',stopMixerPreview);$('mixRender').addEventListener('click',renderAndDownloadMix);$('mixExportProject').addEventListener('click',exportMixProject);$('mixLoadProject').addEventListener('click',()=>$('mixProjectFile').click());$('mixProjectFile').addEventListener('change',loadMixProject);$('exportEvidenceReport').addEventListener('click',exportEvidenceReport);$('addCue').addEventListener('click',()=>addCue({time:0,type:'Efekt',text:'Yeni ses işareti'}));$('videoFile').addEventListener('change',loadLocalVideo);$('captureVideoFrame').addEventListener('click',captureFrame);$('addVideoCue').addEventListener('click',()=>addCue({time:$('localVideo').currentTime||0,type:'Video notu',text:'Video zamanındaki ses/görüntü notunu yaz.'}));$('analyzeVideoLocal').addEventListener('click',analyzeVideoLocal);$('stageSceneCues').addEventListener('click',stageSceneCues);$('buildAutonomousEdit').addEventListener('click',buildLocalSoundPlan);$('applyPlanCues').addEventListener('click',applyPlanCues);$('exportPlanJSON').addEventListener('click',exportPlanJSON);$('exportPlanCSV').addEventListener('click',exportPlanCSV);$('evidenceAudioFile').addEventListener('change',()=>{audioEvidenceData=null;$('audioEvidenceReport').textContent=$('evidenceAudioFile').files[0]?'Dosya seçildi. Ölçüm için düğmeye bas.':'Dosya seçilmedi.';});$('analyzeAudioEvidence').addEventListener('click',analyzeAudioEvidence);$('clearAudioEvidence').addEventListener('click',()=>{audioEvidenceData=null;$('evidenceAudioFile').value='';$('audioEvidenceReport').textContent='Temizlendi.';});$('soundLibraryFiles').addEventListener('change',()=>{$('soundLibraryResults').textContent=`${$('soundLibraryFiles').files.length} yerel dosya seçildi.`;});$('indexSoundLibrary').addEventListener('click',indexSoundLibrary);$('matchSoundCues').addEventListener('click',matchSoundCues);$('clearSoundLibrary').addEventListener('click',()=>{soundLibraryIndex=[];$('soundLibraryFiles').value='';renderSoundLibrary();});$('soundLibrarySearch').addEventListener('input',renderSoundLibrary);$('sceneMarkerList').addEventListener('click',async e=>{const b=e.target.closest('[data-seek-scene]');if(b){try{await seekLocalVideo(videoSceneMarkers[Number(b.dataset.seekScene)]||0);}catch(err){$('videoAnalysisReport').textContent=err.message;}}});$('trackList').addEventListener('input',onTrackControl);$('trackList').addEventListener('change',onTrackControl);renderTracks();renderMixerCues();}
 function decodedAudioBytes(){return mixerTracks.reduce((sum,t)=>sum+t.buffer.length*t.buffer.numberOfChannels*4,0);}
 async function readAudioDuration(file){const url=URL.createObjectURL(file),media=document.createElement('audio');media.preload='metadata';try{return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Dosya süresi okunamadı; daha kısa bir WAV/PCM dosyası dene.')),8000);media.onloadedmetadata=()=>{clearTimeout(timer);Number.isFinite(media.duration)&&media.duration>0?resolve(media.duration):reject(new Error('Ses süresi geçersiz.'));};media.onerror=()=>{clearTimeout(timer);reject(new Error('Bu biçimin ses süresi okunamadı.'));};media.src=url;});}finally{media.removeAttribute('src');URL.revokeObjectURL(url);}}
-async function loadTrackFiles(files){if(!files||!files.length)return;const ctx=mixerAudioContext||(mixerAudioContext=new (window.AudioContext||window.webkitAudioContext)());let added=0;for(const file of Array.from(files).slice(0,12-mixerTracks.length)){try{$('mixStatus').textContent=`Dosya inceleniyor: ${file.name}`;const duration=await readAudioDuration(file),estimatedBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;if(decodedAudioBytes()+estimatedBytes>MAX_DECODED_AUDIO_BYTES)throw new Error('RAM koruması: çözümlenmiş ses belleği 512 MiB sınırını aşabilir. Daha kısa veya daha az sayıda dosya seç.');const bytes=await file.arrayBuffer();const buffer=await ctx.decodeAudioData(bytes.slice(0));const actualBytes=buffer.length*buffer.numberOfChannels*4;if(decodedAudioBytes()+actualBytes>MAX_DECODED_AUDIO_BYTES)throw new Error('RAM koruması: toplam çözümlenmiş ses belleği 512 MiB sınırını aşıyor.');mixerTracks.push({id:nextTrackId++,name:file.name,buffer,bytes:file.size,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate,duration:buffer.duration,category:guessAudioCategory(file.name),gain:1,pan:0,start:0,trimIn:0,trimOut:buffer.duration,fadeIn:0,fadeOut:0,hpf:25,low:0,high:0,compress:false,compThreshold:-24,compRatio:3,compAttack:0.008,compRelease:0.18,gate:-70,muted:false});added++;}catch(err){console.error(err);alert(`${file.name} eklenemedi: ${err.message}`);}}$('trackFiles').value='';if(pendingMixProject&&added)applyPendingProject();renderTracks();$('mixStatus').textContent=`${mixerTracks.length} katman · ${added} yeni dosya eklendi · RAM koruması etkin.`;setStatus('Yerel ses dosyaları yüklendi.');}
+async function loadTrackFiles(files){
+ if(!files||!files.length)return;
+ const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextCtor){$('mixStatus').textContent='Bu cihazda Web Audio desteklenmiyor.';return;}
+ const ctx=mixerAudioContext||(mixerAudioContext=new AudioContextCtor());
+ const available=Math.max(0,12-mixerTracks.length);
+ const queue=Array.from(files).slice(0,available);
+ const ignored=Math.max(0,files.length-queue.length);
+ const failures=[];
+ let added=0;
+ for(const file of queue){
+  let encodedBytes=null,buffer=null;
+  try{
+   $('mixStatus').textContent=AUDIO_MEMORY_PROFILE.label+' profili · dosya inceleniyor: '+file.name;
+   const duration=await readAudioDuration(file);
+   const estimatedBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+   const decoded=decodedAudioBytes();
+   if(decoded+estimatedBytes>MAX_DECODED_AUDIO_BYTES)
+    throw new Error('Bellek profili sınırı: çözümlenmiş ses bütçesi '+Math.round(MAX_DECODED_AUDIO_BYTES/1048576)+' MiB. Daha kısa dosya veya daha az katman kullan.');
+   if(decoded+estimatedBytes+Number(file.size||0)>MAX_AUDIO_WORK_BYTES)
+    throw new Error('Kodlanmış kaynak ve tahmini PCM birlikte çalışma belleği bütçesini aşıyor.');
+   encodedBytes=await file.arrayBuffer();
+   buffer=await ctx.decodeAudioData(encodedBytes);
+   encodedBytes=null;
+   if(buffer.numberOfChannels>2)
+    throw new Error('Bu atölye mono/stereo dosyaları destekler. Çok kanallı dosyayı stereo downmix yaparak yeniden dışa aktar.');
+   const actualBytes=buffer.length*buffer.numberOfChannels*4;
+   if(decoded+actualBytes>MAX_DECODED_AUDIO_BYTES)
+    throw new Error('Çözümlenmiş dosya bellek bütçesini aşıyor ('+Math.round(actualBytes/1048576)+' MiB).');
+   mixerTracks.push({id:nextTrackId++,name:file.name,buffer,bytes:file.size,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate,duration:buffer.duration,category:guessAudioCategory(file.name),gain:1,pan:0,start:0,trimIn:0,trimOut:buffer.duration,fadeIn:0,fadeOut:0,hpf:25,low:0,high:0,compress:false,compThreshold:-24,compRatio:3,compAttack:0.008,compRelease:0.18,gate:-70,muted:false});
+   buffer=null;
+   added++;
+  }catch(err){
+   console.error(err);
+   failures.push(file.name+': '+err.message);
+  }finally{
+   encodedBytes=null;
+   buffer=null;
+  }
+ }
+ $('trackFiles').value='';
+ if(pendingMixProject&&added)applyPendingProject();
+ renderTracks();
+ const summary=mixerTracks.length+' katman · '+added+' yeni · '+AUDIO_MEMORY_PROFILE.label+' ('+Math.round(MAX_DECODED_AUDIO_BYTES/1048576)+' MiB PCM)';
+ $('mixStatus').textContent=summary+(ignored?' · '+ignored+' dosya 12 kanal sınırı nedeniyle atlandı.':'');
+ if(failures.length){
+  $('mixStatus').textContent+=' · '+failures.length+' dosya eklenemedi.';
+  alert(failures.slice(0,5).join('\n')+(failures.length>5?'\n+'+(failures.length-5)+' hata daha':''));
+ }
+ setStatus(failures.length?'Bazı ses dosyaları bellek veya biçim sınırı nedeniyle eklenemedi.':'Yerel ses dosyaları yüklendi.');
+}
 function renderTracks(){const list=$('trackList');if(!mixerTracks.length){list.innerHTML='<div class="empty-state"><div class="empty-symbol">＋</div><strong>Ses katmanı ekle</strong><p>Bir veya daha fazla yerel ses dosyası seç. Her dosya ayrı bir kanal şeridi olur.</p></div>';return;}list.innerHTML=mixerTracks.map((t,i)=>`<article class="track-card" data-track="${t.id}"><header class="track-head"><span class="track-index">${String(i+1).padStart(2,'0')}</span><strong title="${safeText(t.name)}">${safeText(t.name)}</strong><small>${t.channels} ch · ${fmt(t.sampleRate,0)} Hz · ${fmt(t.duration,2)} s</small></header><div class="track-role field"><label>Kaynak türü</label><select data-prop="category"><option ${t.category==='Diyalog'?'selected':''}>Diyalog</option><option ${t.category==='Müzik'?'selected':''}>Müzik</option><option ${t.category==='Efekt'?'selected':''}>Efekt</option><option ${t.category==='Ambiyans'?'selected':''}>Ambiyans</option><option ${t.category==='Diğer'?'selected':''}>Diğer</option></select><label>Konuşma başlangıç ayarı</label><select data-action="preset"><option value="">Hazır ayar seç…</option><option value="natural">Doğal ses</option><option value="rumble">Dip gürültüsü azaltma</option><option value="clarity">Anlaşılırlık</option><option value="dynamic">Dinamik kontrol</option></select></div><div class="track-body"><div class="track-knob"><label>Gain ${fmt(20*Math.log10(Math.max(t.gain,.00001)),1)} dB</label><input type="range" min="0" max="2" step="0.01" value="${t.gain}" data-prop="gain"></div><div class="track-knob"><label>Pan ${fmt(t.pan,2)}</label><input type="range" min="-1" max="1" step="0.02" value="${t.pan}" data-prop="pan"></div><div class="track-knob"><label>Başlangıç (s)</label><input type="number" min="0" max="3600" step="0.05" value="${t.start}" data-prop="start"></div><div class="track-knob"><label>Trim in (s)</label><input type="number" min="0" max="${t.duration}" step="0.02" value="${t.trimIn}" data-prop="trimIn"></div><div class="track-knob"><label>Trim out (s)</label><input type="number" min="0.05" max="${t.duration}" step="0.02" value="${t.trimOut}" data-prop="trimOut"></div><div class="track-knob"><label>Fade in (s)</label><input type="number" min="0" max="${t.duration}" step="0.05" value="${t.fadeIn}" data-prop="fadeIn"></div><div class="track-knob"><label>Fade out (s)</label><input type="number" min="0" max="${t.duration}" step="0.05" value="${t.fadeOut}" data-prop="fadeOut"></div><div class="track-knob"><label>HPF (Hz)</label><input type="number" min="20" max="20000" step="5" value="${t.hpf}" data-prop="hpf"></div><div class="track-knob"><label>Low shelf (dB)</label><input type="number" min="-12" max="12" step="0.5" value="${t.low}" data-prop="low"></div><div class="track-knob"><label>High shelf (dB)</label><input type="number" min="-12" max="12" step="0.5" value="${t.high}" data-prop="high"></div><div class="track-knob"><label>Gate threshold (dBFS)</label><input type="number" min="-70" max="0" step="1" value="${t.gate}" data-prop="gate"></div><div class="track-knob"><label>Dinamik</label><label class="consent-line"><input type="checkbox" data-prop="compress" ${t.compress?'checked':''}> Hafif comp.</label></div><div class="track-knob"><label>Comp threshold (dB)</label><input type="number" min="-60" max="0" step="1" value="${t.compThreshold??-24}" data-prop="compThreshold"></div><div class="track-knob"><label>Comp ratio</label><input type="number" min="1" max="20" step="0.5" value="${t.compRatio??3}" data-prop="compRatio"></div><div class="track-knob"><label>Attack (ms)</label><input type="number" min="0.1" max="100" step="0.1" value="${(t.compAttack??0.008)*1000}" data-prop="compAttackMs"></div><div class="track-knob"><label>Release (ms)</label><input type="number" min="10" max="1000" step="10" value="${(t.compRelease??0.18)*1000}" data-prop="compReleaseMs"></div></div><footer class="track-actions"><button class="tiny-btn" data-action="mute">${t.muted?'Muted':'Mute'}</button><button class="tiny-btn" data-action="up" ${i===0?'disabled':''}>↑</button><button class="tiny-btn" data-action="down" ${i===mixerTracks.length-1?'disabled':''}>↓</button><button class="tiny-btn danger" data-action="remove">Katmanı kaldır</button><span class="muted">Kaynak değiştirilmez</span></footer></article>`).join('');}
 function onTrackControl(e){const el=e.target.closest('[data-prop],[data-action]');if(!el)return;const card=el.closest('[data-track]');if(!card)return;const t=mixerTracks.find(x=>x.id===Number(card.dataset.track));if(!t)return;if(el.dataset.prop){const prop=el.dataset.prop;if(prop==='category'){t.category=el.value;return;}if(el.type==='checkbox')t[prop]=el.checked;else{let n=Number(el.value);if(!Number.isFinite(n))return;if(prop==='trimIn')n=Math.max(0,Math.min(t.duration-.05,n));if(prop==='trimOut')n=Math.max(t.trimIn+.05,Math.min(t.duration,n));if(prop==='fadeIn'||prop==='fadeOut')n=Math.max(0,Math.min(t.duration,n));if(prop==='start')n=Math.max(0,n);if(prop==='gate')n=Math.max(-70,Math.min(0,n));if(prop==='compThreshold')n=Math.max(-60,Math.min(0,n));if(prop==='compRatio')n=Math.max(1,Math.min(20,n));if(prop==='compAttackMs'){t.compAttack=Math.max(0.0001,Math.min(0.1,n/1000));return;}if(prop==='compReleaseMs'){t.compRelease=Math.max(0.01,Math.min(1,n/1000));return;}t[prop]=n;}if(el.type==='range'&&el.dataset.prop==='gain')el.previousElementSibling.textContent=`Gain ${fmt(20*Math.log10(Math.max(t.gain,.00001)),1)} dB`;else if(el.type==='range'&&el.dataset.prop==='pan')el.previousElementSibling.textContent=`Pan ${fmt(t.pan,2)}`;if(e.type==='change'||el.type==='checkbox')renderTracks();return;}if(el.dataset.action==='preset'&&el.value){applyDialoguePreset(t,el.value);renderTracks();setStatus('Hazır konuşma ayarı uygulandı; kritik teslimden önce dinle.');return;}if(el.dataset.action==='mute'){t.muted=!t.muted;renderTracks();}if(el.dataset.action==='remove'){mixerTracks=mixerTracks.filter(x=>x.id!==t.id);renderTracks();}if(el.dataset.action==='up'||el.dataset.action==='down'){const index=mixerTracks.indexOf(t),target=el.dataset.action==='up'?index-1:index+1;if(target>=0&&target<mixerTracks.length){[mixerTracks[index],mixerTracks[target]]=[mixerTracks[target],mixerTracks[index]];renderTracks();}}}
 function validateTrack(t){const start=Math.max(0,Number(t.start)||0),trimIn=Math.max(0,Math.min(t.duration-.05,Number(t.trimIn)||0)),trimOut=Math.max(trimIn+.05,Math.min(t.duration,Number(t.trimOut)||t.duration));return {start,trimIn,trimOut,dur:trimOut-trimIn};}
