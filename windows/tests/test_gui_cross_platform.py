@@ -177,3 +177,31 @@ def test_multitrack_render_and_wav_export_yield_to_the_ui_thread():
         download_start = app.index("async function renderAndDownloadMix(")
         download_end = app.index("function exportMixProject(", download_start)
         assert "await audioBufferToWav(rendered)" in app[download_start:download_end]
+
+
+def test_browser_audio_analysis_uses_shared_memory_limits_and_yields():
+    windows = (WIN_UI / "app.js").read_text("utf-8")
+    android = (ANDROID_UI / "app.js").read_text("utf-8")
+
+    blocks = (
+        ("async function normalizeLoudnessBrowser(", "function chooseBrowserLufs("),
+        ("async function analyzeAudioEvidence()", "function renderAudioEvidence()"),
+        ("async function indexSoundLibrary()", "function renderSoundLibrary()"),
+    )
+    for start_marker, end_marker in blocks:
+        start = windows.index(start_marker)
+        end = windows.index(end_marker, start)
+        win_block = windows[start:end]
+        android_start = android.index(start_marker)
+        android_end = android.index(end_marker, android_start)
+        android_block = android[android_start:android_end]
+
+        assert win_block == android_block
+        assert "MAX_DECODED_AUDIO_BYTES" in win_block
+        assert "MAX_AUDIO_WORK_BYTES" in win_block
+        assert "estimatedPcmBytes" in win_block
+        assert "await yieldToUi()" in win_block
+
+    lufs = windows[windows.index(blocks[0][0]):windows.index(blocks[0][1])]
+    assert "estimatedWorkBytes=Number(file.size||0)+estimatedPcmBytes*5" in lufs
+    assert "encodedBytes=null" in lufs
