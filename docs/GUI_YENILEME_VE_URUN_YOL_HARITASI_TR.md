@@ -113,14 +113,26 @@ Sanal konsol senaryoları, routing hatası teşhisi, gain staging, EQ karşıla�
 
 ## 6. Düşük donanım ve kararlılık
 
-- Minimum / Standart / Gelişmiş performans profilleri.
-- Açılışta yalnızca gerekli modüllerin yüklenmesi.
-- RTA/TF callback içinde ağır hesaplamalardan kaçınma.
-- DSP ve GUI yenileme hızlarının ayrılması.
-- Ses callback p95/p99 süresi, buffer underrun/dropout, CPU ve RAM takibi.
-- Büyük ses dosyalarında RAM bütçesi ve parça parça işleme.
-- PDF/video içeriklerini ihtiyaç anında yükleme.
-- Düşük donanım profili için gerçek Windows cihazında uzun süreli kabul testi.
+### Bu geliştirme dalında uygulanmış olanlar
+
+- WebView'in bildirdiği `navigator.deviceMemory` ve `navigator.hardwareConcurrency` değerlerine göre Düşük / Dengeli / Yüksek bellek profili seçilir.
+- PCM decode bütçesi: Düşük 128 MiB, Dengeli 256 MiB, Yüksek 512 MiB.
+- Render bütçesi: Düşük 96 MiB, Dengeli 160 MiB, Yüksek 320 MiB.
+- Toplam geçici çalışma bütçesi: Düşük 256 MiB, Dengeli 512 MiB, Yüksek 1024 MiB.
+- RTA ve Transfer Function PortAudio callback'lerinden NumPy/FFT/peak-RMS işlemleri worker thread'lere taşındı.
+- RTA A/C/Z SPL filtre hesabı worker üzerinde en fazla saniyede iki kez güncellenir; arayüz snapshot'ı önbelleği okur.
+- Kalibrasyon nesli kontrolü, eski worker sonucunun yeni kalibrasyonu ezmesini önler.
+- Gate, render peak taraması ve WAV PCM kodlaması bloklar arasında UI thread'e süre bırakır.
+
+### Henüz uygulanmamış / fiziksel doğrulama bekleyenler
+
+- Ses dosyası içe aktarımı hâlâ Web Audio `decodeAudioData` ile bütün dosyayı çözümler. Bu, gerçek disk tabanlı stream/chunk decoding değildir.
+- Render hâlâ `OfflineAudioContext` ile bütün çıktı süresini bellekte üretir. Profil limitleri aşılırsa işlem reddedilir; büyük projeler için dosya tabanlı parça parça render sonraki iş aşamasıdır.
+- Açılışta yalnızca gerekli modüllerin yüklenmesi ve tüm sayfalarda lazy loading tamamlanmadı.
+- DSP ve GUI yenileme hızlarının bütün modüllerde birbirinden ayrılması tamamlanmadı.
+- Ses callback p95/p99, underrun/dropout, CPU ve RAM gerçek cihazlarda ölçülmedi.
+- PDF/video içeriklerinin tüm noktalarda ihtiyaç anında yüklenmesi denetlenmeli.
+- Düşük donanımlı gerçek Windows PC'de uzun süreli kabul testi yapılmadı.
 
 ## 7. Sürüm ve kalite kapıları
 
@@ -136,6 +148,20 @@ Her sürüm için:
 
 CI yeşil olmadan kararlı sürüm yayımlanmaz. Kaynakta mevcut olması, fiziksel cihazda doğrulanmış olduğu anlamına gelmez.
 
-## 8. Bu dalın kapsamı
+## 8. Bu dalın kapsamı ve ilerleme kaydı
 
-Bu geliştirme dalında ilk ele alınan arayüz işi Sanal Mikser Laboratuvarı'nın kart görünümünden kanal şeridi düzenine geçirilmesidir. Bu, tüm GUI yenilemesinin tamamlandığı anlamına gelmez. Diğer ekranlar yukarıdaki sıralamaya göre ayrı ayrı ele alınır; işlevsel motor hazır olmadan sahte kontrol veya donanım desteği gösterilmez.
+Bu dalda uygulanan GUI işleri:
+- Sanal Mikser Laboratuvarı kart görünümünden dikey kanal şeritlerine geçirildi.
+- Ana sayfa kısayolları sanal mikser ve saha operasyon araçlarına göre ayrıldı.
+- RTA giriş göstergeleri ve spektrum grafiği birlikte konumlandırıldı.
+- WAV ekranı kaynak seçimi ve analiz raporu çalışma alanlarına ayrıldı.
+- SPL, RF, sahne planı ve LUFS ekranlarında okunabilirlik, alan kullanımı ve responsive düzen iyileştirildi.
+- Windows ve Android ortak tasarım kuralları, odak görünümü ve reduced-motion desteği eklendi.
+
+Bu dalda uygulanan performans işleri:
+- RTA/TF callback yükünün worker thread'lere taşınması.
+- SPL cache ve kalibrasyon generation guard.
+- Cihaza göre ses belleği bütçeleri ve dosya içe aktarım korumaları.
+- Gate, render taraması ve WAV kodlamasında UI thread'e periyodik yield.
+
+Bu, tüm GUI yenilemesinin veya tüm ürün yol haritasının tamamlandığı anlamına gelmez. Transfer Function, Ses Katmanı Atölyesi timeline, tüm ekranların görsel kabul testi, gerçek donanım ölçümü, dosya tabanlı streaming/render ve yeni iş modülleri ayrı geliştirme aşamalarıdır. CI yeşil olması tek başına gerçek PC/telefon performansını veya fiziksel ses cihazı uyumluluğunu kanıtlamaz. İşlevsel motor hazır olmadan sahte kontrol veya donanım desteği gösterilmez.
