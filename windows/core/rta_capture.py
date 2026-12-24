@@ -310,14 +310,14 @@ class RTACapture:
             ) from exc
 
     def _audio_callback(self, indata, frames, time_info, status) -> None:
-        data = np.asarray(indata[:, 0], dtype=np.float32)
+        # Keep the PortAudio callback lean: copy samples and publish counters only.
+        # Peak/RMS and non-finite sample cleanup run on the analysis worker.
+        data = indata[:, 0]
         with self._lock:
+            if not self._running:
+                return
             if status:
                 self._callback_status = str(status)
-            peak = float(np.max(np.abs(data))) if data.size else 0.0
-            rms = float(np.sqrt(np.mean(data.astype(np.float64) ** 2))) if data.size else 0.0
-            self._peak_dbfs = 20 * math.log10(max(peak, 1e-6))
-            self._rms_dbfs = 20 * math.log10(max(rms, 1e-6))
             n = data.size
             size = self._buffer.size
             if n >= size:
@@ -353,8 +353,16 @@ class RTACapture:
                 sample_rate = self._sample_rate
                 self._frames_since_analysis = 0
             try:
+                # Sanitize and meter on the worker, never in the PortAudio callback.
+                np.nan_to_num(samples, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+                peak = float(np.max(np.abs(samples))) if samples.size else 0.0
+                rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float64)))) if samples.size else 0.0
+                peak_dbfs = 20.0 * math.log10(max(peak, 1e-6))
+                rms_dbfs = 20.0 * math.log10(max(rms, 1e-6))
                 frequencies, power_db = spectrum_power_db(samples, sample_rate)
                 with self._lock:
+                    self._peak_dbfs = peak_dbfs
+                    self._rms_dbfs = rms_dbfs
                     self._frequencies = frequencies
                     self._power_db = power_db
             except Exception as exc:
