@@ -204,6 +204,7 @@ class RTACapture:
         self._rms_dbfs = -120.0
         self._spl_calibration_offset_db: float | None = None
         self._spl_calibration_reference_db: float | None = None
+        self._spl_calibration_generation = 0
         self._spl_measurement: dict[str, Any] | None = None
         self._last_spl_measurement_monotonic = 0.0
         self._callback_status = ""
@@ -279,6 +280,7 @@ class RTACapture:
                 self._rms_dbfs = -120.0
                 self._spl_calibration_offset_db = None
                 self._spl_calibration_reference_db = None
+                self._spl_calibration_generation = 0
                 self._spl_measurement = None
                 self._last_spl_measurement_monotonic = 0.0
                 self._callback_status = ""
@@ -358,6 +360,7 @@ class RTACapture:
                 self._frames_since_analysis = 0
                 now = time.monotonic()
                 spl_offset = self._spl_calibration_offset_db
+                spl_generation = self._spl_calibration_generation
                 update_spl = (
                     self._spl_measurement is None
                     or now - self._last_spl_measurement_monotonic >= 0.5
@@ -389,7 +392,7 @@ class RTACapture:
                     self._rms_dbfs = rms_dbfs
                     self._frequencies = frequencies
                     self._power_db = power_db
-                    if spl_result is not None:
+                    if spl_result is not None and spl_generation == self._spl_calibration_generation:
                         self._spl_measurement = spl_result
             except Exception as exc:
                 with self._lock:
@@ -421,6 +424,7 @@ class RTACapture:
             offset = reference - measured
             self._spl_calibration_offset_db = offset
             self._spl_calibration_reference_db = reference
+            self._spl_calibration_generation += 1
             # Force a fresh worker-side SPL calculation using the new offset.
             self._spl_measurement = None
             self._last_spl_measurement_monotonic = 0.0
