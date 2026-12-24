@@ -204,6 +204,9 @@ class RTACapture:
         self._rms_dbfs = -120.0
         self._spl_calibration_offset_db: float | None = None
         self._spl_calibration_reference_db: float | None = None
+        self._spl_calibration_generation = 0
+        self._spl_measurement: dict[str, Any] | None = None
+        self._last_spl_measurement_monotonic = 0.0
         self._callback_status = ""
         self._last_error = ""
         self._samples_received = 0
@@ -277,6 +280,9 @@ class RTACapture:
                 self._rms_dbfs = -120.0
                 self._spl_calibration_offset_db = None
                 self._spl_calibration_reference_db = None
+                self._spl_calibration_generation = 0
+                self._spl_measurement = None
+                self._last_spl_measurement_monotonic = 0.0
                 self._callback_status = ""
                 self._last_error = ""
                 self._samples_received = 0
@@ -310,14 +316,14 @@ class RTACapture:
             ) from exc
 
     def _audio_callback(self, indata, frames, time_info, status) -> None:
-        data = np.asarray(indata[:, 0], dtype=np.float32)
+        # Keep the PortAudio callback lean: copy samples and publish counters only.
+        # Peak/RMS and non-finite sample cleanup run on the analysis worker.
+        data = indata[:, 0]
         with self._lock:
+            if not self._running:
+                return
             if status:
                 self._callback_status = str(status)
-            peak = float(np.max(np.abs(data))) if data.size else 0.0
-            rms = float(np.sqrt(np.mean(data.astype(np.float64) ** 2))) if data.size else 0.0
-            self._peak_dbfs = 20 * math.log10(max(peak, 1e-6))
-            self._rms_dbfs = 20 * math.log10(max(rms, 1e-6))
             n = data.size
             size = self._buffer.size
             if n >= size:
@@ -352,11 +358,42 @@ class RTACapture:
                     samples = np.concatenate((self._buffer[pos:], self._buffer[:pos])).astype(np.float32, copy=False)
                 sample_rate = self._sample_rate
                 self._frames_since_analysis = 0
+                now = time.monotonic()
+                spl_offset = self._spl_calibration_offset_db
+                spl_generation = self._spl_calibration_generation
+                update_spl = (
+                    self._spl_measurement is None
+                    or now - self._last_spl_measurement_monotonic >= 0.5
+                )
+                if update_spl:
+                    self._last_spl_measurement_monotonic = now
             try:
+                # Sanitize and meter on the worker, never in the PortAudio callback.
+                np.nan_to_num(samples, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
+                peak = float(np.max(np.abs(samples))) if samples.size else 0.0
+                rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float64)))) if samples.size else 0.0
+                peak_dbfs = 20.0 * math.log10(max(peak, 1e-6))
+                rms_dbfs = 20.0 * math.log10(max(rms, 1e-6))
                 frequencies, power_db = spectrum_power_db(samples, sample_rate)
+                spl_result = None
+                if update_spl:
+                    try:
+                        from core.acoustic_engine import measure_spl
+                        spl_result = measure_spl(samples, sample_rate, spl_offset)
+                        spl_result["window_seconds"] = float(len(samples) / sample_rate)
+                        spl_result["scope"] = (
+                            "Son FFT penceresindeki A/C/Z ağırlıklı Leq; "
+                            "mikrofon frekans düzeltmesi/IEC sınıfı değildir."
+                        )
+                    except Exception as spl_exc:
+                        spl_result = {"ok": False, "error": str(spl_exc)}
                 with self._lock:
+                    self._peak_dbfs = peak_dbfs
+                    self._rms_dbfs = rms_dbfs
                     self._frequencies = frequencies
                     self._power_db = power_db
+                    if spl_result is not None and spl_generation == self._spl_calibration_generation:
+                        self._spl_measurement = spl_result
             except Exception as exc:
                 with self._lock:
                     self._last_error = str(exc)
@@ -387,6 +424,11 @@ class RTACapture:
             offset = reference - measured
             self._spl_calibration_offset_db = offset
             self._spl_calibration_reference_db = reference
+            self._spl_calibration_generation += 1
+            # Force a fresh worker-side SPL calculation using the new offset.
+            self._spl_measurement = None
+            self._last_spl_measurement_monotonic = 0.0
+            self._event.set()
             return {
                 "ok": True,
                 "reference_spl_db": reference,
@@ -413,9 +455,7 @@ class RTACapture:
             last_callback_monotonic = self._last_callback_monotonic
             spl_offset = self._spl_calibration_offset_db
             spl_reference = self._spl_calibration_reference_db
-            spl_filled = self._filled
-            spl_pos = self._write_pos
-            spl_buffer = self._buffer.copy() if self._filled >= self._fft_size else None
+            spl_measurement = None if self._spl_measurement is None else self._spl_measurement.copy()
         if not running:
             return {"ok": False, "running": False, "error": "Mikrofon çalışmıyor."}
         if error:
@@ -435,19 +475,8 @@ class RTACapture:
             ready = True
         if stream_stale:
             ready = False
-        spl_measurement = None
-        if spl_buffer is not None and not stream_stale:
-            if spl_pos:
-                spl_buffer = np.concatenate((spl_buffer[spl_pos:], spl_buffer[:spl_pos]))
-            try:
-                from core.acoustic_engine import measure_spl
-                spl_measurement = measure_spl(
-                    spl_buffer, sample_rate, spl_offset
-                )
-                spl_measurement["window_seconds"] = float(len(spl_buffer) / sample_rate)
-                spl_measurement["scope"] = "Son FFT penceresindeki A/C/Z ağırlıklı Leq; mikrofon frekans düzeltmesi/IEC sınıfı değildir."
-            except Exception as exc:
-                spl_measurement = {"ok": False, "error": str(exc)}
+        if stream_stale:
+            spl_measurement = None
         return {
             "ok": True, "running": True, "ready": ready,
             "device": device, "sample_rate": sample_rate, "fft_size": fft_size,

@@ -172,16 +172,35 @@ def test_snapshot_reports_if_driver_opens_but_no_microphone_frames_arrive(monkey
 
 
 def test_audio_callback_updates_input_meter_and_sample_watchdog():
+    import threading
+    import time
     from core.rta_capture import RTACapture
+
     capture = RTACapture()
     capture._running = True
-    capture._started_monotonic = __import__('time').monotonic()
-    samples = sine(1000, 48000, 480, amplitude=0.25).astype(np.float32).reshape(-1, 1)
-    capture._audio_callback(samples, len(samples), None, None)
-    assert capture._samples_received == len(samples)
-    assert capture._peak_dbfs == pytest.approx(20 * np.log10(0.25), abs=0.2)
-    assert capture._rms_dbfs == pytest.approx(20 * np.log10(0.25 / np.sqrt(2)), abs=0.3)
-    assert capture._last_callback_monotonic > 0
+    capture._sample_rate = 48000
+    capture._fft_size = 8192
+    capture._buffer = sine(1000, 48000, 8192, amplitude=0.25).astype(np.float32)
+    capture._filled = 8192
+    capture._started_monotonic = time.monotonic()
+    worker = threading.Thread(target=capture._analysis_loop, daemon=True)
+    worker.start()
+    try:
+        samples = sine(1000, 48000, 1200, amplitude=0.25).astype(np.float32).reshape(-1, 1)
+        capture._audio_callback(samples, len(samples), None, None)
+        assert capture._samples_received == len(samples)
+        assert capture._last_callback_monotonic > 0
+        deadline = time.monotonic() + 2.0
+        while capture._frequencies is None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert capture._frequencies is not None, "RTA worker did not publish FFT data"
+        assert capture._peak_dbfs == pytest.approx(20 * np.log10(0.25), abs=0.2)
+        assert capture._rms_dbfs == pytest.approx(20 * np.log10(0.25 / np.sqrt(2)), abs=0.3)
+    finally:
+        capture._running = False
+        capture._event.set()
+        worker.join(timeout=1.0)
+        assert not worker.is_alive()
 
 
 def test_rta_snapshot_marks_stopped_stream_stale_instead_of_live():
@@ -264,26 +283,40 @@ def test_spl_calibration_rejects_stale_or_missing_microphone_signal():
         capture.calibrate_spl(94.0)
 
 
-def test_snapshot_includes_weighted_spl_metrics_when_fft_window_is_ready():
+def test_snapshot_includes_worker_cached_weighted_spl_metrics_when_fft_window_is_ready():
+    import threading
     import time
     from core.rta_capture import RTACapture
+
     capture = RTACapture()
     capture._running = True
     capture._sample_rate = 48000
     capture._fft_size = 16384
     capture._device_name = "Test giriş"
     capture._started_monotonic = time.monotonic()
-    capture._last_callback_monotonic = time.monotonic()
+    capture._last_callback_monotonic = capture._started_monotonic
     capture._buffer = sine(1000, 48000, 16384, amplitude=0.1).astype(np.float32)
     capture._filled = 16384
     capture._write_pos = 0
-    capture._frequencies = np.fft.rfftfreq(16384, 1 / 48000)
-    capture._power_db = np.full(8193, -60.0)
-    result = capture.snapshot()
-    assert result["spl_measurement"]["ok"] is True
-    assert set(result["spl_measurement"]["weightings"]) == {"A", "C", "Z"}
-    assert result["spl_measurement"]["window_seconds"] == pytest.approx(16384 / 48000)
-    assert result["spl_measurement"]["calibrated_spl"] is False
+    capture._frames_since_analysis = 1200
+    worker = threading.Thread(target=capture._analysis_loop, daemon=True)
+    worker.start()
+    try:
+        capture._event.set()
+        deadline = time.monotonic() + 3.0
+        while capture._spl_measurement is None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert capture._spl_measurement is not None, "RTA worker did not cache SPL metrics"
+        result = capture.snapshot()
+        assert result["spl_measurement"]["ok"] is True
+        assert set(result["spl_measurement"]["weightings"]) == {"A", "C", "Z"}
+        assert result["spl_measurement"]["window_seconds"] == pytest.approx(16384 / 48000)
+        assert result["spl_measurement"]["calibrated_spl"] is False
+    finally:
+        capture._running = False
+        capture._event.set()
+        worker.join(timeout=1.0)
+        assert not worker.is_alive()
 
 
 def test_spl_filter_self_test_matches_iec_nominal_a_c_z_curves():
@@ -320,3 +353,69 @@ def test_live_tf_h1_reports_known_gain_phase_and_coherence_without_hardware():
     assert result["mag_db"][index] == pytest.approx(-6.0206, abs=0.01)
     assert result["phase_deg"][index] == pytest.approx(-90.0, abs=0.1)
     assert result["coherence"][index] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_stale_worker_spl_result_is_discarded_after_recalibration(monkeypatch):
+    import threading
+    import time
+    import core.acoustic_engine as acoustic_engine
+    from core.rta_capture import RTACapture
+
+    first_started = threading.Event()
+    release_first = threading.Event()
+    offsets = []
+
+    def controlled_measure_spl(samples, sample_rate, calibration_offset_db=None):
+        offsets.append(calibration_offset_db)
+        if len(offsets) == 1:
+            first_started.set()
+            assert release_first.wait(2.0), "Timed out waiting to release the first SPL calculation."
+        return {
+            "ok": True,
+            "weightings": {"A": -20.0, "C": -20.0, "Z": -20.0},
+            "calibrated_spl": calibration_offset_db is not None,
+            "offset": calibration_offset_db,
+        }
+
+    monkeypatch.setattr(acoustic_engine, "measure_spl", controlled_measure_spl)
+    capture = RTACapture()
+    capture._running = True
+    capture._sample_rate = 48000
+    capture._fft_size = 8192
+    capture._buffer = np.full(8192, 0.1, dtype=np.float32)
+    capture._filled = 8192
+    capture._frames_since_analysis = 1200
+    capture._started_monotonic = time.monotonic()
+    capture._last_callback_monotonic = capture._started_monotonic
+    capture._samples_received = 8192
+    capture._rms_dbfs = -20.0
+
+    worker = threading.Thread(target=capture._analysis_loop, daemon=True)
+    worker.start()
+    try:
+        capture._event.set()
+        assert first_started.wait(2.0), "RTA worker did not start the first SPL calculation."
+        calibration = capture.calibrate_spl(94.0)
+        release_first.set()
+        capture._audio_callback(
+            np.full((1200, 1), 0.1, dtype=np.float32), 1200, None, None
+        )
+
+        deadline = time.monotonic() + 3.0
+        while (
+            (capture._spl_measurement is None
+             or capture._spl_measurement.get("offset") != calibration["offset_db"])
+            and time.monotonic() < deadline
+        ):
+            time.sleep(0.01)
+
+        assert offsets[0] is None
+        assert len(offsets) >= 2
+        assert capture._spl_measurement["offset"] == calibration["offset_db"]
+        assert capture._spl_measurement["calibrated_spl"] is True
+    finally:
+        release_first.set()
+        capture._running = False
+        capture._event.set()
+        worker.join(timeout=1.0)
+        assert not worker.is_alive()

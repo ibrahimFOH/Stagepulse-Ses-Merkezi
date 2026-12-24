@@ -111,9 +111,19 @@ let earAnswered = 0;
 let eqTarget = 'low';
 let eqBuffer = null;
 let mixerTracks = [];
-const MAX_DECODED_AUDIO_BYTES = 512 * 1024 * 1024;
-const MAX_RENDER_AUDIO_BYTES = 320 * 1024 * 1024;
-const MAX_AUDIO_WORK_BYTES = 1024 * 1024 * 1024;
+const AUDIO_MEMORY_PROFILE = (() => {
+  const gib = Number(navigator.deviceMemory) || 0;
+  const cores = Number(navigator.hardwareConcurrency) || 0;
+  const low = (gib > 0 && gib <= 4) || (cores > 0 && cores <= 4) || (!gib && !cores);
+  const high = gib >= 16 && cores >= 8;
+  const mib = 1024 * 1024;
+  if (low) return { label: "Düşük bellek", decoded: 128 * mib, render: 96 * mib, work: 256 * mib };
+  if (high) return { label: "Yüksek bellek", decoded: 512 * mib, render: 320 * mib, work: 1024 * mib };
+  return { label: "Dengeli", decoded: 256 * mib, render: 160 * mib, work: 512 * mib };
+})();
+const MAX_DECODED_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.decoded;
+const MAX_RENDER_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.render;
+const MAX_AUDIO_WORK_BYTES = AUDIO_MEMORY_PROFILE.work;
 let lastMasterGainDb = 0;
 let nextTrackId = 1;
 let mixerAudioContext = null;
@@ -1132,25 +1142,27 @@ function stagepulseDeManBiquads(rate){
  const highB=[1,-2,1],highA=[1,2*(kh*kh-1)/dh,(1-kh/qHigh+kh*kh)/dh];
  return [{b:shelfB,a:shelfA},{b:highB,a:highA}];
 }
-function stagepulseApplyBiquad(samples,b,a){
+async function stagepulseApplyBiquad(samples,b,a){
  const out=new Float32Array(samples.length);let x1=0,x2=0,y1=0,y2=0;
  for(let i=0;i<samples.length;i++){
   const x=samples[i],y=b[0]*x+b[1]*x1+b[2]*x2-a[1]*y1-a[2]*y2;
   out[i]=y;x2=x1;x1=x;y2=y1;y1=y;
+  if((i+1)%1048576===0)await yieldToUi();
  }
  return out;
 }
-function stagepulseMeasureLoudness(channels,rate){
+async function stagepulseMeasureLoudness(channels,rate){
  if(!channels.length||channels.length>2)throw new Error('Tarayıcı ölçümü şu anda mono/stereo içindir. Çok kanallı 5.1 dosyayı stereo dışa aktarmadan önce ayrı bir ölçüm zincirinde değerlendirin.');
  const hop=Math.max(1,Math.round(rate*.1)),hopCount=Math.floor(channels[0].length/hop);
  if(hopCount<4)throw new Error('Integrated loudness için en az 400 ms ses gerekli.');
  const biquads=stagepulseDeManBiquads(rate),hopPower=channels.map(()=>new Float64Array(hopCount));
+ let processed=0;
  for(let c=0;c<channels.length;c++){
   let stage=channels[c];
-  for(const filter of biquads)stage=stagepulseApplyBiquad(stage,filter.b,filter.a);
+  for(const filter of biquads)stage=await stagepulseApplyBiquad(stage,filter.b,filter.a);
   for(let h=0;h<hopCount;h++){
    let sum=0,start=h*hop,end=start+hop;
-   for(let i=start;i<end;i++)sum+=stage[i]*stage[i];
+   for(let i=start;i<end;i++){sum+=stage[i]*stage[i];if(++processed%1048576===0)await yieldToUi();}
    hopPower[c][h]=sum/hop;
   }
  }
@@ -1159,6 +1171,7 @@ function stagepulseMeasureLoudness(channels,rate){
   const energy=channels.map((_,c)=>(hopPower[c][start]+hopPower[c][start+1]+hopPower[c][start+2]+hopPower[c][start+3])/4);
   const total=energy.reduce((a,b)=>a+b,0),loudness=total>0?-0.691+10*Math.log10(total):-Infinity;
   windows.push({energy,loudness});
+  if((start+1)%1024===0)await yieldToUi();
  }
  const absolute=windows.filter(x=>x.loudness>=-70);
  if(!absolute.length)throw new Error('Kaynak sessiz veya -70 LUFS mutlak kapısının altında.');
@@ -1179,6 +1192,7 @@ function stagepulseMeasureLoudness(channels,rate){
     total+=sum/30;
    }
    shortTerm.push(total>0?-0.691+10*Math.log10(total):-Infinity);
+   if((start+1)%512===0)await yieldToUi();
   }
  }
  const stAbsolute=shortTerm.filter(x=>x>=-70);
@@ -1201,14 +1215,17 @@ function stagepulseMeasureLoudness(channels,rate){
   absolute_gate_lufs:-70,relative_gate_lu:-10,block_ms:400,overlap_percent:75,
   lra_absolute_gate_lufs:-70,lra_relative_gate_lu:-20,lra_block_seconds:3,lra_step_seconds:.1};
 }
-function stagepulseTruePeak4x(channels){
- let peak=0;
+async function stagepulseTruePeak4x(channels){
+ let peak=0,scanned=0;
  for(const channel of channels){
   const n=channel.length;
-  for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(channel[i]));
+  for(let i=0;i<n;i++){
+   peak=Math.max(peak,Math.abs(channel[i]));
+   if(++scanned%1048576===0)await yieldToUi();
+  }
   for(let i=2;i<n-2;i++){
    const magnitude=Math.abs(channel[i]);
-   if(magnitude<Math.abs(channel[i-1])||magnitude<Math.abs(channel[i+1]))continue;
+   if(magnitude<Math.abs(channel[i-1])||magnitude<Math.abs(channel[i+1])){if((i+1)%1048576===0)await yieldToUi();continue;}
    for(const base of [i-1,i]){
     if(base<1||base+2>=n)continue;
     const p0=channel[base-1],p1=channel[base],p2=channel[base+1],p3=channel[base+2];
@@ -1218,41 +1235,59 @@ function stagepulseTruePeak4x(channels){
      peak=Math.max(peak,Math.abs(y));
     }
    }
+   if((i+1)%1048576===0)await yieldToUi();
   }
  }
  return peak>0?20*Math.log10(peak):-120;
 }
 async function normalizeLoudnessBrowser(file,target,tp){
  if(!file)throw new Error('Ses dosyası seçilmedi.');
- if(file.size>256*1024*1024)throw new Error('Dosya 256 MB sınırını aşıyor; daha kısa bir kaynak seç.');
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtx)throw new Error('Web Audio API desteklenmiyor.');
  const ctx=new AudioCtx();
  try{
-  const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
-  if(decoded.length>decoded.sampleRate*900)throw new Error('Bu araçta 15 dakikadan uzun dosyalar sınırlandırılmıştır.');
+  const duration=await readAudioDuration(file);
+  if(duration>900)throw new Error('Bu araçta 15 dakikadan uzun dosyalar sınırlandırılmıştır.');
+  const estimatedPcmBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+  const estimatedWorkBytes=Number(file.size||0)+estimatedPcmBytes*5;
+  if(estimatedPcmBytes>MAX_DECODED_AUDIO_BYTES||estimatedWorkBytes>MAX_AUDIO_WORK_BYTES)
+   throw new Error('LUFS işlemi bu cihazın '+AUDIO_MEMORY_PROFILE.label+' bellek bütçesini aşıyor. Daha kısa veya daha küçük bir mono/stereo kaynak seç.');
+  let encodedBytes=await file.arrayBuffer();
+  const decoded=await ctx.decodeAudioData(encodedBytes);
+  encodedBytes=null;
+  const actualPcmBytes=decoded.length*decoded.numberOfChannels*4;
   if(decoded.numberOfChannels>2)throw new Error('Bu tarayıcı aracı mono/stereo dosyaları destekler. 5.1/çok kanallı dosyayı stereo downmix yapmadan işleyemez.');
+  if(actualPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+actualPcmBytes*5>MAX_AUDIO_WORK_BYTES)
+   throw new Error('Çözümlenmiş ses bu cihazın LUFS çalışma belleği bütçesini aşıyor. Daha kısa bir kaynak kullan.');
   const channels=Array.from({length:decoded.numberOfChannels},(_,c)=>decoded.getChannelData(c));
   const rate=decoded.sampleRate,frames=decoded.length;
-  const input=stagepulseMeasureLoudness(channels,rate),inputTp=stagepulseTruePeak4x(channels);
+  const input=await stagepulseMeasureLoudness(channels,rate),inputTp=await stagepulseTruePeak4x(channels);
   const requestedGain=target-input.integrated_lufs,peakLimitedGain=tp-inputTp,gainDb=Math.min(requestedGain,peakLimitedGain),gain=Math.pow(10,gainDb/20);
-  const outputChannels=channels.map(channel=>{
+  const outputChannels=[];
+  let transformedSamples=0;
+  for(const channel of channels){
    const out=new Float32Array(channel.length);
-   for(let i=0;i<channel.length;i++)out[i]=Math.max(-1,Math.min(1,channel[i]*gain));
-   return out;
-  });
+   for(let i=0;i<channel.length;i++){
+    out[i]=Math.max(-1,Math.min(1,channel[i]*gain));
+    if(++transformedSamples%1048576===0)await yieldToUi();
+   }
+   outputChannels.push(out);
+  }
   const bytes=44+frames*channels.length*3,ab=new ArrayBuffer(bytes),view=new DataView(ab),blockAlign=channels.length*3;
   const write=(off,s)=>{for(let i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i));};
   write(0,'RIFF');view.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels.length,true);view.setUint32(24,rate,true);view.setUint32(28,rate*blockAlign,true);view.setUint16(32,blockAlign,true);view.setUint16(34,24,true);write(36,'data');view.setUint32(40,frames*blockAlign,true);
-  let offset=44,samplePeak=0;
-  for(let i=0;i<frames;i++)for(let c=0;c<channels.length;c++){
-   const v=outputChannels[c][i],q=Math.max(-8388608,Math.min(8388607,Math.round(v*8388608)));
-   samplePeak=Math.max(samplePeak,Math.abs(v));
-   const u=q<0?q+0x1000000:q;
-   view.setUint8(offset,u&255);view.setUint8(offset+1,(u>>8)&255);view.setUint8(offset+2,(u>>16)&255);offset+=3;
-   outputChannels[c][i]=q/8388608;
+  let offset=44,samplePeak=0,writtenSamples=0;
+  for(let i=0;i<frames;i++){
+   for(let ch=0;ch<channels.length;ch++){
+    const v=outputChannels[ch][i],q=Math.max(-8388608,Math.min(8388607,Math.round(v*8388608)));
+    samplePeak=Math.max(samplePeak,Math.abs(v));
+    const u=q<0?q+0x1000000:q;
+    view.setUint8(offset,u&255);view.setUint8(offset+1,(u>>8)&255);view.setUint8(offset+2,(u>>16)&255);offset+=3;
+    outputChannels[ch][i]=q/8388608;
+    if(++writtenSamples%1048576===0)await yieldToUi();
+   }
   }
-  const output=stagepulseMeasureLoudness(outputChannels,rate),outputTp=stagepulseTruePeak4x(outputChannels);
+  const output=await stagepulseMeasureLoudness(outputChannels,rate),outputTp=await stagepulseTruePeak4x(outputChannels);
   if(outputTp>tp+.15)throw new Error('Dışa aktarılan WAV true-peak tavanını aşıyor; güvenli çıktı oluşturulmadı.');
   const outName=file.name.replace(/\.[^.]+$/,'')+'_Stagepulse_Loudness.wav';
   const url=URL.createObjectURL(new Blob([ab],{type:'audio/wav'})),a=document.createElement('a');
@@ -1301,33 +1336,257 @@ function initLufs(){
 function initMixer(){ $('trackFiles').addEventListener('change',e=>loadTrackFiles(e.target.files));$('mixPreview').addEventListener('click',previewMix);$('mixStop').addEventListener('click',stopMixerPreview);$('mixRender').addEventListener('click',renderAndDownloadMix);$('mixExportProject').addEventListener('click',exportMixProject);$('mixLoadProject').addEventListener('click',()=>$('mixProjectFile').click());$('mixProjectFile').addEventListener('change',loadMixProject);$('exportEvidenceReport').addEventListener('click',exportEvidenceReport);$('addCue').addEventListener('click',()=>addCue({time:0,type:'Efekt',text:'Yeni ses işareti'}));$('videoFile').addEventListener('change',loadLocalVideo);$('captureVideoFrame').addEventListener('click',captureFrame);$('addVideoCue').addEventListener('click',()=>addCue({time:$('localVideo').currentTime||0,type:'Video notu',text:'Video zamanındaki ses/görüntü notunu yaz.'}));$('analyzeVideoLocal').addEventListener('click',analyzeVideoLocal);$('stageSceneCues').addEventListener('click',stageSceneCues);$('buildAutonomousEdit').addEventListener('click',buildLocalSoundPlan);$('applyPlanCues').addEventListener('click',applyPlanCues);$('exportPlanJSON').addEventListener('click',exportPlanJSON);$('exportPlanCSV').addEventListener('click',exportPlanCSV);$('evidenceAudioFile').addEventListener('change',()=>{audioEvidenceData=null;$('audioEvidenceReport').textContent=$('evidenceAudioFile').files[0]?'Dosya seçildi. Ölçüm için düğmeye bas.':'Dosya seçilmedi.';});$('analyzeAudioEvidence').addEventListener('click',analyzeAudioEvidence);$('clearAudioEvidence').addEventListener('click',()=>{audioEvidenceData=null;$('evidenceAudioFile').value='';$('audioEvidenceReport').textContent='Temizlendi.';});$('soundLibraryFiles').addEventListener('change',()=>{$('soundLibraryResults').textContent=`${$('soundLibraryFiles').files.length} yerel dosya seçildi.`;});$('indexSoundLibrary').addEventListener('click',indexSoundLibrary);$('matchSoundCues').addEventListener('click',matchSoundCues);$('clearSoundLibrary').addEventListener('click',()=>{soundLibraryIndex=[];$('soundLibraryFiles').value='';renderSoundLibrary();});$('soundLibrarySearch').addEventListener('input',renderSoundLibrary);$('sceneMarkerList').addEventListener('click',async e=>{const b=e.target.closest('[data-seek-scene]');if(b){try{await seekLocalVideo(videoSceneMarkers[Number(b.dataset.seekScene)]||0);}catch(err){$('videoAnalysisReport').textContent=err.message;}}});$('trackList').addEventListener('input',onTrackControl);$('trackList').addEventListener('change',onTrackControl);renderTracks();renderMixerCues();}
 function decodedAudioBytes(){return mixerTracks.reduce((sum,t)=>sum+t.buffer.length*t.buffer.numberOfChannels*4,0);}
 async function readAudioDuration(file){const url=URL.createObjectURL(file),media=document.createElement('audio');media.preload='metadata';try{return await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Dosya süresi okunamadı; daha kısa bir WAV/PCM dosyası dene.')),8000);media.onloadedmetadata=()=>{clearTimeout(timer);Number.isFinite(media.duration)&&media.duration>0?resolve(media.duration):reject(new Error('Ses süresi geçersiz.'));};media.onerror=()=>{clearTimeout(timer);reject(new Error('Bu biçimin ses süresi okunamadı.'));};media.src=url;});}finally{media.removeAttribute('src');URL.revokeObjectURL(url);}}
-async function loadTrackFiles(files){if(!files||!files.length)return;const ctx=mixerAudioContext||(mixerAudioContext=new (window.AudioContext||window.webkitAudioContext)());let added=0;for(const file of Array.from(files).slice(0,12-mixerTracks.length)){try{$('mixStatus').textContent=`Dosya inceleniyor: ${file.name}`;const duration=await readAudioDuration(file),estimatedBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;if(decodedAudioBytes()+estimatedBytes>MAX_DECODED_AUDIO_BYTES)throw new Error('RAM koruması: çözümlenmiş ses belleği 512 MiB sınırını aşabilir. Daha kısa veya daha az sayıda dosya seç.');const bytes=await file.arrayBuffer();const buffer=await ctx.decodeAudioData(bytes.slice(0));const actualBytes=buffer.length*buffer.numberOfChannels*4;if(decodedAudioBytes()+actualBytes>MAX_DECODED_AUDIO_BYTES)throw new Error('RAM koruması: toplam çözümlenmiş ses belleği 512 MiB sınırını aşıyor.');mixerTracks.push({id:nextTrackId++,name:file.name,buffer,bytes:file.size,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate,duration:buffer.duration,category:guessAudioCategory(file.name),gain:1,pan:0,start:0,trimIn:0,trimOut:buffer.duration,fadeIn:0,fadeOut:0,hpf:25,low:0,high:0,compress:false,compThreshold:-24,compRatio:3,compAttack:0.008,compRelease:0.18,gate:-70,muted:false});added++;}catch(err){console.error(err);alert(`${file.name} eklenemedi: ${err.message}`);}}$('trackFiles').value='';if(pendingMixProject&&added)applyPendingProject();renderTracks();$('mixStatus').textContent=`${mixerTracks.length} katman · ${added} yeni dosya eklendi · RAM koruması etkin.`;setStatus('Yerel ses dosyaları yüklendi.');}
+async function loadTrackFiles(files){
+ if(!files||!files.length)return;
+ const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextCtor){$('mixStatus').textContent='Bu cihazda Web Audio desteklenmiyor.';return;}
+ const ctx=mixerAudioContext||(mixerAudioContext=new AudioContextCtor());
+ const available=Math.max(0,12-mixerTracks.length);
+ const queue=Array.from(files).slice(0,available);
+ const ignored=Math.max(0,files.length-queue.length);
+ const failures=[];
+ let added=0;
+ for(const file of queue){
+  let encodedBytes=null,buffer=null;
+  try{
+   $('mixStatus').textContent=AUDIO_MEMORY_PROFILE.label+' profili · dosya inceleniyor: '+file.name;
+   const duration=await readAudioDuration(file);
+   const estimatedBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+   const decoded=decodedAudioBytes();
+   if(decoded+estimatedBytes>MAX_DECODED_AUDIO_BYTES)
+    throw new Error('Bellek profili sınırı: çözümlenmiş ses bütçesi '+Math.round(MAX_DECODED_AUDIO_BYTES/1048576)+' MiB. Daha kısa dosya veya daha az katman kullan.');
+   if(decoded+estimatedBytes+Number(file.size||0)>MAX_AUDIO_WORK_BYTES)
+    throw new Error('Kodlanmış kaynak ve tahmini PCM birlikte çalışma belleği bütçesini aşıyor.');
+   encodedBytes=await file.arrayBuffer();
+   buffer=await ctx.decodeAudioData(encodedBytes);
+   encodedBytes=null;
+   if(buffer.numberOfChannels>2)
+    throw new Error('Bu atölye mono/stereo dosyaları destekler. Çok kanallı dosyayı stereo downmix yaparak yeniden dışa aktar.');
+   const actualBytes=buffer.length*buffer.numberOfChannels*4;
+   if(decoded+actualBytes>MAX_DECODED_AUDIO_BYTES)
+    throw new Error('Çözümlenmiş dosya bellek bütçesini aşıyor ('+Math.round(actualBytes/1048576)+' MiB).');
+   mixerTracks.push({id:nextTrackId++,name:file.name,buffer,bytes:file.size,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate,duration:buffer.duration,category:guessAudioCategory(file.name),gain:1,pan:0,start:0,trimIn:0,trimOut:buffer.duration,fadeIn:0,fadeOut:0,hpf:25,low:0,high:0,compress:false,compThreshold:-24,compRatio:3,compAttack:0.008,compRelease:0.18,gate:-70,muted:false});
+   buffer=null;
+   added++;
+  }catch(err){
+   console.error(err);
+   failures.push(file.name+': '+err.message);
+  }finally{
+   encodedBytes=null;
+   buffer=null;
+  }
+ }
+ $('trackFiles').value='';
+ if(pendingMixProject&&added)applyPendingProject();
+ renderTracks();
+ const summary=mixerTracks.length+' katman · '+added+' yeni · '+AUDIO_MEMORY_PROFILE.label+' ('+Math.round(MAX_DECODED_AUDIO_BYTES/1048576)+' MiB PCM)';
+ $('mixStatus').textContent=summary+(ignored?' · '+ignored+' dosya 12 kanal sınırı nedeniyle atlandı.':'');
+ if(failures.length){
+  $('mixStatus').textContent+=' · '+failures.length+' dosya eklenemedi.';
+  alert(failures.slice(0,5).join('\n')+(failures.length>5?'\n+'+(failures.length-5)+' hata daha':''));
+ }
+ setStatus(failures.length?'Bazı ses dosyaları bellek veya biçim sınırı nedeniyle eklenemedi.':'Yerel ses dosyaları yüklendi.');
+}
 function renderTracks(){const list=$('trackList');if(!mixerTracks.length){list.innerHTML='<div class="empty-state"><div class="empty-symbol">＋</div><strong>Ses katmanı ekle</strong><p>Bir veya daha fazla yerel ses dosyası seç. Her dosya ayrı bir kanal şeridi olur.</p></div>';return;}list.innerHTML=mixerTracks.map((t,i)=>`<article class="track-card" data-track="${t.id}"><header class="track-head"><span class="track-index">${String(i+1).padStart(2,'0')}</span><strong title="${safeText(t.name)}">${safeText(t.name)}</strong><small>${t.channels} ch · ${fmt(t.sampleRate,0)} Hz · ${fmt(t.duration,2)} s</small></header><div class="track-role field"><label>Kaynak türü</label><select data-prop="category"><option ${t.category==='Diyalog'?'selected':''}>Diyalog</option><option ${t.category==='Müzik'?'selected':''}>Müzik</option><option ${t.category==='Efekt'?'selected':''}>Efekt</option><option ${t.category==='Ambiyans'?'selected':''}>Ambiyans</option><option ${t.category==='Diğer'?'selected':''}>Diğer</option></select><label>Konuşma başlangıç ayarı</label><select data-action="preset"><option value="">Hazır ayar seç…</option><option value="natural">Doğal ses</option><option value="rumble">Dip gürültüsü azaltma</option><option value="clarity">Anlaşılırlık</option><option value="dynamic">Dinamik kontrol</option></select></div><div class="track-body"><div class="track-knob"><label>Gain ${fmt(20*Math.log10(Math.max(t.gain,.00001)),1)} dB</label><input type="range" min="0" max="2" step="0.01" value="${t.gain}" data-prop="gain"></div><div class="track-knob"><label>Pan ${fmt(t.pan,2)}</label><input type="range" min="-1" max="1" step="0.02" value="${t.pan}" data-prop="pan"></div><div class="track-knob"><label>Başlangıç (s)</label><input type="number" min="0" max="3600" step="0.05" value="${t.start}" data-prop="start"></div><div class="track-knob"><label>Trim in (s)</label><input type="number" min="0" max="${t.duration}" step="0.02" value="${t.trimIn}" data-prop="trimIn"></div><div class="track-knob"><label>Trim out (s)</label><input type="number" min="0.05" max="${t.duration}" step="0.02" value="${t.trimOut}" data-prop="trimOut"></div><div class="track-knob"><label>Fade in (s)</label><input type="number" min="0" max="${t.duration}" step="0.05" value="${t.fadeIn}" data-prop="fadeIn"></div><div class="track-knob"><label>Fade out (s)</label><input type="number" min="0" max="${t.duration}" step="0.05" value="${t.fadeOut}" data-prop="fadeOut"></div><div class="track-knob"><label>HPF (Hz)</label><input type="number" min="20" max="20000" step="5" value="${t.hpf}" data-prop="hpf"></div><div class="track-knob"><label>Low shelf (dB)</label><input type="number" min="-12" max="12" step="0.5" value="${t.low}" data-prop="low"></div><div class="track-knob"><label>High shelf (dB)</label><input type="number" min="-12" max="12" step="0.5" value="${t.high}" data-prop="high"></div><div class="track-knob"><label>Gate threshold (dBFS)</label><input type="number" min="-70" max="0" step="1" value="${t.gate}" data-prop="gate"></div><div class="track-knob"><label>Dinamik</label><label class="consent-line"><input type="checkbox" data-prop="compress" ${t.compress?'checked':''}> Hafif comp.</label></div><div class="track-knob"><label>Comp threshold (dB)</label><input type="number" min="-60" max="0" step="1" value="${t.compThreshold??-24}" data-prop="compThreshold"></div><div class="track-knob"><label>Comp ratio</label><input type="number" min="1" max="20" step="0.5" value="${t.compRatio??3}" data-prop="compRatio"></div><div class="track-knob"><label>Attack (ms)</label><input type="number" min="0.1" max="100" step="0.1" value="${(t.compAttack??0.008)*1000}" data-prop="compAttackMs"></div><div class="track-knob"><label>Release (ms)</label><input type="number" min="10" max="1000" step="10" value="${(t.compRelease??0.18)*1000}" data-prop="compReleaseMs"></div></div><footer class="track-actions"><button class="tiny-btn" data-action="mute">${t.muted?'Muted':'Mute'}</button><button class="tiny-btn" data-action="up" ${i===0?'disabled':''}>↑</button><button class="tiny-btn" data-action="down" ${i===mixerTracks.length-1?'disabled':''}>↓</button><button class="tiny-btn danger" data-action="remove">Katmanı kaldır</button><span class="muted">Kaynak değiştirilmez</span></footer></article>`).join('');}
 function onTrackControl(e){const el=e.target.closest('[data-prop],[data-action]');if(!el)return;const card=el.closest('[data-track]');if(!card)return;const t=mixerTracks.find(x=>x.id===Number(card.dataset.track));if(!t)return;if(el.dataset.prop){const prop=el.dataset.prop;if(prop==='category'){t.category=el.value;return;}if(el.type==='checkbox')t[prop]=el.checked;else{let n=Number(el.value);if(!Number.isFinite(n))return;if(prop==='trimIn')n=Math.max(0,Math.min(t.duration-.05,n));if(prop==='trimOut')n=Math.max(t.trimIn+.05,Math.min(t.duration,n));if(prop==='fadeIn'||prop==='fadeOut')n=Math.max(0,Math.min(t.duration,n));if(prop==='start')n=Math.max(0,n);if(prop==='gate')n=Math.max(-70,Math.min(0,n));if(prop==='compThreshold')n=Math.max(-60,Math.min(0,n));if(prop==='compRatio')n=Math.max(1,Math.min(20,n));if(prop==='compAttackMs'){t.compAttack=Math.max(0.0001,Math.min(0.1,n/1000));return;}if(prop==='compReleaseMs'){t.compRelease=Math.max(0.01,Math.min(1,n/1000));return;}t[prop]=n;}if(el.type==='range'&&el.dataset.prop==='gain')el.previousElementSibling.textContent=`Gain ${fmt(20*Math.log10(Math.max(t.gain,.00001)),1)} dB`;else if(el.type==='range'&&el.dataset.prop==='pan')el.previousElementSibling.textContent=`Pan ${fmt(t.pan,2)}`;if(e.type==='change'||el.type==='checkbox')renderTracks();return;}if(el.dataset.action==='preset'&&el.value){applyDialoguePreset(t,el.value);renderTracks();setStatus('Hazır konuşma ayarı uygulandı; kritik teslimden önce dinle.');return;}if(el.dataset.action==='mute'){t.muted=!t.muted;renderTracks();}if(el.dataset.action==='remove'){mixerTracks=mixerTracks.filter(x=>x.id!==t.id);renderTracks();}if(el.dataset.action==='up'||el.dataset.action==='down'){const index=mixerTracks.indexOf(t),target=el.dataset.action==='up'?index-1:index+1;if(target>=0&&target<mixerTracks.length){[mixerTracks[index],mixerTracks[target]]=[mixerTracks[target],mixerTracks[index]];renderTracks();}}}
 function validateTrack(t){const start=Math.max(0,Number(t.start)||0),trimIn=Math.max(0,Math.min(t.duration-.05,Number(t.trimIn)||0)),trimOut=Math.max(trimIn+.05,Math.min(t.duration,Number(t.trimOut)||t.duration));return {start,trimIn,trimOut,dur:trimOut-trimIn};}
-function gateBuffer(buffer,thresholdDb){if(thresholdDb<=-69.9)return buffer;const ctx=new OfflineAudioContext(buffer.numberOfChannels,buffer.length,buffer.sampleRate);const out=ctx.createBuffer(buffer.numberOfChannels,buffer.length,buffer.sampleRate);const win=Math.max(1,Math.round(buffer.sampleRate*.01));const attack=Math.exp(-1/(buffer.sampleRate*.008)),release=Math.exp(-1/(buffer.sampleRate*.08));const thr=Math.pow(10,thresholdDb/20);for(let ch=0;ch<buffer.numberOfChannels;ch++){const input=buffer.getChannelData(ch),dest=out.getChannelData(ch);let gain=0;for(let start=0;start<input.length;start+=win){const end=Math.min(input.length,start+win);let sum=0;for(let i=start;i<end;i++)sum+=input[i]*input[i];const rms=Math.sqrt(sum/Math.max(1,end-start));const goal=rms>=thr?1:.04;const coeff=goal>gain?attack:release;for(let i=start;i<end;i++){gain=goal+(gain-goal)*coeff;dest[i]=input[i]*gain;}}}return out;}
+function yieldToUi(){return new Promise(resolve=>setTimeout(resolve,0));}
+async function gateBuffer(buffer,thresholdDb){
+ if(thresholdDb<=-69.9)return buffer;
+ const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextCtor)throw new Error('Gate işleme için Web Audio desteklenmiyor.');
+ const ctx=mixerAudioContext||(mixerAudioContext=new AudioContextCtor());
+ const out=ctx.createBuffer(buffer.numberOfChannels,buffer.length,buffer.sampleRate);
+ const win=Math.max(1,Math.round(buffer.sampleRate*.01));
+ const attack=Math.exp(-1/(buffer.sampleRate*.008));
+ const release=Math.exp(-1/(buffer.sampleRate*.08));
+ const thr=Math.pow(10,thresholdDb/20);
+ const yieldEveryWindows=256;
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const input=buffer.getChannelData(ch),dest=out.getChannelData(ch);
+  let gain=0,windowIndex=0;
+  for(let start=0;start<input.length;start+=win){
+   const end=Math.min(input.length,start+win);
+   let sum=0;
+   for(let i=start;i<end;i++)sum+=input[i]*input[i];
+   const rms=Math.sqrt(sum/Math.max(1,end-start));
+   const goal=rms>=thr?1:.04;
+   const coeff=goal>gain?attack:release;
+   for(let i=start;i<end;i++){
+    gain=goal+(gain-goal)*coeff;
+    dest[i]=input[i]*gain;
+   }
+   windowIndex++;
+   if(windowIndex%yieldEveryWindows===0)
+    await yieldToUi();
+  }
+ }
+ return out;
+}
 
 const gateCache = new WeakMap();
-function gateBufferCached(track, buffer, thresholdDb){
- const key=`${thresholdDb}:${track.trimIn}:${track.trimOut}:${buffer.sampleRate}:${buffer.length}`;
+async function gateBufferCached(track,buffer,thresholdDb){
+ const key=thresholdDb+':'+track.trimIn+':'+track.trimOut+':'+buffer.sampleRate+':'+buffer.length;
  const cached=gateCache.get(track);
  if(cached&&cached.buffer===buffer&&cached.key===key)return cached.result;
- const result=gateBuffer(buffer,thresholdDb);
- gateCache.set(track,{buffer,key,result});
- return result;
+ const pending=gateBuffer(buffer,thresholdDb);
+ gateCache.set(track,{buffer,key,result:pending});
+ try{
+  const result=await pending;
+  gateCache.set(track,{buffer,key,result});
+  return result;
+ }catch(err){
+  gateCache.delete(track);
+  throw err;
+ }
 }
-async function renderMix(){if(!mixerTracks.length)throw new Error('Önce ses dosyası ekle.');const enabled=mixerTracks.filter(t=>!t.muted);if(!enabled.length)throw new Error('Tüm katmanlar sessize alınmış.');const specs=enabled.map(t=>({t,...validateTrack(t)}));const length=Math.max(...specs.map(x=>x.start+x.dur));if(length<=0||length>3600)throw new Error('Miks süresi 0-3600 saniye aralığında olmalı.');const rate=48000,frames=Math.ceil(length*rate),outputBytes=frames*2*4,wavBytes=frames*2*2+44,sourceBytes=decodedAudioBytes(),gateBytes=enabled.filter(t=>t.gate>-69.9).reduce((sum,t)=>sum+t.buffer.length*t.buffer.numberOfChannels*4,0);if(outputBytes>MAX_RENDER_AUDIO_BYTES||sourceBytes+gateBytes+outputBytes+wavBytes>MAX_AUDIO_WORK_BYTES)throw new Error('RAM koruması: bu miksin tahmini çalışma belleği sınırı aşıyor. Daha kısa bölüm, az katman veya gate kapalı ayarlarla dene.');const off=new OfflineAudioContext(2,frames,rate);for(const s of specs){const t=s.t;let buffer=t.gate>-69.9?gateBufferCached(t,t.buffer,t.gate):t.buffer;const src=off.createBufferSource();src.buffer=buffer;let node=src;const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=Math.max(20,Math.min(20000,t.hpf));node.connect(hp);node=hp;if(Math.abs(t.low)>.01){const f=off.createBiquadFilter();f.type='lowshelf';f.frequency.value=180;f.gain.value=t.low;node.connect(f);node=f;}if(Math.abs(t.high)>.01){const f=off.createBiquadFilter();f.type='highshelf';f.frequency.value=5000;f.gain.value=t.high;node.connect(f);node=f;}if(t.compress){const comp=off.createDynamicsCompressor();comp.threshold.value=t.compThreshold??-24;comp.knee.value=20;comp.ratio.value=t.compRatio??3;comp.attack.value=t.compAttack??.008;comp.release.value=t.compRelease??.18;node.connect(comp);node=comp;}const gain=off.createGain();const base=Math.max(0,Math.min(2,t.gain));const fs=Math.min(s.dur/2,Math.max(0,t.fadeIn)),fe=Math.min(s.dur/2,Math.max(0,t.fadeOut));gain.gain.setValueAtTime(fs>0?.0001:base,s.start);if(fs>0)gain.gain.linearRampToValueAtTime(base,s.start+fs);if(fe>0){gain.gain.setValueAtTime(base,s.start+s.dur-fe);gain.gain.linearRampToValueAtTime(.0001,s.start+s.dur);}node.connect(gain);node=gain;const pan=off.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,t.pan));node.connect(pan).connect(off.destination);src.start(s.start,s.trimIn,s.dur);}const rendered=await off.startRendering();let peak=0;for(let ch=0;ch<rendered.numberOfChannels;ch++){const data=rendered.getChannelData(ch);for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));}const ceiling=Math.pow(10,-1/20);lastMasterGainDb=peak>ceiling?20*Math.log10(ceiling/peak):0;if(lastMasterGainDb<0){const gain=Math.pow(10,lastMasterGainDb/20);for(let ch=0;ch<rendered.numberOfChannels;ch++){const data=rendered.getChannelData(ch);for(let i=0;i<data.length;i++)data[i]*=gain;}}return rendered;}
-function audioBufferToWav(buffer){const channels=2,rate=buffer.sampleRate,len=buffer.length;const out=new ArrayBuffer(44+len*channels*2),view=new DataView(out);const writeString=(off,s)=>{for(let i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i));};writeString(0,'RIFF');view.setUint32(4,36+len*channels*2,true);writeString(8,'WAVE');writeString(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,rate,true);view.setUint32(28,rate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);writeString(36,'data');view.setUint32(40,len*channels*2,true);const left=buffer.getChannelData(0),right=buffer.getChannelData(1);let off=44;for(let i=0;i<len;i++){for(const v0 of [left[i],right[i]]){const v=Math.max(-1,Math.min(1,v0));view.setInt16(off,v<0?v*32768:v*32767,true);off+=2;}}return new Blob([out],{type:'audio/wav'});}
+
+async function renderMix(){if(!mixerTracks.length)throw new Error('Önce ses dosyası ekle.');const enabled=mixerTracks.filter(t=>!t.muted);if(!enabled.length)throw new Error('Tüm katmanlar sessize alınmış.');const specs=enabled.map(t=>({t,...validateTrack(t)}));const length=Math.max(...specs.map(x=>x.start+x.dur));if(length<=0||length>3600)throw new Error('Miks süresi 0-3600 saniye aralığında olmalı.');const rate=48000,frames=Math.ceil(length*rate),outputBytes=frames*2*4,wavBytes=frames*2*2+44,sourceBytes=decodedAudioBytes(),gateBytes=enabled.filter(t=>t.gate>-69.9).reduce((sum,t)=>sum+t.buffer.length*t.buffer.numberOfChannels*4,0);if(outputBytes>MAX_RENDER_AUDIO_BYTES||sourceBytes+gateBytes+outputBytes+wavBytes>MAX_AUDIO_WORK_BYTES)throw new Error('RAM koruması: bu miksin tahmini çalışma belleği sınırı aşıyor. Daha kısa bölüm, az katman veya gate kapalı ayarlarla dene.');const off=new OfflineAudioContext(2,frames,rate);for(const s of specs){const t=s.t;let buffer=t.gate>-69.9?await gateBufferCached(t,t.buffer,t.gate):t.buffer;const src=off.createBufferSource();src.buffer=buffer;let node=src;const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=Math.max(20,Math.min(20000,t.hpf));node.connect(hp);node=hp;if(Math.abs(t.low)>.01){const f=off.createBiquadFilter();f.type='lowshelf';f.frequency.value=180;f.gain.value=t.low;node.connect(f);node=f;}if(Math.abs(t.high)>.01){const f=off.createBiquadFilter();f.type='highshelf';f.frequency.value=5000;f.gain.value=t.high;node.connect(f);node=f;}if(t.compress){const comp=off.createDynamicsCompressor();comp.threshold.value=t.compThreshold??-24;comp.knee.value=20;comp.ratio.value=t.compRatio??3;comp.attack.value=t.compAttack??.008;comp.release.value=t.compRelease??.18;node.connect(comp);node=comp;}const gain=off.createGain();const base=Math.max(0,Math.min(2,t.gain));const fs=Math.min(s.dur/2,Math.max(0,t.fadeIn)),fe=Math.min(s.dur/2,Math.max(0,t.fadeOut));gain.gain.setValueAtTime(fs>0?.0001:base,s.start);if(fs>0)gain.gain.linearRampToValueAtTime(base,s.start+fs);if(fe>0){gain.gain.setValueAtTime(base,s.start+s.dur-fe);gain.gain.linearRampToValueAtTime(.0001,s.start+s.dur);}node.connect(gain);node=gain;const pan=off.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,t.pan));node.connect(pan).connect(off.destination);src.start(s.start,s.trimIn,s.dur);}const rendered=await off.startRendering();let peak=0,scanCount=0;for(let ch=0;ch<rendered.numberOfChannels;ch++){const data=rendered.getChannelData(ch);for(let i=0;i<data.length;i++){peak=Math.max(peak,Math.abs(data[i]));if(++scanCount%1048576===0)await yieldToUi();}}const ceiling=Math.pow(10,-1/20);lastMasterGainDb=peak>ceiling?20*Math.log10(ceiling/peak):0;if(lastMasterGainDb<0){const gain=Math.pow(10,lastMasterGainDb/20);let adjusted=0;for(let ch=0;ch<rendered.numberOfChannels;ch++){const data=rendered.getChannelData(ch);for(let i=0;i<data.length;i++){data[i]*=gain;if(++adjusted%1048576===0)await yieldToUi();}}}return rendered;}
+async function audioBufferToWav(buffer){const channels=2,rate=buffer.sampleRate,len=buffer.length;const out=new ArrayBuffer(44+len*channels*2),view=new DataView(out);const writeString=(off,s)=>{for(let i=0;i<s.length;i++)view.setUint8(off+i,s.charCodeAt(i));};writeString(0,'RIFF');view.setUint32(4,36+len*channels*2,true);writeString(8,'WAVE');writeString(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,rate,true);view.setUint32(28,rate*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);writeString(36,'data');view.setUint32(40,len*channels*2,true);const left=buffer.getChannelData(0),right=buffer.getChannelData(1);let off=44;for(let i=0;i<len;i++){for(const v0 of [left[i],right[i]]){const v=Math.max(-1,Math.min(1,v0));view.setInt16(off,v<0?v*32768:v*32767,true);off+=2;}if((i+1)%262144===0)await yieldToUi();}return new Blob([out],{type:'audio/wav'});}
 async function previewMix(){try{stopMixerPreview();$('mixStatus').textContent='Miks hazırlanıyor…';const rendered=await renderMix();mixerAudioContext=mixerAudioContext||(new AudioContext());await mixerAudioContext.resume();mixerPreviewSource=mixerAudioContext.createBufferSource();mixerPreviewSource.buffer=rendered;mixerPreviewSource.connect(mixerAudioContext.destination);mixerPreviewSource.onended=()=>{$('mixStop').disabled=true;$('mixPreview').disabled=false;};mixerPreviewSource.start();$('mixStop').disabled=false;$('mixPreview').disabled=true;$('mixStatus').textContent=`Önizleme çalıyor · ${fmt(rendered.duration,2)} s · ${rendered.sampleRate} Hz · ana kazanç ${fmt(lastMasterGainDb,2)} dB`; }catch(err){$('mixStatus').textContent='Miks önizleme hatası: '+err.message;}}
 function stopMixerPreview(){if(mixerPreviewSource){try{mixerPreviewSource.stop();}catch(_){ }mixerPreviewSource.disconnect();mixerPreviewSource=null;}if($('mixStop'))$('mixStop').disabled=true;if($('mixPreview'))$('mixPreview').disabled=false;}
-async function renderAndDownloadMix(){try{$('mixRender').disabled=true;$('mixStatus').textContent='Stereo WAV render ediliyor…';const rendered=await renderMix();const blob=audioBufferToWav(rendered);downloadBlob(blob,'Stagepulse_Miks.wav');$('mixStatus').textContent=`WAV hazır · ${fmt(rendered.duration,2)} s · 48 kHz / 16-bit PCM · ana kazanç ${fmt(lastMasterGainDb,2)} dB · tepe güvenliği -1 dBFS`;setStatus('Yeni stereo WAV üretildi.');}catch(err){$('mixStatus').textContent='Render başarısız: '+err.message;}finally{$('mixRender').disabled=false;}}
+async function renderAndDownloadMix(){try{$('mixRender').disabled=true;$('mixStatus').textContent='Stereo WAV render ediliyor…';const rendered=await renderMix();const blob=await audioBufferToWav(rendered);downloadBlob(blob,'Stagepulse_Miks.wav');$('mixStatus').textContent=`WAV hazır · ${fmt(rendered.duration,2)} s · 48 kHz / 16-bit PCM · ana kazanç ${fmt(lastMasterGainDb,2)} dB · tepe güvenliği -1 dBFS`;setStatus('Yeni stereo WAV üretildi.');}catch(err){$('mixStatus').textContent='Render başarısız: '+err.message;}finally{$('mixRender').disabled=false;}}
 function exportMixProject(){downloadBlob(new Blob([JSON.stringify(mixProjectPayload(),null,2)],{type:'application/json'}),'Stagepulse_Ses_Projesi.json');$('projectStatus').textContent='Proje ayarları JSON olarak dışa aktarıldı. Medya dosyaları gömülmedi.';}
 async function loadMixProject(e){const f=e.target.files&&e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!p||typeof p!=='object'||!Array.isArray(p.tracks)||!Array.isArray(p.cues))throw new Error('Proje biçimi tanınmadı.');if(p.tracks.length>12||p.cues.length>10000)throw new Error('Proje sınırları aşıyor.');pendingMixProject=p;cueRows=p.cues.filter(c=>c&&Number.isFinite(Number(c.time))).map(c=>({id:c.id||Date.now()+Math.random(),time:Math.max(0,Number(c.time)),type:String(c.type||'Teknik not').slice(0,80),text:String(c.text||'').slice(0,2000)})).sort((a,b)=>a.time-b.time);videoSceneMarkers=Array.isArray(p.sceneMarkers)?p.sceneMarkers.map(Number).filter(n=>Number.isFinite(n)&&n>=0).slice(0,1000):[];editDraft=Array.isArray(p.editDraft)?p.editDraft:[];if(mixerTracks.length)applyPendingProject();renderCueRows();renderMixerCues();renderSceneMarkers();$('projectStatus').textContent=mixerTracks.length?'Proje ayarları yüklendi; eşleşen katmanlar güncellendi.':'Proje ayarları yüklendi. Şimdi aynı ses kaynaklarını seç; isimleri eşleşen kanallara ayarlar uygulanacak.';setStatus('Proje JSON yüklendi.');}catch(err){$('projectStatus').textContent='Proje yüklenemedi: '+err.message;}finally{$('mixProjectFile').value='';}}
 function applyPendingProject(){if(!pendingMixProject)return;const defs=Array.isArray(pendingMixProject.tracks)?pendingMixProject.tracks:[];let matched=0;for(const t of mixerTracks){const d=defs.find(x=>String(x.name).toLocaleLowerCase('tr')===String(t.name).toLocaleLowerCase('tr'));if(!d)continue;matched++;for(const key of ['gain','pan','start','trimIn','trimOut','fadeIn','fadeOut','hpf','low','high','gate','compThreshold','compRatio','compAttack','compRelease']){if(Number.isFinite(Number(d[key])))t[key]=Number(d[key]);}for(const key of ['compress','muted'])if(typeof d[key]==='boolean')t[key]=d[key];if(['Diyalog','Müzik','Efekt','Ambiyans','Diğer'].includes(d.category))t.category=d.category;t.trimIn=Math.max(0,Math.min(t.duration-.05,t.trimIn));t.trimOut=Math.max(t.trimIn+.05,Math.min(t.duration,t.trimOut));t.start=Math.max(0,t.start);t.fadeIn=Math.max(0,Math.min(t.duration,t.fadeIn));t.fadeOut=Math.max(0,Math.min(t.duration,t.fadeOut));}if(matched){pendingMixProject=null;$('projectStatus').textContent=`Proje ayarları ${matched} ses katmanına uygulandı. Kaynak dosyalar yerelde kaldı.`;}}
-async function analyzeAudioEvidence(){const file=$('evidenceAudioFile').files&&$('evidenceAudioFile').files[0];if(!file){$('audioEvidenceReport').textContent='Önce bir ses dosyası seç.';return;}try{$('analyzeAudioEvidence').disabled=true;$('audioEvidenceReport').textContent='Dosya yerel olarak çözümlenip ölçülüyor…';const ctx=mixerAudioContext||(mixerAudioContext=new (window.AudioContext||window.webkitAudioContext)());const buffer=await ctx.decodeAudioData((await file.arrayBuffer()).slice(0));let peak=0,squares=0,count=0,near=0,dcSum=0,channelStats=[];for(let ch=0;ch<buffer.numberOfChannels;ch++){const a=buffer.getChannelData(ch);let cp=0,cs=0,dc=0,cn=0;for(let i=0;i<a.length;i++){const v=a[i],av=Math.abs(v);cp=Math.max(cp,av);cs+=v*v;dc+=v;cn+=av>=.999?1:0;}peak=Math.max(peak,cp);squares+=cs;count+=a.length;near+=cn;dcSum+=dc;channelStats.push({peakDbfs:cp?20*Math.log10(cp):null,rmsDbfs:cs&&a.length?20*Math.log10(Math.sqrt(cs/a.length)):null,dc:a.length?dc/a.length:0});}let corr=null;if(buffer.numberOfChannels>=2){const a=buffer.getChannelData(0),b=buffer.getChannelData(1),stride=Math.max(1,Math.floor(a.length/100000));let aa=0,bb=0,ab=0,n=0;for(let i=0;i<Math.min(a.length,b.length);i+=stride){aa+=a[i]*a[i];bb+=b[i]*b[i];ab+=a[i]*b[i];n++;}corr=aa&&bb?ab/Math.sqrt(aa*bb):null;}audioEvidenceData={file:file.name,fileBytes:file.size,channels:buffer.numberOfChannels,sampleRate:buffer.sampleRate,frames:buffer.length,duration:buffer.duration,peakDbfs:peak?20*Math.log10(peak):null,rmsDbfs:squares&&count?20*Math.log10(Math.sqrt(squares/count)):null,nearClipSamples:near,nearClipPercent:count?100*near/count:0,channelStats,stereoCorrelation:corr,scope:'Tarayıcı kod çözücüsünün PCM örnekleri üzerinde sample peak/RMS/DC/kanal korelasyonu. LUFS, oversampled true peak veya kalibreli dB SPL değildir.'};renderAudioEvidence();setStatus('Yerel ses kanıt analizi tamamlandı.');}catch(err){$('audioEvidenceReport').textContent='Dosya çözümlenemedi: '+err.message+'\nBu tarayıcı ses biçimini desteklemeyebilir.';}finally{$('analyzeAudioEvidence').disabled=false;}}
+async function analyzeAudioEvidence(){
+ const file=$('evidenceAudioFile').files&&$('evidenceAudioFile').files[0];
+ if(!file){$('audioEvidenceReport').textContent='Önce bir ses dosyası seç.';return;}
+ const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextCtor){$('audioEvidenceReport').textContent='Web Audio desteklenmiyor.';return;}
+ $('analyzeAudioEvidence').disabled=true;
+ $('audioEvidenceReport').textContent='Bellek bütçesi kontrol ediliyor; ses dosyası yerel olarak ölçülüyor…';
+ let encodedBytes=null,buffer=null;
+ try{
+  const duration=await readAudioDuration(file);
+  const ctx=mixerAudioContext||(mixerAudioContext=new AudioContextCtor());
+  const estimatedPcmBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+  if(estimatedPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+estimatedPcmBytes*2>MAX_AUDIO_WORK_BYTES)
+   throw new Error('Ses kanıt analizi '+AUDIO_MEMORY_PROFILE.label+' bellek bütçesini aşıyor. Daha kısa veya daha küçük bir dosya seç.');
+  encodedBytes=await file.arrayBuffer();
+  buffer=await ctx.decodeAudioData(encodedBytes);
+  encodedBytes=null;
+  const actualPcmBytes=buffer.length*buffer.numberOfChannels*4;
+  if(buffer.numberOfChannels>2)
+   throw new Error('Ses kanıt analizi bu ekranda mono/stereo dosyalarla sınırlıdır.');
+  if(actualPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+actualPcmBytes*2>MAX_AUDIO_WORK_BYTES)
+   throw new Error('Çözümlenmiş PCM bu cihazın çalışma belleği bütçesini aşıyor.');
+  let peak=0,squares=0,count=0,near=0,channelStats=[],scanCount=0;
+  for(let ch=0;ch<buffer.numberOfChannels;ch++){
+   const samples=buffer.getChannelData(ch);
+   let channelPeak=0,channelSquares=0,dc=0,clipped=0;
+   for(let i=0;i<samples.length;i++){
+    const value=samples[i],abs=Math.abs(value);
+    channelPeak=Math.max(channelPeak,abs);
+    channelSquares+=value*value;
+    dc+=value;
+    clipped+=abs>=.999?1:0;
+    if(++scanCount%1048576===0)await yieldToUi();
+   }
+   peak=Math.max(peak,channelPeak);
+   squares+=channelSquares;
+   count+=samples.length;
+   near+=clipped;
+   channelStats.push({
+    peakDbfs:channelPeak?20*Math.log10(channelPeak):null,
+    rmsDbfs:channelSquares&&samples.length?20*Math.log10(Math.sqrt(channelSquares/samples.length)):null,
+    dc:samples.length?dc/samples.length:0
+   });
+  }
+  let corr=null;
+  if(buffer.numberOfChannels>=2){
+   const left=buffer.getChannelData(0),right=buffer.getChannelData(1);
+   const stride=Math.max(1,Math.floor(left.length/100000));
+   let aa=0,bb=0,ab=0,n=0;
+   for(let i=0;i<Math.min(left.length,right.length);i+=stride){
+    aa+=left[i]*left[i];bb+=right[i]*right[i];ab+=left[i]*right[i];n++;
+    if(n%8192===0)await yieldToUi();
+   }
+   corr=aa&&bb?ab/Math.sqrt(aa*bb):null;
+  }
+  audioEvidenceData={
+   file:file.name,fileBytes:file.size,channels:buffer.numberOfChannels,
+   sampleRate:buffer.sampleRate,frames:buffer.length,duration:buffer.duration,
+   peakDbfs:peak?20*Math.log10(peak):null,
+   rmsDbfs:squares&&count?20*Math.log10(Math.sqrt(squares/count)):null,
+   nearClipSamples:near,nearClipPercent:count?100*near/count:0,
+   channelStats,stereoCorrelation:corr,
+   scope:'Tarayıcı kod çözücüsünün PCM örnekleri üzerinde sample peak/RMS/DC/kanal korelasyonu. LUFS, oversampled true peak veya kalibreli dB SPL değildir.'
+  };
+  renderAudioEvidence();
+  setStatus('Yerel ses kanıt analizi tamamlandı.');
+ }catch(err){
+  $('audioEvidenceReport').textContent='Dosya çözümlenemedi: '+err.message+'\nBu tarayıcı ses biçimini desteklemeyebilir.';
+ }finally{
+  encodedBytes=null;buffer=null;
+  $('analyzeAudioEvidence').disabled=false;
+ }
+}
 function renderAudioEvidence(){if(!audioEvidenceData){$('audioEvidenceReport').textContent='Ölçüm yok.';return;}const r=audioEvidenceData;const rows=[['Dosya',r.file],['Kanal / örnekleme',`${r.channels} ch · ${r.sampleRate} Hz`],['Süre',fmt(r.duration,3)+' s'],['Sample peak',r.peakDbfs===null?'Sessiz':fmt(r.peakDbfs,2)+' dBFS'],['RMS',r.rmsDbfs===null?'Sessiz':fmt(r.rmsDbfs,2)+' dBFS'],['Yakın clipping örneği',`${r.nearClipSamples} · ${fmt(r.nearClipPercent,5)}%`],['Stereo korelasyonu',r.stereoCorrelation===null?'Uygulanamaz':fmt(r.stereoCorrelation,3)],['DC offset / kanal',r.channelStats.map((x,i)=>`CH${i+1}: ${fmt(x.dc,5)}`).join(' · ')]];$('audioEvidenceReport').innerHTML='<div class="report-table">'+rows.map(([a,b])=>`<div>${safeText(a)}</div><div>${safeText(b)}</div>`).join('')+'</div><p class="muted">'+safeText(r.scope)+'</p>';}
 function exportEvidenceReport(){const report={version:'4.1.8',created:new Date().toISOString(),audioEvidence:audioEvidenceData,project:mixProjectPayload(),limits:['Bu rapor otomatik kalite kontrol desteğidir; kritik dosyalar dinlenmelidir.','Sample peak/RMS, LUFS, dBTP ve kalibreli dB SPL yerine geçmez.']};downloadBlob(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'Stagepulse_QC_Kanit_Raporu.json');$('projectStatus').textContent='QC kanıt raporu JSON olarak dışa aktarıldı.';}
-async function indexSoundLibrary(){const files=Array.from($('soundLibraryFiles').files||[]);if(!files.length){$('soundLibraryResults').textContent='Önce yerel ses dosyaları seç.';return;}if(files.length>150){$('soundLibraryResults').textContent='Bir indeks için en fazla 150 dosya seç.';return;}const ctx=mixerAudioContext||(mixerAudioContext=new (window.AudioContext||window.webkitAudioContext)());soundLibraryIndex=[];$('indexSoundLibrary').disabled=true;$('soundLibraryResults').textContent='Yerel dosyalar inceleniyor…';try{for(let i=0;i<files.length;i++){const f=files[i];try{const b=await ctx.decodeAudioData((await f.arrayBuffer()).slice(0));let peak=0,ss=0,n=0;for(let ch=0;ch<b.numberOfChannels;ch++){const a=b.getChannelData(ch);for(let j=0;j<a.length;j++){const v=a[j];peak=Math.max(peak,Math.abs(v));ss+=v*v;n++;}}soundLibraryIndex.push({name:f.name,size:f.size,duration:b.duration,sampleRate:b.sampleRate,channels:b.numberOfChannels,peakDbfs:peak?20*Math.log10(peak):null,rmsDbfs:ss&&n?20*Math.log10(Math.sqrt(ss/n)):null,category:guessAudioCategory(f.name)});}catch(err){soundLibraryIndex.push({name:f.name,size:f.size,duration:null,sampleRate:null,channels:null,peakDbfs:null,rmsDbfs:null,category:guessAudioCategory(f.name),error:'Tarayıcı çözemedi'});}if(i%5===0)await new Promise(resolve=>requestAnimationFrame(resolve));}renderSoundLibrary();setStatus(`Ses kütüphanesi yerel indekslendi: ${soundLibraryIndex.length} dosya.`);}catch(err){$('soundLibraryResults').textContent='İndeks başarısız: '+err.message;}finally{$('indexSoundLibrary').disabled=false;}}
+async function indexSoundLibrary(){
+ const files=Array.from($('soundLibraryFiles').files||[]);
+ if(!files.length){$('soundLibraryResults').textContent='Önce yerel ses dosyaları seç.';return;}
+ if(files.length>150){$('soundLibraryResults').textContent='Bir indeks için en fazla 150 dosya seç.';return;}
+ const AudioContextCtor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextCtor){$('soundLibraryResults').textContent='Web Audio desteklenmiyor.';return;}
+ const ctx=mixerAudioContext||(mixerAudioContext=new AudioContextCtor());
+ soundLibraryIndex=[];
+ $('indexSoundLibrary').disabled=true;
+ $('soundLibraryResults').textContent='Yerel dosyalar inceleniyor…';
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   let encodedBytes=null,buffer=null;
+   try{
+    const duration=await readAudioDuration(file);
+    const estimatedPcmBytes=duration*Math.max(48000,ctx.sampleRate)*2*4;
+    if(estimatedPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+estimatedPcmBytes*2>MAX_AUDIO_WORK_BYTES)
+     throw new Error('Dosya bu cihazın '+AUDIO_MEMORY_PROFILE.label+' indeksleme bütçesini aşıyor.');
+    encodedBytes=await file.arrayBuffer();
+    buffer=await ctx.decodeAudioData(encodedBytes);
+    encodedBytes=null;
+    const actualPcmBytes=buffer.length*buffer.numberOfChannels*4;
+    if(buffer.numberOfChannels>2)throw new Error('İndeksleme mono/stereo dosyalarla sınırlıdır.');
+    if(actualPcmBytes>MAX_DECODED_AUDIO_BYTES||Number(file.size||0)+actualPcmBytes*2>MAX_AUDIO_WORK_BYTES)
+     throw new Error('Çözümlenmiş PCM çalışma belleği bütçesini aşıyor.');
+    let peak=0,sumSquares=0,count=0,scanned=0;
+    for(let ch=0;ch<buffer.numberOfChannels;ch++){
+     const samples=buffer.getChannelData(ch);
+     for(let j=0;j<samples.length;j++){
+      const value=samples[j];
+      peak=Math.max(peak,Math.abs(value));
+      sumSquares+=value*value;
+      count++;
+      if(++scanned%1048576===0)await yieldToUi();
+     }
+    }
+    soundLibraryIndex.push({
+     name:file.name,size:file.size,duration:buffer.duration,
+     sampleRate:buffer.sampleRate,channels:buffer.numberOfChannels,
+     peakDbfs:peak?20*Math.log10(peak):null,
+     rmsDbfs:sumSquares&&count?20*Math.log10(Math.sqrt(sumSquares/count)):null,
+     category:guessAudioCategory(file.name)
+    });
+   }catch(err){
+    soundLibraryIndex.push({
+     name:file.name,size:file.size,duration:null,sampleRate:null,channels:null,
+     peakDbfs:null,rmsDbfs:null,category:guessAudioCategory(file.name),
+     error:err.message||'Tarayıcı çözemedi'
+    });
+   }finally{
+    encodedBytes=null;buffer=null;
+    await yieldToUi();
+   }
+  }
+  renderSoundLibrary();
+  setStatus('Ses kütüphanesi yerel indekslendi: '+soundLibraryIndex.length+' dosya.');
+ }catch(err){
+  $('soundLibraryResults').textContent='İndeks başarısız: '+err.message;
+ }finally{
+  $('indexSoundLibrary').disabled=false;
+ }
+}
 function renderSoundLibrary(){const q=$('soundLibrarySearch').value.trim().toLocaleLowerCase('tr');const xs=soundLibraryIndex.filter(x=>(x.name+' '+x.category).toLocaleLowerCase('tr').includes(q));if(!xs.length){$('soundLibraryResults').textContent=soundLibraryIndex.length?'Arama sonucu yok.':'Henüz indeks oluşturulmadı. Dosyalar yüklenmez.';return;}$('soundLibraryResults').innerHTML='<div class="report-table">'+xs.map(x=>`<div>${safeText(x.name)}</div><div>${safeText(x.category)} · ${x.duration===null?'süre yok':fmt(x.duration,2)+' s'} · peak ${x.peakDbfs===null?'—':fmt(x.peakDbfs,1)+' dBFS'}</div>`).join('')+'</div><p class="muted">${xs.length} / ${soundLibraryIndex.length} dosya · sadece bu oturumdaki dosya adları ve ölçümleri gösterilir.</p>';}
 function matchSoundCues(){if(!cueRows.length||!soundLibraryIndex.length){$('soundPlanOutput').value='Cue eşleştirmesi için hem cue notları hem de yerel ses indeksi gerekli.';return;}const stop=new Set(['için','olan','bunu','şunu','ses','not','the','and','with','from','clip','audio']);const lines=[];for(const cue of cueRows){const words=(String(cue.text)+' '+String(cue.type)).toLocaleLowerCase('tr').split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>3&&!stop.has(w));const ranked=soundLibraryIndex.map(x=>({x,score:words.reduce((n,w)=>n+(x.name.toLocaleLowerCase('tr').includes(w)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);lines.push({time:cue.time,cue:cue.text,category:cue.type,matches:ranked.map(r=>({name:r.x.name,score:r.score,category:r.x.category}))});}editDraft=lines;$('soundPlanOutput').value=JSON.stringify(lines,null,2);setStatus('Cue ve yerel ses dosyası adları arasında eşleşme önerileri üretildi.');}
 function renderSceneMarkers(){if(!videoSceneMarkers.length){$('sceneMarkerList').innerHTML='';return;}$('sceneMarkerList').innerHTML='<div class="scene-markers">'+videoSceneMarkers.map((t,i)=>`<button class="tiny-btn" data-seek-scene="${i}">${fmt(t,2)} s · ${i===0?'Başlangıç':i===videoSceneMarkers.length-1?'Bitiş':'Sahne '+i}</button>`).join('')+'</div>';}
