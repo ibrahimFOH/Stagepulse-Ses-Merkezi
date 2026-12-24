@@ -119,12 +119,34 @@ def test_student_docs_have_no_old_v21_startup_instructions():
     assert 'kaynak_arsivleri klasöründe değiştirilmeden tutulur' not in all_docs
 
 
-def test_multitrack_memory_guards_are_enabled_for_low_ram_devices():
+def test_multitrack_memory_guards_use_adaptive_device_profiles():
     app_js = (ROOT / 'ui/app.js').read_text(encoding='utf-8')
-    assert 'MAX_DECODED_AUDIO_BYTES = 512 * 1024 * 1024' in app_js
-    assert 'MAX_RENDER_AUDIO_BYTES = 320 * 1024 * 1024' in app_js
-    assert 'MAX_AUDIO_WORK_BYTES = 1024 * 1024 * 1024' in app_js
+    android_app_js = (
+        ROOT.parent / 'android/app/src/main/assets/ui/app.js'
+    ).read_text(encoding='utf-8')
+
+    start = 'const AUDIO_MEMORY_PROFILE ='
+    end = 'let lastMasterGainDb'
+    win_profile = app_js[app_js.index(start):app_js.index(end, app_js.index(start))]
+    android_profile = android_app_js[
+        android_app_js.index(start):android_app_js.index(end, android_app_js.index(start))
+    ]
+
+    assert win_profile == android_profile
+    assert 'navigator.deviceMemory' in win_profile
+    assert 'navigator.hardwareConcurrency' in win_profile
+    assert 'Düşük bellek' in win_profile
+    assert 'Dengeli' in win_profile
+    assert 'Yüksek bellek' in win_profile
+    assert 'decoded: 128 * mib, render: 96 * mib, work: 256 * mib' in win_profile
+    assert 'decoded: 256 * mib, render: 160 * mib, work: 512 * mib' in win_profile
+    assert 'decoded: 512 * mib, render: 320 * mib, work: 1024 * mib' in win_profile
+    assert 'MAX_DECODED_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.decoded' in app_js
+    assert 'MAX_RENDER_AUDIO_BYTES = AUDIO_MEMORY_PROFILE.render' in app_js
+    assert 'MAX_AUDIO_WORK_BYTES = AUDIO_MEMORY_PROFILE.work' in app_js
     assert 'RAM koruması' in app_js
+    assert 'decodeAudioData(encodedBytes)' in app_js
+    assert 'buffer.numberOfChannels>2' in app_js
 
 
 def test_all_student_pdf_materials_are_real_pdf_files_and_catalogued():
