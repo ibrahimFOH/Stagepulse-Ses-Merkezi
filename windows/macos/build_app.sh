@@ -84,6 +84,7 @@ python -m PyInstaller \
   --collect-all scipy \
   --collect-all soundfile \
   --collect-all sounddevice \
+  --collect-all _sounddevice_data \
   --collect-all keyring \
   --collect-all objc \
   --collect-all AppKit \
