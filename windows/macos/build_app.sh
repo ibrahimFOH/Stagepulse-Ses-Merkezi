@@ -117,6 +117,15 @@ echo "$ACTUAL_ARCHS" | grep -q "$TARGET_ARCH" || {
   exit 6
 }
 
+# sounddevice depends on the architecture-matched PortAudio dylib shipped in its wheel.
+PORTAUDIO="$(find "$APP/Contents" -name 'libportaudio.dylib' -type f -print -quit)"
+test -n "$PORTAUDIO" || { echo "PortAudio dylib .app içine alınmadı; RTA ses girişi çalışmayacak." >&2; exit 7; }
+PORTAUDIO_ARCHS="$(lipo -archs "$PORTAUDIO")"
+echo "$PORTAUDIO_ARCHS" | grep -q "$TARGET_ARCH" || {
+  echo "PortAudio mimarisi hatalı. Beklenen=$TARGET_ARCH, bulunan=$PORTAUDIO_ARCHS" >&2
+  exit 8
+}
+
 # Ad-hoc signing is for CI integrity checks only. Public distribution requires
 # Developer ID Application + Installer certificates and Apple notarization.
 codesign --force --deep --sign - "$APP"
