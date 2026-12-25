@@ -1,0 +1,72 @@
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS runtime integration test")
+def test_macos_platform_uses_cocoa_runtime_and_user_application_support():
+    import Merkez
+
+    assert Merkez.APP_PLATFORM == "macos"
+    assert Merkez.APP_RUNTIME == "WKWebView"
+    assert Merkez.UPDATE_MANIFEST_URL.endswith("platform=macos&channel=stable")
+    assert Merkez.DATA_ROOT == Path.home() / "Library" / "Application Support" / "Stagepulse" / "SesMerkezi"
+    source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    assert 'webview.start(gui="cocoa"' in source
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Keychain integration test")
+def test_macos_secure_store_uses_keychain_not_a_plaintext_dev_key(tmp_path, monkeypatch):
+    import core.secure_store as store
+
+    records = {}
+
+    class FakeKeyring:
+        @staticmethod
+        def get_password(service, account):
+            return records.get((service, account))
+
+        @staticmethod
+        def set_password(service, account, value):
+            records[(service, account)] = value
+
+    monkeypatch.setitem(sys.modules, "keyring", FakeKeyring)
+    path = tmp_path / "profile.dat"
+    encrypted = store.encrypt_bytes(b'{"ok":true}', path)
+    assert encrypted.startswith(store.MAGIC_DEV)
+    assert store.decrypt_bytes(encrypted, path) == b'{"ok":true}'
+    assert records
+    assert not path.with_suffix(path.suffix + ".devkey").exists()
+
+
+def test_macos_build_defines_intel_and_apple_silicon_targets():
+    builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+    postinstall = (ROOT / "macos" / "scripts" / "postinstall").read_text(encoding="utf-8")
+    requirements = (ROOT / "requirements-macos.txt").read_text(encoding="utf-8")
+
+    assert 'x86_64|arm64' in builder
+    assert '--target-arch "$TARGET_ARCH"' in builder
+    assert "lipo -archs" in builder
+    assert "MacPayload/x86_64" in packager
+    assert "MacPayload/arm64" in packager
+    assert "hw.optional.arm64" in postinstall
+    assert "Stagepulse Ses Merkezi.app" in postinstall
+    assert "keyring" in requirements
+    assert "pythonnet" not in requirements
+    assert "clr_loader" not in requirements
+
+
+def test_apple_iconset_uses_canonical_base_and_retina_files():
+    builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
+    for name in (
+        "icon_16x16.png", "icon_16x16@2x.png",
+        "icon_32x32.png", "icon_32x32@2x.png",
+        "icon_128x128.png", "icon_128x128@2x.png",
+        "icon_256x256.png", "icon_256x256@2x.png",
+        "icon_512x512.png", "icon_512x512@2x.png",
+    ):
+        assert name in builder
