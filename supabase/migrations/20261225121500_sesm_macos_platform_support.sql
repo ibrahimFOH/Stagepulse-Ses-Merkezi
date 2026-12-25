@@ -20,6 +20,12 @@ alter table public.sesm_session_events
   add constraint sesm_session_events_platform_check
   check (platform in ('windows','macos','android','web','unknown'));
 
+alter table public.sesm_document_events
+  drop constraint if exists sesm_document_events_platform_check;
+alter table public.sesm_document_events
+  add constraint sesm_document_events_platform_check
+  check (platform in ('windows','macos','android','web','unknown'));
+
 create or replace function public.license_core_activate(
   p_license_id uuid,p_user_id uuid,p_app_id text,p_platform text,p_device_hash text
 ) returns jsonb
