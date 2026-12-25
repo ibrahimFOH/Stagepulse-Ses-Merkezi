@@ -650,7 +650,7 @@ function drawSplCoverageMaps(){
 }
 
 // --- Kulak eğitimi ---
-function getAudioContext(){if(!audioContext){const AudioContextCtor=window.AudioContext||window.webkitAudioContext;if(typeof AudioContextCtor!=='function')throw new Error('Bu WebView ortamında Web Audio desteklenmiyor. WebView2 Runtime güncellenmeli.');audioContext=new AudioContextCtor();}return audioContext;}
+function getAudioContext(){if(!audioContext){const AudioContextCtor=window.AudioContext||window.webkitAudioContext;if(typeof AudioContextCtor!=='function')throw new Error('Bu WebView ortamında Web Audio desteklenmiyor. Uygulamanın güncel sürümünü ve macOS ses izinlerini kontrol et.');audioContext=new AudioContextCtor();}return audioContext;}
 const earFrequencies=[63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000];
 const freqBands=[['20–80 Hz',20,80],['81–160 Hz',81,160],['161–315 Hz',161,315],['316–630 Hz',316,630],['631–1.25 kHz',631,1250],['1.26–2.5 kHz',1251,2500],['2.51–5 kHz',2501,5000],['5.01–12 kHz',5001,12000]];
 function randomChoice(xs){return xs[Math.floor(Math.random()*xs.length)];}
@@ -1496,7 +1496,7 @@ async function openStudentPdf(filename,updateButtons=true,eventType='view'){
   setStatus('Yayımlanmış PDF yetkisi doğrulanıyor: '+item.title);
   try{
    const result=await window.StagepulseEducationApi.request('document_open',{
-    document_id:item.document_id,event_type:eventType,platform:'windows'
+    document_id:item.document_id,event_type:eventType,platform:window.StagepulseEducationApi.platform||'windows'
    });
    if(!result.url)throw new Error('Sunucu imzalı PDF bağlantısı döndürmedi.');
    if(true){
@@ -1917,7 +1917,7 @@ async function refreshTeacherStudents(){if(currentRole!=='owner'||!api())return;
 
 // --- Settings ---
 function initSettings(){$('checkOffline').addEventListener('click',()=>{$('settingsInfo').textContent=`Tarayıcı bağlantı işareti: ${navigator.onLine?'ağ bağlantısı var':'çevrimdışı'}\nYerel araçlar: hazır\nMikrofon: yalnızca RTA başlatılınca istenir\nÖğrenci deposu: ${apiReady?'bağlı':'önizleme modu'}`;});$('exportAllData').addEventListener('click',()=>downloadBlob(new Blob([JSON.stringify({profiles},null,2)],{type:'application/json'}),'Stagepulse_Tum_Ogrenci_Verileri.json'));}
-async function loadAppInfo(){if(!api())return;try{const info=await api().app_info();const platform=info.platform==='android'?'Android':info.runtime==='WebView2'?'Windows masaüstü':'Masaüstü';$('settingsInfo').textContent=[`Sürüm: ${info.version||'Bilinmiyor'}`,`Platform: ${platform}`,`Bağlantı: ${navigator.onLine?'İnternet erişimi var':'Çevrimdışı'}`,'Yerel araçlar: Hazır'].join('\n');if(!currentAccountContext&&info.cached_license?.active){appAuthorized=true;if(activeRoute==='account')refreshAccountUi();}}catch(err){$('settingsInfo').textContent='Uygulama durumu şu anda okunamıyor.';}}
+async function loadAppInfo(){if(!api())return;try{const info=await api().app_info();if(info.platform)window.StagepulseEducationApi.platform=info.platform;const platform=info.platform==='android'?'Android':info.platform==='macos'?'macOS masaüstü':info.runtime==='WebView2'?'Windows masaüstü':'Masaüstü';$('settingsInfo').textContent=[`Sürüm: ${info.version||'Bilinmiyor'}`,`Platform: ${platform}`,`Bağlantı: ${navigator.onLine?'İnternet erişimi var':'Çevrimdışı'}`,'Yerel araçlar: Hazır'].join('\n');if(!currentAccountContext&&info.cached_license?.active){appAuthorized=true;if(activeRoute==='account')refreshAccountUi();}}catch(err){$('settingsInfo').textContent='Uygulama durumu şu anda okunamıyor.';}}
 
 // Keyboard shortcut: Ctrl+K focuses current module (future-proof, no network calls).
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();const route=prompt('Araç adı gir: '+Object.values(routes).join(', '));if(!route)return;const entry=Object.entries(routes).find(([,label])=>label.toLocaleLowerCase('tr').includes(route.toLocaleLowerCase('tr')));if(entry)setPage(entry[0]);}});

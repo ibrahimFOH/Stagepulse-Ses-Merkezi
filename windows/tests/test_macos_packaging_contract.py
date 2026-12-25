@@ -1,0 +1,110 @@
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS runtime integration test")
+def test_macos_platform_uses_cocoa_runtime_and_user_application_support():
+    import Merkez
+
+    assert Merkez.APP_PLATFORM == "macos"
+    assert Merkez.APP_RUNTIME == "WKWebView"
+    assert Merkez.UPDATE_MANIFEST_URL.endswith("platform=macos&channel=stable")
+    assert Merkez.DATA_ROOT == Path.home() / "Library" / "Application Support" / "Stagepulse" / "SesMerkezi"
+    source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    assert 'webview.start(gui="cocoa"' in source
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Keychain integration test")
+def test_macos_secure_store_uses_keychain_not_a_plaintext_dev_key(tmp_path, monkeypatch):
+    import core.secure_store as store
+
+    records = {}
+
+    class FakeKeyring:
+        @staticmethod
+        def get_password(service, account):
+            return records.get((service, account))
+
+        @staticmethod
+        def set_password(service, account, value):
+            records[(service, account)] = value
+
+    monkeypatch.setitem(sys.modules, "keyring", FakeKeyring)
+    path = tmp_path / "profile.dat"
+    encrypted = store.encrypt_bytes(b'{"ok":true}', path)
+    assert encrypted.startswith(store.MAGIC_DEV)
+    assert store.decrypt_bytes(encrypted, path) == b'{"ok":true}'
+    assert records
+    assert not path.with_suffix(path.suffix + ".devkey").exists()
+
+
+def test_macos_build_defines_intel_and_apple_silicon_targets():
+    builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+    postinstall = (ROOT / "macos" / "scripts" / "postinstall").read_text(encoding="utf-8")
+    assert 'ROOT="$(cd "$(dirname "$0")/.." && pwd)"' in packager
+    assert '$ROOT/build/x86_64/Stagepulse-Ses-Merkezi-macOS-x86_64.zip' in packager
+    assert '$ROOT/macos/scripts' in packager
+    requirements = (ROOT / "requirements-macos.txt").read_text(encoding="utf-8")
+
+    assert 'x86_64|arm64' in builder
+    assert '--target-arch "$TARGET_ARCH"' in builder
+    assert "--collect-all _sounddevice_data" in builder
+    assert "libportaudio.dylib" in builder
+    assert "lipo -archs" in builder
+    assert "MacPayload/x86_64" in packager
+    assert "MacPayload/arm64" in packager
+    assert "hw.optional.arm64" in postinstall
+    assert 'TARGET_VOLUME="${3:-/}"' in postinstall
+    assert 'info["LSMinimumSystemVersion"] = "15.0"' in builder
+    assert "Stagepulse Ses Merkezi.app" in postinstall
+    assert "keyring" in requirements
+    assert not any(line.strip().startswith(("pythonnet", "clr_loader")) for line in requirements.splitlines())
+
+
+def test_apple_iconset_uses_canonical_base_and_retina_files():
+    builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
+    for name in (
+        "icon_16x16.png", "icon_16x16@2x.png",
+        "icon_32x32.png", "icon_32x32@2x.png",
+        "icon_128x128.png", "icon_128x128@2x.png",
+        "icon_256x256.png", "icon_256x256@2x.png",
+        "icon_512x512.png", "icon_512x512@2x.png",
+    ):
+        assert name in builder
+
+
+def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
+    desktop_edge = (ROOT / "supabase" / "functions" / "ses-merkezi-desktop" / "index.ts").read_text(encoding="utf-8")
+    license_core = (ROOT / "supabase" / "functions" / "license-core" / "index.ts").read_text(encoding="utf-8")
+    updates = (ROOT / "supabase" / "functions" / "ses-merkezi-updates" / "index.ts").read_text(encoding="utf-8")
+    migration = (ROOT.parent / "supabase" / "migrations" / "20261225121500_sesm_macos_platform_support.sql").read_text(encoding="utf-8")
+
+    assert '["windows", "macos"].includes(expectedPlatform)' in desktop_edge
+    assert '["windows", "macos", "android", "web", "unknown"]' in desktop_edge
+    assert '["windows", "macos", "android"].includes(String(body.platform))' in desktop_edge
+    assert 'platform: expectedPlatform' in desktop_edge
+    education_edge = (ROOT.parent / "supabase" / "functions" / "sesm-education-admin" / "index.ts").read_text(encoding="utf-8")
+    app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    assert '["windows","macos","android","web"]' in education_edge
+    assert '"platform": APP_PLATFORM' in app_source
+    assert "platform:window.StagepulseEducationApi.platform||'windows'" in ui_source
+    assert "macOS masaüstü" in ui_source
+    assert 'app.app_id === "ses-merkezi" && platform === "macos"' in license_core
+    assert 'type Platform = "windows" | "macos" | "android"' in updates
+    assert 'const macosName = `Stagepulse-Ses-Merkezi-macOS-${parsed.version}.pkg`' in updates
+    assert 'Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı.' in updates
+    assert "check (platform in ('web','windows','macos','android','legacy'))" in migration
+    assert "p_device_hash !~ '^[0-9a-f]{64}    assert "check (platform in ('windows','macos','android','unknown'))" in migration
+    assert "sesm_document_events_platform_check" in migration
+    assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
+" in migration
+    assert "active_here" in migration
+    assert "check (platform in ('windows','macos','android','unknown'))" in migration
+    assert "sesm_document_events_platform_check" in migration
+    assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration

@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const MANIFEST_URL = "https://raw.githubusercontent.com/ibrahimFOH/Stagepulse-Releases/main/latest.json";
 
-type Platform = "windows" | "android";
+type Platform = "windows" | "macos" | "android";
 type Channel = "stable";
 
 function reply(body: unknown, status = 200) {
@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
   const platformValue = params.get("platform") ?? "windows";
   const channelValue = params.get("channel") ?? "stable";
 
-  if (platformValue !== "windows" && platformValue !== "android") {
+  if (platformValue !== "windows" && platformValue !== "macos" && platformValue !== "android") {
     return reply({ ok: false, error: "Platform değeri geçersiz." }, 400);
   }
   if (channelValue !== "stable") {
@@ -115,13 +115,17 @@ Deno.serve(async (req: Request) => {
 
     const windows = manifest.windows as Record<string, unknown> | undefined;
     const android = manifest.android as Record<string, unknown> | undefined;
+    const macos = manifest.macos as Record<string, unknown> | undefined;
     const windowsName = `Stagepulse-Ses-Merkezi-Windows-${parsed.version}.exe`;
     const androidName = `Stagepulse-Ses-Merkezi-Android-${parsed.version}.apk`;
+    const macosName = `Stagepulse-Ses-Merkezi-macOS-${parsed.version}.pkg`;
 
     const windowsUrl = validDownloadUrl(windows?.url, parsed.version, windowsName);
     const windowsHash = validSha256(windows?.sha256);
     const androidUrl = validDownloadUrl(android?.url, parsed.version, androidName);
     const androidHash = validSha256(android?.sha256);
+    const macosUrl = validDownloadUrl(macos?.url, parsed.version, macosName);
+    const macosHash = validSha256(macos?.sha256);
 
     if (!windowsUrl || !windowsHash || windows?.filename !== windowsName ||
         !androidUrl || !androidHash || android?.filename !== androidName ||
@@ -146,6 +150,18 @@ Deno.serve(async (req: Request) => {
 
     if (platform === "android") {
       return reply({ ...common, apkUrl: androidUrl, apkSha256: androidHash });
+    }
+
+    if (platform === "macos") {
+      if (!macosUrl || !macosHash || macos?.filename !== macosName) {
+        return reply({
+          ok: true,
+          published: false,
+          channel,
+          message: "Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı.",
+        });
+      }
+      return reply({ ...common, url: macosUrl, sha256: macosHash, filename: macosName });
     }
 
     return reply({

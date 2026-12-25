@@ -391,6 +391,7 @@ def test_android_ai_bridge_only_supports_groq_and_does_not_persist_keys():
     assert "finally{$('aiKey').value='';" in android_js
 
 
+@pytest.mark.skipif(Merkez.APP_PLATFORM != "windows", reason="Windows platform-specific behavior")
 def test_windows_edge_requests_use_shared_license_product_identity(monkeypatch):
     import io
 
@@ -421,7 +422,7 @@ def test_windows_edge_requests_use_shared_license_product_identity(monkeypatch):
     assert result["ok"] is True
     assert captured["url"].endswith("/functions/v1/ses-merkezi-desktop")
     assert captured["body"]["app_id"] == "ses-merkezi"
-    assert captured["body"]["platform"] == "windows"
+    assert captured["body"]["platform"] == Merkez.APP_PLATFORM
     assert captured["body"]["device_hash"] == "a" * 64
     assert captured["headers"]["Authorization"] == "Bearer test-user-jwt"
 
@@ -535,6 +536,7 @@ def test_android_release_ci_uses_persistent_keystore_and_stable_channel():
 
 
 
+@pytest.mark.skipif(Merkez.APP_PLATFORM != "windows", reason="Windows platform-specific behavior")
 def test_windows_updater_accepts_only_canonical_stable_release(monkeypatch):
     import io
 
@@ -573,6 +575,7 @@ def test_windows_updater_accepts_only_canonical_stable_release(monkeypatch):
     assert result["url"] == manifest["url"]
 
 
+@pytest.mark.skipif(Merkez.APP_PLATFORM != "windows", reason="Windows platform-specific behavior")
 def test_windows_updater_retries_transient_manifest_failures(monkeypatch):
     from urllib.error import URLError
 
@@ -617,6 +620,7 @@ def test_windows_updater_retries_transient_manifest_failures(monkeypatch):
     {"sha256": "not-a-sha256"},
     {"version": "3.9.1-preview"},
 ])
+@pytest.mark.skipif(Merkez.APP_PLATFORM != "windows", reason="Windows platform-specific behavior")
 def test_windows_updater_rejects_untrusted_or_non_stable_manifest(monkeypatch, change):
     version = "3.9.1"
     filename = f"Stagepulse-Ses-Merkezi-Windows-{version}.exe"
@@ -898,7 +902,7 @@ def test_education_request_uses_authenticated_bearer_and_student_allowlist(monke
     assert captured["url"].endswith("/functions/v1/sesm-education-admin")
     assert captured["authorization"] == "Bearer test-access-token"
     assert captured["body"]["action"] == "published_exams"
-    assert captured["body"]["platform"] == "windows"
+    assert captured["body"]["platform"] == Merkez.APP_PLATFORM
 
 
 def test_video_lfs_url_rejects_invalid_object_ids_before_network(monkeypatch):

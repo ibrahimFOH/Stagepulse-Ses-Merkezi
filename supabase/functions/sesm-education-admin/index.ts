@@ -336,7 +336,7 @@ Deno.serve(async(req:Request)=>{
       if(r.error)throw r.error;return send(req,{ok:true,documents:r.data??[]});
     }
     if(action==="document_open"){
-      await student(user.id);const id=text(b.document_id,80),event=b.event_type==="download"?"download":"view",platform=["windows","android","web"].includes(String(b.platform))?String(b.platform):"unknown";
+      await student(user.id);const id=text(b.document_id,80),event=b.event_type==="download"?"download":"view",platform=["windows","macos","android","web"].includes(String(b.platform))?String(b.platform):"unknown";
       const doc=await supabase.from("sesm_education_documents").select("id,storage_path").eq("id",id).eq("is_published",true).maybeSingle();
       if(doc.error||!doc.data)return bad(req,"DOCUMENT_NOT_AVAILABLE",404);
       const log=await supabase.from("sesm_document_events").insert({document_id:id,user_id:user.id,event_type:event,platform});if(log.error)throw new Error("DOCUMENT_EVENT_FAILED");

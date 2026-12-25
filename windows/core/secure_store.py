@@ -1,7 +1,7 @@
-"""Windows DPAPI ile kullanıcı hesabına bağlı şifreli yerel JSON deposu.
+"""Platforma özgü anahtar korumasıyla şifreli yerel JSON deposu.
 
-Windows'ta şifreleme anahtarı EXE'ye gömülmez; DPAPI current-user alanını kullanır.
-Windows dışı geliştirme/test ortamlarında AES-GCM kullanılır.
+Windows'ta DPAPI current-user alanı, macOS'ta Keychain, test/geliştirme
+ortamlarında ise 0600 izinli yerel AES-GCM anahtar dosyası kullanılır.
 """
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ import base64
 import json
 import os
 import secrets
+import sys
+import hashlib
 import time
 from pathlib import Path
 from typing import Any
@@ -89,12 +91,37 @@ def _dev_key(path: Path) -> bytes:
     return key
 
 
+def _keychain_key(path: Path) -> bytes:
+    """Load or create a per-installation data key in the signed-in macOS user's Keychain."""
+    try:
+        import keyring
+        account = hashlib.sha256(str(path.expanduser().resolve()).encode("utf-8")).hexdigest()
+        service = "com.stagepulse.sesmerkezi"
+        stored = keyring.get_password(service, account)
+        if stored is None:
+            candidate = base64.urlsafe_b64encode(secrets.token_bytes(32)).decode("ascii")
+            keyring.set_password(service, account, candidate)
+            stored = keyring.get_password(service, account)
+        if not isinstance(stored, str):
+            raise RuntimeError("macOS Keychain anahtarı kaydedilemedi.")
+        key = base64.b64decode(stored.encode("ascii"), altchars=b"-_", validate=True)
+        if len(key) != 32:
+            raise RuntimeError("macOS Keychain içindeki Stagepulse anahtarı geçersiz.")
+        return key
+    except Exception as exc:
+        raise RuntimeError("Stagepulse güvenli anahtarı macOS Keychain üzerinden okunamadı. Keychain erişimini kontrol et.") from exc
+
+
+def _storage_key(path: Path) -> bytes:
+    return _keychain_key(path) if sys.platform == "darwin" else _dev_key(path)
+
+
 def encrypt_bytes(data: bytes, path: Path) -> bytes:
     if os.name == "nt":
         return MAGIC_DPAPI + _dpapi(data, True)
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     nonce = secrets.token_bytes(12)
-    return MAGIC_DEV + nonce + AESGCM(_dev_key(path)).encrypt(nonce, data, AAD)
+    return MAGIC_DEV + nonce + AESGCM(_storage_key(path)).encrypt(nonce, data, AAD)
 
 
 def decrypt_bytes(data: bytes, path: Path) -> bytes:
@@ -109,7 +136,7 @@ def decrypt_bytes(data: bytes, path: Path) -> bytes:
         payload = data[len(MAGIC_DEV):]
         if len(payload) < 13:
             raise ValueError("Şifreli veri bozuk.")
-        return AESGCM(_dev_key(path)).decrypt(payload[:12], payload[12:], AAD)
+        return AESGCM(_storage_key(path)).decrypt(payload[:12], payload[12:], AAD)
     raise ValueError("Profil şifreli formatta değil veya bozuk.")
 
 

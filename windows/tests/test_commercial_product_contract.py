@@ -225,7 +225,8 @@ def test_ses_merkezi_requires_paid_license_or_authenticated_trial():
     assert 'trial.active===true' in windows_ui and 'trial.active===true' in android_ui
     assert 'from core.secure_store import verify_offline_lease' in desktop
     assert 'expected_app_id="ses-merkezi"' in desktop
-    assert 'expected_platform="windows"' in desktop
+    assert 'APP_PLATFORM = "windows" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "windows")' in desktop
+    assert desktop.count("expected_platform=APP_PLATFORM") >= 2
     assert 'offline_lease_public_key' in desktop
     assert 'public_key_pem=public_key' in desktop
     assert 'verifyMobileOfflineLease(' in android_native
