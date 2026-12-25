@@ -46,6 +46,9 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
     builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
     packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
     postinstall = (ROOT / "macos" / "scripts" / "postinstall").read_text(encoding="utf-8")
+    assert 'ROOT="$(cd "$(dirname "$0")/.." && pwd)"' in packager
+    assert '$ROOT/build/x86_64/Stagepulse-Ses-Merkezi-macOS-x86_64.zip' in packager
+    assert '$ROOT/macos/scripts' in packager
     requirements = (ROOT / "requirements-macos.txt").read_text(encoding="utf-8")
 
     assert 'x86_64|arm64' in builder
