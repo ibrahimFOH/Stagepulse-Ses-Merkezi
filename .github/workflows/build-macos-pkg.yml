@@ -47,7 +47,7 @@ jobs:
           python -m pip install -r windows/requirements-macos.txt
       - name: Python compile check
         run: python -m compileall -q windows
-      - name: Run source regression tests
+      - name: Run shared regression tests
         run: python -m pytest windows/tests -q
       - name: Build signed app bundle for target architecture
         run: bash windows/macos/build_app.sh "${{ matrix.arch }}"
