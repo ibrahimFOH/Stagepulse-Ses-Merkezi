@@ -84,10 +84,18 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert '["windows", "macos", "android", "web", "unknown"]' in desktop_edge
     assert '["windows", "macos", "android"].includes(String(body.platform))' in desktop_edge
     assert 'platform: expectedPlatform' in desktop_edge
+    education_edge = (ROOT.parent / "supabase" / "functions" / "sesm-education-admin" / "index.ts").read_text(encoding="utf-8")
+    app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    assert '["windows","macos","android","web"]' in education_edge
+    assert '"platform": APP_PLATFORM' in app_source
+    assert "platform:window.StagepulseEducationApi.platform||'windows'" in ui_source
+    assert "macOS masaüstü" in ui_source
     assert 'app.app_id === "ses-merkezi" && platform === "macos"' in license_core
     assert 'type Platform = "windows" | "macos" | "android"' in updates
     assert 'const macosName = `Stagepulse-Ses-Merkezi-macOS-${parsed.version}.pkg`' in updates
     assert 'Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı.' in updates
     assert "check (platform in ('web','windows','macos','android','legacy'))" in migration
     assert "check (platform in ('windows','macos','android','unknown'))" in migration
+    assert "sesm_document_events_platform_check" in migration
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
