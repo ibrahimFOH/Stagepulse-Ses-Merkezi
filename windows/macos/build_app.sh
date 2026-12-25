@@ -88,8 +88,14 @@ python -m PyInstaller \
   --collect-all objc \
   --collect-all AppKit \
   --collect-all Foundation \
+  --collect-all Quartz \
+  --collect-all WebKit \
+  --collect-all Security \
   --hidden-import webview.platforms.cocoa \
   --hidden-import Quartz \
+  --hidden-import WebKit \
+  --hidden-import Security \
+  --hidden-import keyring.backends.macOS \
   "${DATA_ARGS[@]}" \
   "$ROOT/Merkez.py"
 
@@ -101,7 +107,7 @@ test -f "$EXECUTABLE" || { echo "Uygulama çalıştırılabilir dosyası bulunam
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Stagepulse Ses Merkezi" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Stagepulse Ses Merkezi" "$PLIST"
-/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 12.0" "$PLIST"
+/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 15.0" "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Stagepulse, RTA ve SPL ölçümü için seçtiğin ses giriş aygıtına erişir." "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$PLIST"
 
