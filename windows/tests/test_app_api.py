@@ -902,7 +902,7 @@ def test_education_request_uses_authenticated_bearer_and_student_allowlist(monke
     assert captured["url"].endswith("/functions/v1/sesm-education-admin")
     assert captured["authorization"] == "Bearer test-access-token"
     assert captured["body"]["action"] == "published_exams"
-    assert captured["body"]["platform"] == "windows"
+    assert captured["body"]["platform"] == Merkez.APP_PLATFORM
 
 
 def test_video_lfs_url_rejects_invalid_object_ids_before_network(monkeypatch):
