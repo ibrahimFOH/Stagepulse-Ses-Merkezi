@@ -54,10 +54,10 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
     assert "MacPayload/x86_64" in packager
     assert "MacPayload/arm64" in packager
     assert "hw.optional.arm64" in postinstall
+    assert "LSMinimumSystemVersion string 15.0" in builder
     assert "Stagepulse Ses Merkezi.app" in postinstall
     assert "keyring" in requirements
-    assert "pythonnet" not in requirements
-    assert "clr_loader" not in requirements
+    assert not any(line.strip().startswith(("pythonnet", "clr_loader")) for line in requirements.splitlines())
 
 
 def test_apple_iconset_uses_canonical_base_and_retina_files():
