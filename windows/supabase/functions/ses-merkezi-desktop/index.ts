@@ -88,7 +88,8 @@ async function trialContext(userId: string, deviceHash: string, platform: unknow
   if (licensed.active) return { active: false, reason: "paid_license_active", remaining_seconds: 0 };
   if (!["ses-merkezi", "ses-merkezi-android"].includes(requestedAppId)) return { active: false, reason: "trial_start_failed", remaining_seconds: 0 };
   if (!/^[0-9a-f]{64}$/.test(deviceHash)) return { active: false, reason: "device_id_invalid", remaining_seconds: 0 };
-  const expectedPlatform = requestedAppId === "ses-merkezi-android" ? "android" : "windows";
+  const expectedPlatform = requestedAppId === "ses-merkezi-android" ? "android" : String(platform ?? "");
+  if (requestedAppId === "ses-merkezi" && !["windows", "macos"].includes(expectedPlatform)) return { active: false, reason: "device_id_invalid", remaining_seconds: 0 };
   if (platform !== expectedPlatform) return { active: false, reason: "device_id_invalid", remaining_seconds: 0 };
 
   const { data: activeDevices, error: devicesError } = await admin.from("license_core_devices")
@@ -147,7 +148,8 @@ async function ensureLinkedStudentDeviceActivation(
 ) {
   if (user?.id == null || !/^[0-9a-f]{64}$/.test(deviceHash)) return;
   if (!["ses-merkezi", "ses-merkezi-android"].includes(appId)) return;
-  const expectedPlatform = appId === "ses-merkezi-android" ? "android" : "windows";
+  const expectedPlatform = appId === "ses-merkezi-android" ? "android" : String(platform ?? "");
+  if (appId === "ses-merkezi" && !["windows", "macos"].includes(expectedPlatform)) return;
   if (platform !== expectedPlatform) return;
 
   // A previously linked student may have a valid paid enrollment but no device
@@ -276,7 +278,8 @@ async function createOfflineLease(
 ) {
   if (!/^[0-9a-f]{64}$/.test(deviceHash)) return null;
   if (!["ses-merkezi", "ses-merkezi-android"].includes(appId)) return null;
-  const expectedPlatform = appId === "ses-merkezi-android" ? "android" : "windows";
+  const expectedPlatform = appId === "ses-merkezi-android" ? "android" : String(platform ?? "");
+  if (appId === "ses-merkezi" && !["windows", "macos"].includes(expectedPlatform)) return null;
   if (platform !== expectedPlatform) return null;
   const isPaid = entitlement.paid === true;
   const isTrial = !isPaid && entitlement.trial?.active === true;
@@ -518,7 +521,7 @@ Deno.serve(async (req: Request) => {
       const eventType = String(body.event_type ?? "");
       const platform = String(body.platform ?? "unknown");
       if (eventType !== "logout") return fail("SESSION_EVENT_INVALID", 400);
-      if (!["windows", "android", "web", "unknown"].includes(platform)) return fail("SESSION_PLATFORM_INVALID", 400);
+      if (!["windows", "macos", "android", "web", "unknown"].includes(platform)) return fail("SESSION_PLATFORM_INVALID", 400);
       const { data: lastEvent, error: lastEventError } = await admin.from("sesm_session_events")
         .select("id,event_type,created_at").eq("user_id", user.id).eq("app_id", "ses-merkezi").eq("platform", platform)
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -619,7 +622,7 @@ Deno.serve(async (req: Request) => {
       if (!recentSession || recentSession.event_type === "logout" || Date.now() - Date.parse(recentSession.created_at) > 15 * 60 * 1000) {
         const { error: sessionEventError } = await admin.from("sesm_session_events").insert({
           user_id: user.id, event_type: "session_verified", app_id: "ses-merkezi",
-          platform: ["windows", "android"].includes(String(body.platform)) ? body.platform : "unknown",
+          platform: ["windows", "macos", "android"].includes(String(body.platform)) ? body.platform : "unknown",
           device_hash: /^[0-9a-f]{64}$/.test(deviceHash) ? deviceHash : null,
           user_agent: String(req.headers.get("user-agent") ?? "").slice(0, 300) || null,
         });
@@ -741,7 +744,7 @@ Deno.serve(async (req: Request) => {
         const old = devices.get(hash);
         devices.set(hash, {
           id: old?.id ?? null, device_hint: hash.slice(0, 8).toUpperCase(),
-          platform: row.app_id === "ses-merkezi-android" ? "android" : row.app_id === "ses-merkezi" ? "windows" : "unknown",
+          platform: row.platform ?? (row.app_id === "ses-merkezi-android" ? "android" : row.app_id === "ses-merkezi" ? "windows" : "unknown"),
           activated_at: old?.activated_at ?? row.last_seen_at,
           last_seen_at: row.last_seen_at ?? old?.last_seen_at ?? null,
           is_active: !!row.is_active || !!old?.is_active,
@@ -901,7 +904,9 @@ Deno.serve(async (req: Request) => {
       const key = normalizeKey(body.key);
       const deviceHash = String(body.device_hash ?? "");
       const appId = body.app_id === "ses-merkezi-android" ? "ses-merkezi-android" : "ses-merkezi";
-      const platform = appId === "ses-merkezi-android" ? "android" : "windows";
+      const requestedPlatform = String(body.platform ?? "");
+      const platform = appId === "ses-merkezi-android" ? "android" : requestedPlatform;
+      if (appId === "ses-merkezi" && !["windows", "macos"].includes(platform)) return fail("LICENSE_PLATFORM_INVALID", 400);
       if (key.length < 30 || key.length > 64 || !/^[A-Z0-9]+$/.test(key)) return fail("LICENSE_FORMAT_INVALID", 400);
       if (!/^[0-9a-f]{64}$/.test(deviceHash)) return fail("DEVICE_ID_INVALID", 400);
       const activationResponse = await fetch(`${supabaseUrl}/functions/v1/license-core`, {
