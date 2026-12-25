@@ -115,7 +115,7 @@ def test_admin_teacher_progress_catalog_matches_all_student_and_server_modules()
     def admin_modules(source):
         start = source.index("const MODULES=")
         end = source.index("];", start) + 2
-        return re.findall(r"\\['([a-z0-9_]+)','([^']+)'\\]", source[start:end])
+        return re.findall(r"\['([a-z0-9_]+)','([^']+)'\]", source[start:end])
 
     assert len(expected) == 58
     assert desktop_admin == android_admin
