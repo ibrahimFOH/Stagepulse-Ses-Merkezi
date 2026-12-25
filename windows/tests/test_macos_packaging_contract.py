@@ -50,6 +50,8 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
 
     assert 'x86_64|arm64' in builder
     assert '--target-arch "$TARGET_ARCH"' in builder
+    assert "--collect-all _sounddevice_data" in builder
+    assert "libportaudio.dylib" in builder
     assert "lipo -archs" in builder
     assert "MacPayload/x86_64" in packager
     assert "MacPayload/arm64" in packager
