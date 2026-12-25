@@ -7,12 +7,20 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 import pytest
 
+from core import secure_store as secure_store_module
 from core.secure_store import (
     MAGIC_DEV, MAGIC_DPAPI, decrypt_bytes, encrypt_bytes, read_json, verify_offline_lease, write_json,
 )
 
 
-def test_local_json_store_encrypts_and_roundtrips(tmp_path):
+@pytest.fixture
+def isolated_storage_key(monkeypatch):
+    # Existing storage-format tests must not touch a developer's real macOS Keychain.
+    # The dedicated macOS integration test below covers the Keychain adapter separately.
+    monkeypatch.setattr(secure_store_module, "_storage_key", secure_store_module._dev_key)
+
+
+def test_local_json_store_encrypts_and_roundtrips(tmp_path, isolated_storage_key):
     path = tmp_path / "profile.dat"
     payload = {"student": "Ada", "note": "Türkçe ses mühendisliği"}
     write_json(path, payload)
@@ -22,7 +30,7 @@ def test_local_json_store_encrypts_and_roundtrips(tmp_path):
     assert read_json(path, {}) == payload
 
 
-def test_ciphertext_tamper_is_not_returned_as_plaintext(tmp_path):
+def test_ciphertext_tamper_is_not_returned_as_plaintext(tmp_path, isolated_storage_key):
     path = tmp_path / "profile.dat"
     write_json(path, {"ok": True})
     encrypted = bytearray(path.read_bytes())
@@ -35,12 +43,12 @@ def test_ciphertext_tamper_is_not_returned_as_plaintext(tmp_path):
     assert backups[0].read_bytes() == bytes(encrypted)
 
 
-def test_unrecognized_plaintext_is_rejected(tmp_path):
+def test_unrecognized_plaintext_is_rejected(tmp_path, isolated_storage_key):
     with pytest.raises(ValueError, match="şifreli formatta"):
         decrypt_bytes(b'{"password":"plain"}', tmp_path / "p.dat")
 
 
-def test_temp_file_is_not_left_after_write(tmp_path):
+def test_temp_file_is_not_left_after_write(tmp_path, isolated_storage_key):
     path = tmp_path / "profile.dat"
     write_json(path, {"v": 1})
     assert sorted(p.name for p in tmp_path.iterdir() if p != path and not p.name.endswith(".devkey")) == []
