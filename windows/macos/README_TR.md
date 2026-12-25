@@ -6,12 +6,12 @@ Tek `.pkg` dosyası hem Intel x86_64 hem Apple Silicon arm64 Mac'leri destekler.
 
 - Intel: x86_64
 - Apple Silicon: arm64
-- Asgari hedef: macOS 12 Monterey
+- Asgari hedef: macOS 15 Sequoia
 - Kullanıcı verileri: `~/Library/Application Support/Stagepulse/SesMerkezi`
 - Şifreli yerel anahtarlar: macOS Keychain
 - RTA mikrofon erişimi: macOS izin penceresi üzerinden kullanıcı onayı
 
-Bu, her tarihî Mac modelini desteklediğimiz anlamına gelmez. Donanımın macOS 12 veya daha yenisini çalıştırabilmesi gerekir. Apple'ın macOS desteği dışında kalan veya 32-bit uygulamalara bağlı eski sistemler desteklenmez.
+Bu, her tarihî Mac modelini desteklediğimiz anlamına gelmez. Donanımın macOS 15 veya daha yenisini çalıştırabilmesi gerekir. Intel Mac desteği, macOS 15'i resmen destekleyen Intel modelleriyle sınırlıdır; yalnızca işlemcinin i7 olması yeterli değildir. Apple'ın macOS desteği dışında kalan veya 32-bit uygulamalara bağlı eski sistemler desteklenmez.
 
 ## CI ile derleme
 
@@ -39,4 +39,4 @@ Windows DPAPI ile şifrelenmiş eski profil dosyaları başka bir platformda aç
 
 ## Test sınırları
 
-CI kaynak testlerini, mimari hedefini, uygulama paketini, imzalı bundle yapısını ve PKG payload içeriğini doğrular. Gerçek ses kartlarıyla CoreAudio RTA/TF ölçümü, mikrofon izin diyaloğu, macOS 12 üzerindeki eski Intel donanım ve notarization son kullanıcı testleri gerçek Mac cihazlarında ayrıca doğrulanmalıdır.
+CI kaynak testlerini, mimari hedefini, uygulama paketini, imzalı bundle yapısını ve PKG payload içeriğini doğrular. Gerçek ses kartlarıyla CoreAudio RTA/TF ölçümü, mikrofon izin diyaloğu, macOS 15 uyumlu gerçek Intel donanım ve notarization son kullanıcı testleri gerçek Mac cihazlarında ayrıca doğrulanmalıdır.
