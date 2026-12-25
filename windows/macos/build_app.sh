@@ -32,15 +32,17 @@ mkdir -p "$ICONSET" "$ROOT/build" "$ROOT/dist"
 ICON_SOURCE="$ROOT/ui/assets/stagepulse-icon-256.png"
 test -f "$ICON_SOURCE" || { echo "Stagepulse ikon kaynağı eksik: $ICON_SOURCE" >&2; exit 3; }
 
-# Create all standard iconset sizes from the repository's approved 256 px logo.
-for SIZE in 16 32 64 128 256 512 1024; do
-  sips -z "$SIZE" "$SIZE" "$ICON_SOURCE" --out "$ICONSET/icon_${SIZE}x${SIZE}.png" >/dev/null
-done
-cp "$ICONSET/icon_32x32.png" "$ICONSET/icon_16x16@2x.png"
-cp "$ICONSET/icon_64x64.png" "$ICONSET/icon_32x32@2x.png"
-cp "$ICONSET/icon_256x256.png" "$ICONSET/icon_128x128@2x.png"
-cp "$ICONSET/icon_512x512.png" "$ICONSET/icon_256x256@2x.png"
-cp "$ICONSET/icon_1024x1024.png" "$ICONSET/icon_512x512@2x.png"
+# Apple iconset accepts five base sizes and their corresponding @2x variants.
+sips -z 16 16 "$ICON_SOURCE" --out "$ICONSET/icon_16x16.png" >/dev/null
+sips -z 32 32 "$ICON_SOURCE" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
+sips -z 32 32 "$ICON_SOURCE" --out "$ICONSET/icon_32x32.png" >/dev/null
+sips -z 64 64 "$ICON_SOURCE" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
+sips -z 128 128 "$ICON_SOURCE" --out "$ICONSET/icon_128x128.png" >/dev/null
+sips -z 256 256 "$ICON_SOURCE" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
+sips -z 256 256 "$ICON_SOURCE" --out "$ICONSET/icon_256x256.png" >/dev/null
+sips -z 512 512 "$ICON_SOURCE" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
+sips -z 512 512 "$ICON_SOURCE" --out "$ICONSET/icon_512x512.png" >/dev/null
+sips -z 1024 1024 "$ICON_SOURCE" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
 iconutil -c icns "$ICONSET" -o "$ROOT/build/stagepulse.icns"
 
 rm -rf "$ROOT/build/pyinstaller" "$ROOT/dist/Stagepulse Ses Merkezi.app"
