@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+
+TARGET_VOLUME="${3:-/}"
+PAYLOAD_ROOT="$TARGET_VOLUME/Library/Application Support/StagepulseInstaller/MacPayload"
+APP_DEST="$TARGET_VOLUME/Applications/Stagepulse Ses Merkezi.app"
+
+ARM_FLAG="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || printf '0')"
+if [[ "$ARM_FLAG" == "1" ]]; then
+  APP_SOURCE="$PAYLOAD_ROOT/arm64/Stagepulse Ses Merkezi.app"
+  CPU_NAME="Apple Silicon"
+else
+  APP_SOURCE="$PAYLOAD_ROOT/x86_64/Stagepulse Ses Merkezi.app"
+  CPU_NAME="Intel"
+fi
+
+if [[ ! -d "$APP_SOURCE" ]]; then
+  echo "Stagepulse $CPU_NAME uygulama paketi bulunamadı." >&2
+  exit 1
+fi
+
+/bin/mkdir -p "$TARGET_VOLUME/Applications"
+/bin/rm -rf "$APP_DEST"
+/usr/bin/ditto "$APP_SOURCE" "$APP_DEST"
+/usr/sbin/chown -R root:wheel "$APP_DEST"
+/bin/chmod -R a+rX "$APP_DEST"
+/bin/rm -rf "$TARGET_VOLUME/Library/Application Support/StagepulseInstaller"
+
+echo "Stagepulse Ses Merkezi $CPU_NAME sürümü /Applications altına kuruldu."
+exit 0
