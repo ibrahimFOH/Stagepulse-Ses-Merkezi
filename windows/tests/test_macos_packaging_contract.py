@@ -70,3 +70,22 @@ def test_apple_iconset_uses_canonical_base_and_retina_files():
         "icon_512x512.png", "icon_512x512@2x.png",
     ):
         assert name in builder
+
+
+def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
+    desktop_edge = (ROOT / "supabase" / "functions" / "ses-merkezi-desktop" / "index.ts").read_text(encoding="utf-8")
+    license_core = (ROOT / "supabase" / "functions" / "license-core" / "index.ts").read_text(encoding="utf-8")
+    updates = (ROOT / "supabase" / "functions" / "ses-merkezi-updates" / "index.ts").read_text(encoding="utf-8")
+    migration = (ROOT.parent / "supabase" / "migrations" / "20261225121500_sesm_macos_platform_support.sql").read_text(encoding="utf-8")
+
+    assert '["windows", "macos"].includes(expectedPlatform)' in desktop_edge
+    assert '["windows", "macos", "android", "web", "unknown"]' in desktop_edge
+    assert '["windows", "macos", "android"].includes(String(body.platform))' in desktop_edge
+    assert 'platform: expectedPlatform' in desktop_edge
+    assert 'app.app_id === "ses-merkezi" && platform === "macos"' in license_core
+    assert 'type Platform = "windows" | "macos" | "android"' in updates
+    assert 'const macosName = `Stagepulse-Ses-Merkezi-macOS-${parsed.version}.pkg`' in updates
+    assert 'Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı.' in updates
+    assert "check (platform in ('web','windows','macos','android','legacy'))" in migration
+    assert "check (platform in ('windows','macos','android','unknown'))" in migration
+    assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
