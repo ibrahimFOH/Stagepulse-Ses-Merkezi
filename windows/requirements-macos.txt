@@ -1,0 +1,18 @@
+# macOS-only runtime and build dependencies for Intel and Apple Silicon.
+# pythonnet/clr_loader are intentionally omitted: the desktop application does not
+# import them, and the Windows installer does not define the macOS runtime.
+pywebview>=5.4,<6
+PyInstaller>=6.11,<7
+numpy>=2.1,<2.4
+scipy>=1.14,<1.17
+soundfile>=0.13,<1
+sounddevice>=0.5.2,<1
+pyloudnorm>=0.1.1,<1
+keyring>=25,<27
+pyobjc-core>=10,<12
+pyobjc-framework-Cocoa>=10,<12
+pytest>=9.2,<10
+beautifulsoup4>=4.12,<5
+PyMuPDF>=1.24,<2
+Pillow>=13,<14
+cryptography>=50.0.2,<51
