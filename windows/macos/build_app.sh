@@ -106,11 +106,22 @@ EXECUTABLE="$APP/Contents/MacOS/Stagepulse Ses Merkezi"
 test -d "$APP" || { echo "PyInstaller .app paketi üretmedi." >&2; exit 5; }
 test -f "$EXECUTABLE" || { echo "Uygulama çalıştırılabilir dosyası bulunamadı." >&2; exit 5; }
 
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Stagepulse Ses Merkezi" "$PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleName Stagepulse Ses Merkezi" "$PLIST"
-/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 15.0" "$PLIST"
-/usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Stagepulse, RTA ve SPL ölçümü için seçtiğin ses giriş aygıtına erişir." "$PLIST"
-/usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "$PLIST"
+python - "$PLIST" <<'PY'
+import plistlib
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+with path.open("rb") as source:
+    info = plistlib.load(source)
+info["CFBundleDisplayName"] = "Stagepulse Ses Merkezi"
+info["CFBundleName"] = "Stagepulse Ses Merkezi"
+info["LSMinimumSystemVersion"] = "15.0"
+info["NSMicrophoneUsageDescription"] = "Stagepulse, RTA ve SPL ölçümü için seçtiğin ses giriş aygıtına erişir."
+info["NSHighResolutionCapable"] = True
+with path.open("wb") as target:
+    plistlib.dump(info, target, fmt=plistlib.FMT_XML, sort_keys=True)
+PY
 
 ACTUAL_ARCHS="$(lipo -archs "$EXECUTABLE")"
 echo "$ACTUAL_ARCHS" | grep -q "$TARGET_ARCH" || {
