@@ -56,7 +56,7 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
     assert "MacPayload/x86_64" in packager
     assert "MacPayload/arm64" in packager
     assert "hw.optional.arm64" in postinstall
-    assert "LSMinimumSystemVersion string 15.0" in builder
+    assert 'info["LSMinimumSystemVersion"] = "15.0"' in builder
     assert "Stagepulse Ses Merkezi.app" in postinstall
     assert "keyring" in requirements
     assert not any(line.strip().startswith(("pythonnet", "clr_loader")) for line in requirements.splitlines())
