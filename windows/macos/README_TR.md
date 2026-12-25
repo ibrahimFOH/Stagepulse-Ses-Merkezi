@@ -17,7 +17,7 @@ Bu, her tarihî Mac modelini desteklediğimiz anlamına gelmez. Donanımın macO
 
 GitHub Actions iş akışı `.github/workflows/build-macos-pkg.yml` dosyasındadır. Intel ve Apple Silicon derlemeleri kendi mimarisindeki macOS runner üzerinde ayrı ayrı oluşturulur. Son iş iki `.app` arşivini tek `.pkg` dosyasında birleştirir.
 
-Yerel derleme için Xcode Command Line Tools, Python 3.12, `windows/requirements-macos.txt` bağımlılıkları ve `windows/macos/build_app.sh` betiği gerekir:
+Yerel derleme için Xcode Command Line Tools, Python 3.12 ve `windows/requirements-macos.txt` bağımlılıkları gerekir:
 
 ```bash
 cd windows
