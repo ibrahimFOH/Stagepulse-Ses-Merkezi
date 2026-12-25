@@ -79,6 +79,9 @@ async function appFor(appId: string) {
   if (error || !data) throw new Error("LICENSE_APP_NOT_FOUND");
   return data;
 }
+function platformMatchesApp(app: any, platform: string): boolean {
+  return app.platform === platform || (app.app_id === "ses-merkezi" && platform === "macos");
+}
 async function findLicense(rawKey: string) {
   const trimHash = await sha256(normalize(rawKey, "trim_upper"));
   const compactHash = await sha256(normalize(rawKey, "alnum_upper"));
@@ -282,7 +285,7 @@ Deno.serve(async (req: Request) => {
       const app = await appFor(appId);
       const platform = clean(body.platform, 20);
       const deviceHash = clean(body.device_hash, 256);
-      if (platform !== app.platform || deviceHash.length < 8) return reply(req, { ok: false, error: "DEVICE_DATA_INVALID" }, 400);
+      if (!platformMatchesApp(app, platform) || deviceHash.length < 8) return reply(req, { ok: false, error: "DEVICE_DATA_INVALID" }, 400);
       const { data: device, error } = await db.from("license_core_devices")
         .select("license_id,last_seen_at").eq("user_id", user.id).eq("app_id", appId)
         .eq("device_hash", deviceHash).eq("is_active", true).order("last_seen_at", { ascending: false }).limit(1).maybeSingle();
@@ -305,7 +308,7 @@ Deno.serve(async (req: Request) => {
       const platform = clean(body.platform, 20);
       const deviceHash = clean(body.device_hash, 256);
       const rawKey = clean(body.license_key, 120);
-      if (platform !== app.platform || deviceHash.length < 8 || !rawKey) return reply(req, { ok: false, error: "ACTIVATION_DATA_INVALID" }, 400);
+      if (!platformMatchesApp(app, platform) || deviceHash.length < 8 || !rawKey) return reply(req, { ok: false, error: "ACTIVATION_DATA_INVALID" }, 400);
       if (await rateLimited("license-core:activate:" + user.id, 20)) return reply(req, { ok: false, error: "RATE_LIMITED" }, 429);
       const lic = await findLicense(rawKey);
       if (!lic || lic.product_code !== app.product_code || lic.status !== "active"
