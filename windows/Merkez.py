@@ -1003,7 +1003,7 @@ class AppApi(AcousticAnalysisApi):
         session = self._session
         if session and session.get("access_token"):
             try:
-                self._edge_call("session_event", {"event_type": "logout", "platform": "windows"})
+                self._edge_call("session_event", {"event_type": "logout", "platform": APP_PLATFORM})
             except Exception:
                 pass
         if session and session.get("access_token"):
@@ -1045,7 +1045,7 @@ class AppApi(AcousticAnalysisApi):
 
     def admin_dashboard(self) -> dict[str, Any]:
         """Return the owner-only central administration dashboard."""
-        return self._edge_call("admin_dashboard", {"platform": "windows"})
+        return self._edge_call("admin_dashboard", {"platform": APP_PLATFORM})
 
     def license_list(self) -> dict[str, Any]:
         """Return license metadata for the server-authorized owner only."""
@@ -1173,7 +1173,7 @@ class AppApi(AcousticAnalysisApi):
             self._persist_auth_session()
             access = str(refreshed["access_token"])
 
-        body = {**fields, "action": action, "platform": "windows"}
+        body = {**fields, "action": action, "platform": APP_PLATFORM}
         request = Request(
             SUPABASE_URL + "/functions/v1/sesm-education-admin",
             data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
