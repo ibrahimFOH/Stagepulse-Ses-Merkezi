@@ -35,7 +35,9 @@ SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
 WEBSITE_URL = "https://stagepulse.com.tr"
 UPDATE_CHANNEL = "stable"
-UPDATE_MANIFEST_URL = f"https://itasctyjzyewcykozuex.supabase.co/functions/v1/ses-merkezi-updates?platform=windows&channel={UPDATE_CHANNEL}"
+APP_PLATFORM = "windows" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "windows")
+APP_RUNTIME = "WebView2" if APP_PLATFORM == "windows" else "WKWebView"
+UPDATE_MANIFEST_URL = f"https://itasctyjzyewcykozuex.supabase.co/functions/v1/ses-merkezi-updates?platform={APP_PLATFORM}&channel={UPDATE_CHANNEL}"
 OFFLINE_TRIAL_LICENSE_GRACE_DAYS = 7
 OFFLINE_PAID_LICENSE_GRACE_DAYS = 14
 OFFLINE_LICENSE_GRACE_DAYS = OFFLINE_TRIAL_LICENSE_GRACE_DAYS
@@ -53,6 +55,8 @@ DOCS_ROOT = RESOURCE_ROOT / "docs"
 
 if os.name == "nt":
     DATA_ROOT = Path(os.environ.get("APPDATA", str(Path.home()))) / "Stagepulse" / "SesMerkezi"
+elif sys.platform == "darwin":
+    DATA_ROOT = Path.home() / "Library" / "Application Support" / "Stagepulse" / "SesMerkezi"
 else:
     DATA_ROOT = Path.home() / ".stagepulse" / "ses-merkezi"
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
@@ -164,7 +168,7 @@ def _installation_device_hash() -> str:
             _secure_write(DEVICE_ID_PATH, {"id": device_id, "created_at": time.time()})
         return hashlib.sha256(device_id.encode("utf-8")).hexdigest()
     except Exception as exc:
-        raise RuntimeError(f"Bu Windows kullanıcısı için güvenli cihaz kimliği oluşturulamadı: {exc}") from exc
+        raise RuntimeError(f"Bu kullanıcı profili için güvenli cihaz kimliği oluşturulamadı: {exc}") from exc
 
 
 def _version_tuple(value: Any) -> tuple[int, ...]:
@@ -347,7 +351,7 @@ class AppApi(AcousticAnalysisApi):
             "mode": "7 günlük hesap denemesi veya FULL PAKET lisansı / çevrimdışı öncelikli",
             "demo_mode": False,
             "license_required_for_local_tools": True,
-            "data_dir": str(DATA_ROOT), "runtime": "WebView2",
+            "data_dir": str(DATA_ROOT), "runtime": APP_RUNTIME,
             "website": WEBSITE_URL, "update_manifest": UPDATE_MANIFEST_URL,
             "offline_license_grace_days": OFFLINE_LICENSE_GRACE_DAYS,
             "offline_paid_license_grace_days": OFFLINE_PAID_LICENSE_GRACE_DAYS,
@@ -373,7 +377,7 @@ class AppApi(AcousticAnalysisApi):
                 expected_user_id=user_id,
                 expected_device_hash=_installation_device_hash(),
                 expected_app_id="ses-merkezi",
-                expected_platform="windows",
+                expected_platform=APP_PLATFORM,
                 public_key_pem=public_key,
                 now_ms=now_ms,
                 last_seen_ms=int(cached.get("last_seen_at_ms") or 0),
@@ -402,7 +406,7 @@ class AppApi(AcousticAnalysisApi):
     def load_profiles(self) -> dict[str, Any]:
         data = _secure_read(PROFILE_PATH, None)
         if data is None and PROFILE_PATH.is_file():
-            raise RuntimeError("Şifreli öğrenci profili okunamıyor. Veri dosyası bozuk veya başka bir Windows kullanıcısına ait; kaydı otomatik sıfırlamadım.")
+            raise RuntimeError("Şifreli öğrenci profili okunamıyor. Veri dosyası bozuk veya başka bir kullanıcı/platform anahtarıyla şifrelenmiş; kaydı otomatik sıfırlamadım.")
         if data is None and LEGACY_PROFILE_PATH.is_file():
             # One-time migration from the older plaintext JSON profile format.
             legacy = _safe_json_file(LEGACY_PROFILE_PATH, {"profiles": {}})
@@ -871,7 +875,7 @@ class AppApi(AcousticAnalysisApi):
         return {"ok": True, "authenticated": True, "context": context}
 
     def _public_edge_call(self, action: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-        body = {"action": action, **(payload or {}), "app_id": "ses-merkezi", "platform": "windows"}
+        body = {"action": action, **(payload or {}), "app_id": "ses-merkezi", "platform": APP_PLATFORM}
         request = Request(
             SUPABASE_URL + "/functions/v1/ses-merkezi-desktop",
             data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
@@ -911,7 +915,7 @@ class AppApi(AcousticAnalysisApi):
             "action": action,
             **(payload or {}),
             "app_id": "ses-merkezi",
-            "platform": "windows",
+            "platform": APP_PLATFORM,
         }
         request = Request(
             SUPABASE_URL + "/functions/v1/ses-merkezi-desktop",
@@ -976,7 +980,7 @@ class AppApi(AcousticAnalysisApi):
                 expected_user_id=user_id,
                 expected_device_hash=_installation_device_hash(),
                 expected_app_id="ses-merkezi",
-                expected_platform="windows",
+                expected_platform=APP_PLATFORM,
                 public_key_pem=public_key,
                 now_ms=now_ms,
             )
@@ -1338,7 +1342,8 @@ class AppApi(AcousticAnalysisApi):
         if (not re.fullmatch(r"\d+\.\d+\.\d+", version) or
                 not re.fullmatch(r"[0-9a-f]{64}", digest)):
             raise RuntimeError("Güncelleme bildiriminin sürüm veya SHA-256 alanı geçersiz.")
-        filename = f"Stagepulse-Ses-Merkezi-Windows-{version}.exe"
+        filename = (f"Stagepulse-Ses-Merkezi-macOS-{version}.pkg" if APP_PLATFORM == "macos"
+                    else f"Stagepulse-Ses-Merkezi-Windows-{version}.exe")
         expected_path = f"/ibrahimFOH/Stagepulse-Releases/releases/download/v{version}/{filename}"
         parsed = urlparse(url)
         if (parsed.scheme != "https" or parsed.hostname != "github.com" or
@@ -1362,7 +1367,8 @@ class AppApi(AcousticAnalysisApi):
         if str(manifest.get("sha256", "")).lower() != checked.get("sha256") or str(manifest.get("url", "")) != checked.get("url"):
             raise ValueError("Güncelleme bilgisi doğrulanan bildirime uymuyor.")
         import secrets
-        installer_path = Path(tempfile.gettempdir()) / f"StagepulseSesMerkeziUpdate_{secrets.token_hex(8)}.exe"
+        installer_suffix = ".pkg" if APP_PLATFORM == "macos" else ".exe"
+        installer_path = Path(tempfile.gettempdir()) / f"StagepulseSesMerkeziUpdate_{secrets.token_hex(8)}{installer_suffix}"
         request = Request(checked["url"], headers={"User-Agent": f"StagepulseSesMerkezi/{APP_VERSION}"})
         partial_path = installer_path.with_suffix(installer_path.suffix + ".part")
         try:
@@ -1396,8 +1402,16 @@ class AppApi(AcousticAnalysisApi):
                     if attempt == 3:
                         raise
                     time.sleep(attempt * 2)
+            if APP_PLATFORM == "macos":
+                try:
+                    subprocess.Popen(["/usr/bin/open", str(installer_path)], close_fds=True)
+                except OSError as exc:
+                    raise RuntimeError("macOS güncelleme paketi Installer uygulamasında açılamadı.") from exc
+                if self.window is not None:
+                    self.window.destroy()
+                return {"ok": True, "message": "Güncelleme paketi macOS Installer uygulamasında açıldı. Kurulumu tamamlamak için yönetici parolanı gir."}
             if os.name != "nt":
-                raise RuntimeError("Güncelleme kurucusu yalnızca Windows'ta çalıştırılabilir.")
+                raise RuntimeError("Güncelleme kurucusu bu işletim sisteminde desteklenmiyor.")
             helper = Path(tempfile.gettempdir()) / f"stagepulse_update_{secrets.token_hex(8)}.ps1"
             log_path = DATA_ROOT / "guncelleme-kurulum.log"
             quote = lambda value: "'" + str(value).replace("'", "''") + "'"
@@ -1659,7 +1673,7 @@ def main() -> int:
             finally:
                 threading.Thread(target=server.shutdown, daemon=True).start()
         window.events.closed += on_window_closed
-        webview.start(gui="edgechromium", debug=False, private_mode=False, storage_path=str(user_data))
+        webview.start(gui="cocoa" if sys.platform == "darwin" else "edgechromium", debug=False, private_mode=False, storage_path=str(user_data))
     except Exception as exc:
         traceback.print_exc()
         show_native_error(APP_NAME, f"Ana uygulama penceresi açılamadı.\n\n{exc}")
