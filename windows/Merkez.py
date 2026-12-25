@@ -351,7 +351,7 @@ class AppApi(AcousticAnalysisApi):
             "mode": "7 günlük hesap denemesi veya FULL PAKET lisansı / çevrimdışı öncelikli",
             "demo_mode": False,
             "license_required_for_local_tools": True,
-            "data_dir": str(DATA_ROOT), "runtime": APP_RUNTIME,
+            "data_dir": str(DATA_ROOT), "runtime": APP_RUNTIME, "platform": APP_PLATFORM,
             "website": WEBSITE_URL, "update_manifest": UPDATE_MANIFEST_URL,
             "offline_license_grace_days": OFFLINE_LICENSE_GRACE_DAYS,
             "offline_paid_license_grace_days": OFFLINE_PAID_LICENSE_GRACE_DAYS,
