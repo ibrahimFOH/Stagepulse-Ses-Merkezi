@@ -1,5 +1,13 @@
 # Stagepulse Ses Merkezi değişiklik geçmişi
 
+## 4.1.9 · CI, macOS paketleme ve sürüm tutarlılığı düzeltmeleri
+
+- macOS paketleme sözleşmesi testindeki bozuk Python satırı ve yanlış Edge Function kaynak yolları düzeltildi; Windows ve macOS test koleksiyonunun başlamasını engelleyen sözdizimi hatası giderildi.
+- macOS Intel (x86_64) ve Apple Silicon (arm64) derlemeleri tek universal PKG yayın akışına bağlandı.
+- Windows, Android ve Usta Öğretmen Yönetim uygulamalarının sürüm bilgileri 4.1.9 ile eşitlendi; Android versionCode değerleri 40109 olarak güncellendi.
+- macOS paketi için imzalama/notarizasyon bulunmadığı açıkça belirtilir; bu sürümde Gatekeeper uyarısı görülebilir.
+- Kaynak CI ve fiziksel cihaz kabul testlerinin sonuçları birbirinden ayrı değerlendirilir.
+
 ## 4.1.6 · Sürüm ve eğitim varlıkları tutarlılık bakımı
 
 - Windows ve Android ana uygulamaları ile bağımsız Usta Öğretmen yönetim uygulamalarının sürüm bilgileri 4.1.6 olarak eşitlendi; Android `versionCode` değeri 40106 olarak güncellendi.
