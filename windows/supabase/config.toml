@@ -1,0 +1,4 @@
+project_id = "itasctyjzyewcykozuex"
+
+[functions.ses-merkezi-updates]
+verify_jwt = false
