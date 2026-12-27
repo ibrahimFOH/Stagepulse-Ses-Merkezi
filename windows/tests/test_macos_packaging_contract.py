@@ -83,7 +83,11 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     license_core = (ROOT / "supabase" / "functions" / "license-core" / "index.ts").read_text(encoding="utf-8")
     updates = (ROOT / "supabase" / "functions" / "ses-merkezi-updates" / "index.ts").read_text(encoding="utf-8")
     migration = (ROOT.parent / "supabase" / "migrations" / "20261225121500_sesm_macos_platform_support.sql").read_text(encoding="utf-8")
+    supabase_config = (ROOT / "supabase" / "config.toml").read_text(encoding="utf-8")
 
+    assert 'project_id = "itasctyjzyewcykozuex"' in supabase_config
+    assert "[functions.ses-merkezi-updates]" in supabase_config
+    assert "verify_jwt = false" in supabase_config
     assert '["windows", "macos"].includes(expectedPlatform)' in desktop_edge
     assert '["windows", "macos", "android", "web", "unknown"]' in desktop_edge
     assert '["windows", "macos", "android"].includes(String(body.platform))' in desktop_edge
