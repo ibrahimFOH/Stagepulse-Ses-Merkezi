@@ -1,7 +1,8 @@
 # Stagepulse Android kaynak ve kabul denetimi
 
-**Kaynak sürümü:** 4.1.6  
-**Sürüm kodu:** 40106  
+**Kaynak sürümü:** 4.1.9  
+**Sürüm kodu:** 40109  
+**Denetim tarihi:** 27 Aralık 2026  
 **Denetim kapsamı:** Android kaynak ağacı ve paketleme sözleşmeleri
 
 ## Mevcut mimari
@@ -26,7 +27,7 @@
 - API anahtarları kalıcı uygulama depolarına yazılmaz.
 - Lisans ve rol kararları istemci arayüzünün görünürlüğüne bırakılmaz; sunucu tarafında doğrulanır.
 
-## Güncel 4.1.6 güvenlik ve test sözleşmeleri
+## Güncel 4.1.9 güvenlik ve test sözleşmeleri
 
 - Ana arayüz 29 ortak ekran içerir; eğitim kataloğu 9 dal ve L0-L5 seviyesinden oluşur. Ön değerlendirme her dalda 5 soru gösterir.
 - Android WebView dosya erişimi ve mixed content kapalıdır; JavaScript köprü callback kimlikleri sınırlandırılır. OSC yalnızca loopback veya özel LAN IPv4 hedefine gönderilebilir.
