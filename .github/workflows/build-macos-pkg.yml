@@ -54,7 +54,7 @@ jobs:
         run: python -m compileall -q windows
       - name: Run shared regression tests
         run: python -m pytest windows/tests -q
-      - name: Build signed app bundle for target architecture
+      - name: Build macOS app bundle for target architecture
         run: bash windows/macos/build_app.sh "${{ matrix.arch }}"
       - name: Archive app bundle
         run: |
