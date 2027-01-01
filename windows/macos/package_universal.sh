@@ -53,7 +53,7 @@ pkgutil --payload-files "$PKG_OUTPUT" | grep -q 'MacPayload/x86_64/Stagepulse Se
 pkgutil --payload-files "$PKG_OUTPUT" | grep -q 'MacPayload/arm64/Stagepulse Ses Merkezi.app' || {
   echo "PKG Apple Silicon uygulamasını içermiyor." >&2; exit 5;
 }
-shasum -a 256 "$PKG_OUTPUT" | tee "$PKG_OUTPUT.sha256"
+(cd "$ROOT/dist" && shasum -a 256 "$(basename "$PKG_OUTPUT")" > "$(basename "$PKG_OUTPUT").sha256")
 
 # The DMG intentionally contains the universal PKG installer, not a misleading
 # "fat" .app. The PKG selects the matching native app bundle during installation.
@@ -106,7 +106,7 @@ test -s "$MOUNT_POINT/README - Kurulum.txt" || {
 hdiutil detach "$MOUNT_POINT" -quiet
 trap - EXIT
 
-shasum -a 256 "$DMG_OUTPUT" | tee "$DMG_OUTPUT.sha256"
+(cd "$ROOT/dist" && shasum -a 256 "$(basename "$DMG_OUTPUT")" > "$(basename "$DMG_OUTPUT").sha256")
 test -s "$DMG_OUTPUT"
 test "$(wc -c < "$DMG_OUTPUT")" -gt 1000000
 
