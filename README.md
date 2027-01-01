@@ -52,7 +52,7 @@ Kaynak sürümü 4.1.9 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağa
 | Bağımsız Android Yönetim | 4.1.9 (40109) | admin-app/android/app/build.gradle |
 | Bağımsız Windows Yönetim | 4.1.9 | admin-app/desktop/main.py |
 
-4.1.9 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK, Windows EXE/MSIX ve Intel + Apple Silicon universal macOS universal PKG ve DMG doğrulama artifact'ları üretir. macOS DMG içindeki PKG, Developer ID ile imzalanmamış ve Apple tarafından notarize edilmemiştir; Gatekeeper uyarısı görülebilir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
+4.1.9 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK, Windows EXE/MSIX ve Intel + Apple Silicon universal macOS PKG/DMG doğrulama artifact'ları üretir. macOS DMG içindeki PKG, Developer ID ile imzalanmamış ve Apple tarafından notarize edilmemiştir; Gatekeeper uyarısı görülebilir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
 
 ## Uygulama ekranları ve araç envanteri (4.1.9)
 
@@ -141,7 +141,7 @@ Windows EXE üretim adımları windows/README_TR.md ve windows/EXE_OLUSTUR.ps1 i
 
 ## CI ve yayın süreci
 
-Android kalite, yönetim APK/EXE, Windows EXE, macOS universal PKG, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.9 / 40109 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
+Android kalite, yönetim APK/EXE, Windows EXE, macOS universal PKG/DMG, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.9 / 40109 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
 
 Kaynak depodaki CI artifact'ları test/inceleme çıktısıdır. Stagepulse-Releases deposuna çapraz depo gönderimi ayrı ve açık manuel allow_release=true onayı gerektirir; kaynak depoya push yapılması tek başına GitHub Release etiketi, indirme manifesti veya Stagepulse web sitesini güncellemez.
 
