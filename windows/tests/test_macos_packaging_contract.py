@@ -113,6 +113,13 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
     assert "active_here" in migration
 
+    bundled_owner_policy = (ROOT / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
+    canonical_owner_policy = (ROOT.parent / "shared" / "contracts" / "owner_policy.ts").read_text(encoding="utf-8")
+    assert bundled_owner_policy == canonical_owner_policy
+    for function_name in ("ses-merkezi-desktop", "license-core", "admin-login"):
+        edge_source = (ROOT / "supabase" / "functions" / function_name / "index.ts").read_text(encoding="utf-8")
+        assert '../_shared/owner_policy.ts' in edge_source
+
     root_config = (ROOT.parent / "supabase" / "config.toml").read_text(encoding="utf-8")
     assert 'project_id = "itasctyjzyewcykozuex"' in root_config
     assert "[functions.sesm-education-admin]" in root_config
