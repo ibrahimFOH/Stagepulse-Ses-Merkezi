@@ -1,11 +1,10 @@
 name: Stagepulse Ses Merkezi ana dal kararlı yayın tetikleyicisi
 
 on:
-  # Android, Windows veya yönetici uygulaması CI workflow'larından biri tamamlandığında tetiklenir.
-  # Yayın işi; Android, Windows ve yönetici uygulaması CI kontrolleri başarılıysa ilerler.
-  # Derleme commit'inin ana dal atası olması ve sonrasında uygulama kaynaklarının değişmemesi doğrulanır.
+  # macOS PKG doğrulaması en uzun ana platform işi olduğundan tek yayın kapısıdır.
+  # Kapı, aynı commit için Android/Windows/yönetim CI sonuçlarını da bekleyip doğrular.
   workflow_run:
-    workflows: ["Android kalite ve testler", "Stagepulse Windows EXE kalite ve derleme", "Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE"]
+    workflows: ["Stagepulse macOS PKG and DMG build and validation"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -15,6 +14,11 @@ on:
         type: boolean
         required: true
         default: false
+      source_ref:
+        description: "Derlenecek Stagepulse-Ses-Merkezi dalı veya commit"
+        type: string
+        required: false
+        default: "main"
 
 permissions:
   contents: read
@@ -27,12 +31,12 @@ concurrency:
 
 jobs:
   trigger-release:
-    # Otomatik yayın yalnızca başarılı Android CI olayı ve tüm zorunlu CI kontrolleriyle ilerler.
+    # Otomatik yayın yalnızca macOS CI başarılıysa ve aynı commit'in diğer zorunlu CI kontrolleri de geçerse ilerler.
     # Manuel çalıştırmada ayrıca allow_release=true onayı gerekir.
     if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.allow_release == true) }}
     name: Kaynak sürümünü doğrula ve yayın deposunu otomatik tetikle
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - name: Ana dal kaynak kodunu al
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,18 +53,49 @@ jobs:
           SOURCE_RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          runs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_RUN_HEAD&per_page=100" --jq '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") | .name' | sort -u)"
+          if [[ "${{ github.event.workflow_run.conclusion }}" != "success" ]]; then
+            echo "::error::macOS PKG CI başarısız; kararlı yayın engellendi."
+            exit 1
+          fi
+
           required=(
             "Android kalite ve testler"
             "Stagepulse Windows EXE kalite ve derleme"
             "Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE"
           )
-          for workflow in "${required[@]}"; do
-            if ! grep -Fqx -- "$workflow" <<< "$runs"; then
-              echo "::error::Zorunlu CI başarılı değil veya bulunamadı: $workflow (commit $SOURCE_RUN_HEAD)"
+          deadline=$((SECONDS + 900))
+          while true; do
+            runs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE_RUN_HEAD&per_page=100")"
+            pending=0
+            for workflow in "${required[@]}"; do
+              run="$(jq -c --arg name "$workflow" --arg sha "$SOURCE_RUN_HEAD" \
+                '[.workflow_runs[] | select(.name == $name and .head_sha == $sha)] | sort_by(.created_at) | last // empty' <<< "$runs")"
+              if [[ -z "$run" ]]; then
+                echo "CI_WAIT $workflow (henüz başlamadı)"
+                pending=1
+                continue
+              fi
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // empty' <<< "$run")"
+              if [[ "$status" == "completed" && "$conclusion" != "success" ]]; then
+                echo "::error::Zorunlu CI başarısız: $workflow conclusion=$conclusion (commit $SOURCE_RUN_HEAD)"
+                exit 1
+              fi
+              if [[ "$status" != "completed" ]]; then
+                echo "CI_WAIT $workflow status=$status"
+                pending=1
+              else
+                echo "CI_OK $workflow"
+              fi
+            done
+            if [[ "$pending" -eq 0 ]]; then
+              break
+            fi
+            if (( SECONDS >= deadline )); then
+              echo "::error::Zorunlu CI sonuçları 15 dakika içinde tamamlanmadı."
               exit 1
             fi
-            echo "CI_OK $workflow"
+            sleep 15
           done
 
       - name: Yayın deposu erişim anahtarını doğrula

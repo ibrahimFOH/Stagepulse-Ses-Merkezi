@@ -1,4 +1,4 @@
-name: Stagepulse macOS PKG build and validation
+name: Stagepulse macOS PKG and DMG build and validation
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
         run: python -m compileall -q windows
       - name: Run shared regression tests
         run: python -m pytest windows/tests -q
-      - name: Build signed app bundle for target architecture
+      - name: Build macOS app bundle for target architecture
         run: bash windows/macos/build_app.sh "${{ matrix.arch }}"
       - name: Archive app bundle
         run: |
@@ -68,7 +68,7 @@ jobs:
           retention-days: 14
 
   build-universal-pkg:
-    name: Assemble single Intel + Apple Silicon PKG
+    name: Assemble universal PKG and DMG for Intel + Apple Silicon
     needs: build-app
     runs-on: macos-15
     timeout-minutes: 30
@@ -99,12 +99,14 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build and inspect one universal installer package
         run: bash windows/macos/package_universal.sh "${{ steps.version.outputs.version }}"
-      - name: Upload universal PKG and checksum
+      - name: Upload universal PKG, DMG and checksums
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Stagepulse-Ses-Merkezi-macOS-Universal-PKG
+          name: Stagepulse-Ses-Merkezi-macOS-Universal-Installers
           path: |
             windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.pkg
             windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.pkg.sha256
+            windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.dmg
+            windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.dmg.sha256
           if-no-files-found: error
           retention-days: 30

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { isOwner } from "../../../shared/contracts/owner_policy.ts";
+import { isOwner } from "../_shared/owner_policy.ts";
 import { validatePdfPath } from "../_shared/pdf_path.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });

@@ -83,11 +83,16 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     license_core = (ROOT / "supabase" / "functions" / "license-core" / "index.ts").read_text(encoding="utf-8")
     updates = (ROOT / "supabase" / "functions" / "ses-merkezi-updates" / "index.ts").read_text(encoding="utf-8")
     migration = (ROOT.parent / "supabase" / "migrations" / "20261225121500_sesm_macos_platform_support.sql").read_text(encoding="utf-8")
+    supabase_config = (ROOT / "supabase" / "config.toml").read_text(encoding="utf-8")
 
+    assert 'project_id = "itasctyjzyewcykozuex"' in supabase_config
+    assert "[functions.ses-merkezi-updates]" in supabase_config
+    assert "verify_jwt = false" in supabase_config
     assert '["windows", "macos"].includes(expectedPlatform)' in desktop_edge
     assert '["windows", "macos", "android", "web", "unknown"]' in desktop_edge
     assert '["windows", "macos", "android"].includes(String(body.platform))' in desktop_edge
-    assert 'platform: expectedPlatform' in desktop_edge
+    assert "platform: expectedPlatform" in desktop_edge
+
     education_edge = (ROOT.parent / "supabase" / "functions" / "sesm-education-admin" / "index.ts").read_text(encoding="utf-8")
     app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
     ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
@@ -95,16 +100,55 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert '"platform": APP_PLATFORM' in app_source
     assert "platform:window.StagepulseEducationApi.platform||'windows'" in ui_source
     assert "macOS masaüstü" in ui_source
+
     assert 'app.app_id === "ses-merkezi" && platform === "macos"' in license_core
     assert 'type Platform = "windows" | "macos" | "android"' in updates
     assert 'const macosName = `Stagepulse-Ses-Merkezi-macOS-${parsed.version}.pkg`' in updates
-    assert 'Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı.' in updates
+    assert "Bu sürüm için henüz doğrulanmış bir macOS kurulum paketi yayımlanmadı." in updates
+
     assert "check (platform in ('web','windows','macos','android','legacy'))" in migration
-    assert "p_device_hash !~ '^[0-9a-f]{64}    assert "check (platform in ('windows','macos','android','unknown'))" in migration
-    assert "sesm_document_events_platform_check" in migration
-    assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
-" in migration
-    assert "active_here" in migration
     assert "check (platform in ('windows','macos','android','unknown'))" in migration
+    assert "p_device_hash !~ '^[0-9a-f]{64}$'" in migration
     assert "sesm_document_events_platform_check" in migration
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
+    assert "active_here" in migration
+    application_review_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190500_sesm_owner_application_actor_binding.sql").read_text(encoding="utf-8")
+    assert "STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED" in application_review_migration
+    assert "Telefon doğrulaması:" in application_review_migration
+    assert "p_application_status in ('pending','rejected') and v_student.license_id is not null" in application_review_migration
+    assert "update public.license_core_devices set is_active=false" not in application_review_migration
+
+    bundled_owner_policy = (ROOT / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
+    canonical_owner_policy = (ROOT.parent / "shared" / "contracts" / "owner_policy.ts").read_text(encoding="utf-8")
+    assert bundled_owner_policy == canonical_owner_policy
+    for function_name in ("ses-merkezi-desktop", "license-core"):
+        edge_source = (ROOT / "supabase" / "functions" / function_name / "index.ts").read_text(encoding="utf-8")
+        assert '../_shared/owner_policy.ts' in edge_source
+
+    root_config = (ROOT.parent / "supabase" / "config.toml").read_text(encoding="utf-8")
+    assert 'project_id = "itasctyjzyewcykozuex"' in root_config
+    assert "[functions.sesm-education-admin]" in root_config
+    education_owner_policy = (ROOT.parent / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
+    assert education_owner_policy == canonical_owner_policy
+    education_edge = (ROOT.parent / "supabase" / "functions" / "sesm-education-admin" / "index.ts").read_text(encoding="utf-8")
+    assert 'from "../_shared/owner_policy.ts"' in education_edge
+    assert "verify_jwt = false" in root_config
+
+    security_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190000_sesm_security_activation_payment_hardening.sql").read_text(encoding="utf-8")
+    assert "drop trigger if exists sesm_sync_email_verification on auth.users" in security_migration
+    assert "drop trigger if exists sesm_auth_student_email_verification_after_update on auth.users" in security_migration
+
+
+def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+
+    assert 'DMG_OUTPUT="$ROOT/dist/Stagepulse-Ses-Merkezi-macOS-$VERSION.dmg"' in packager
+    assert "hdiutil create" in packager
+    assert "hdiutil verify" in packager
+    assert "hdiutil attach" in packager
+    assert "hdiutil detach" in packager
+    assert 'shasum -a 256 "$(basename "$DMG_OUTPUT")"' in packager
+    assert 'shasum -a 256 "$(basename "$PKG_OUTPUT")"' in packager
+    assert 'cd "$ROOT/dist"' in packager
+    assert 'Stagepulse-Ses-Merkezi-macOS-$VERSION.pkg' in packager
+    assert 'README - Kurulum.txt' in packager

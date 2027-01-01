@@ -1,0 +1,4 @@
+project_id = "itasctyjzyewcykozuex"
+
+[functions.sesm-education-admin]
+verify_jwt = false
