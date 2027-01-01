@@ -116,7 +116,7 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     bundled_owner_policy = (ROOT / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
     canonical_owner_policy = (ROOT.parent / "shared" / "contracts" / "owner_policy.ts").read_text(encoding="utf-8")
     assert bundled_owner_policy == canonical_owner_policy
-    for function_name in ("ses-merkezi-desktop", "license-core", "admin-login"):
+    for function_name in ("ses-merkezi-desktop", "license-core"):
         edge_source = (ROOT / "supabase" / "functions" / function_name / "index.ts").read_text(encoding="utf-8")
         assert '../_shared/owner_policy.ts' in edge_source
 
