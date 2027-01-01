@@ -4,7 +4,7 @@ on:
   # macOS PKG doğrulaması en uzun ana platform işi olduğundan tek yayın kapısıdır.
   # Kapı, aynı commit için Android/Windows/yönetim CI sonuçlarını da bekleyip doğrular.
   workflow_run:
-    workflows: ["Stagepulse macOS PKG build and validation"]
+    workflows: ["Stagepulse macOS PKG and DMG build and validation"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
