@@ -102,7 +102,7 @@ jobs:
       - name: Upload universal PKG, DMG and checksums
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Stagepulse-Ses-Merkezi-macOS-Universal-PKG
+          name: Stagepulse-Ses-Merkezi-macOS-Universal-Installers
           path: |
             windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.pkg
             windows/dist/Stagepulse-Ses-Merkezi-macOS-${{ steps.version.outputs.version }}.pkg.sha256
