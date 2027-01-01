@@ -142,6 +142,8 @@ def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
     assert "hdiutil verify" in packager
     assert "hdiutil attach" in packager
     assert "hdiutil detach" in packager
-    assert 'shasum -a 256 "$DMG_OUTPUT"' in packager
+    assert 'shasum -a 256 "$(basename "$DMG_OUTPUT")"' in packager
+    assert 'shasum -a 256 "$(basename "$PKG_OUTPUT")"' in packager
+    assert 'cd "$ROOT/dist"' in packager
     assert 'Stagepulse-Ses-Merkezi-macOS-$VERSION.pkg' in packager
     assert 'README - Kurulum.txt' in packager
