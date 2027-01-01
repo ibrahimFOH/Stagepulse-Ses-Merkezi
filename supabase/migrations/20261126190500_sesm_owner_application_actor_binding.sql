@@ -43,6 +43,16 @@ begin
     raise exception using errcode='P0001',message='STUDENT_EMAIL_NOT_VERIFIED';
   end if;
 
+  if p_application_status='approved'
+     and coalesce(btrim(v_student.email),'')=''
+     and v_student.phone is not null
+     and (
+       position('Telefon doğrulaması:' in v_note)<>1
+       or length(btrim(substr(v_note,length('Telefon doğrulaması:')+1)))<3
+     ) then
+    raise exception using errcode='P0001',message='STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED';
+  end if;
+
   if p_application_status='pending' and v_student.license_id is not null then
     raise exception using errcode='P0001',message='STUDENT_HAS_LINKED_LICENSE';
   end if;
