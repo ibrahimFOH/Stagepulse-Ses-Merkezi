@@ -112,3 +112,16 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert "sesm_document_events_platform_check" in migration
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
     assert "active_here" in migration
+
+
+def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+
+    assert 'DMG_OUTPUT="$ROOT/dist/Stagepulse-Ses-Merkezi-macOS-$VERSION.dmg"' in packager
+    assert "hdiutil create" in packager
+    assert "hdiutil verify" in packager
+    assert "hdiutil attach" in packager
+    assert "hdiutil detach" in packager
+    assert 'shasum -a 256 "$DMG_OUTPUT"' in packager
+    assert 'Stagepulse-Ses-Merkezi-macOS-$VERSION.pkg' in packager
+    assert 'README - Kurulum.txt' in packager
