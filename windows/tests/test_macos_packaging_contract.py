@@ -112,6 +112,9 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert "sesm_document_events_platform_check" in migration
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
     assert "active_here" in migration
+    application_review_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190500_sesm_owner_application_actor_binding.sql").read_text(encoding="utf-8")
+    assert "STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED" in application_review_migration
+    assert "Telefon doğrulaması:" in application_review_migration
 
     bundled_owner_policy = (ROOT / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
     canonical_owner_policy = (ROOT.parent / "shared" / "contracts" / "owner_policy.ts").read_text(encoding="utf-8")
