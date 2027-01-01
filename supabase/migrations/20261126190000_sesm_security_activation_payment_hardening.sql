@@ -146,6 +146,8 @@ where status<>'rejected';
 
 -- Ensure Auth email verification is synchronized into the student profile.
 drop trigger if exists sesm_sync_email_verification on auth.users;
+-- Remove the earlier canonical trigger name too; otherwise both triggers would call the same function.
+drop trigger if exists sesm_auth_student_email_verification_after_update on auth.users;
 create trigger sesm_sync_email_verification
 after update of email_confirmed_at on auth.users
 for each row execute function public.sesm_sync_student_email_verification();
