@@ -113,6 +113,15 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     assert "(p_app_id='ses-merkezi' and app.platform='windows' and p_platform='macos')" in migration
     assert "active_here" in migration
 
+    root_config = (ROOT.parent / "supabase" / "config.toml").read_text(encoding="utf-8")
+    assert 'project_id = "itasctyjzyewcykozuex"' in root_config
+    assert "[functions.sesm-education-admin]" in root_config
+    assert "verify_jwt = false" in root_config
+
+    security_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190000_sesm_security_activation_payment_hardening.sql").read_text(encoding="utf-8")
+    assert "drop trigger if exists sesm_sync_email_verification on auth.users" in security_migration
+    assert "drop trigger if exists sesm_auth_student_email_verification_after_update on auth.users" in security_migration
+
 
 def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
     packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
