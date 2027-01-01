@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { isOwner } from "../../../../shared/contracts/owner_policy.ts";
+import { isOwner } from "../_shared/owner_policy.ts";
 const ALLOWED_ORIGINS = new Set<string>([
   "https://stagepulse.com.tr",
   "https://www.stagepulse.com.tr",
