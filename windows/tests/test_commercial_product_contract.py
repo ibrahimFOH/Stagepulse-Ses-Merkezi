@@ -167,7 +167,7 @@ def test_private_source_actions_are_scoped_and_manually_runnable():
     assert 'workflow_run:' not in android
     assert "github.event.workflow_run.conclusion == 'success'" not in android
     assert 'workflow_run:' in release and 'workflow_dispatch:' in release
-    assert 'workflows: ["Stagepulse macOS PKG build and validation"]' in release
+    assert 'workflows: ["Stagepulse macOS PKG and DMG build and validation"]' in release
     assert '"Stagepulse Windows EXE kalite ve derleme"' in release
     assert '"Android kalite ve testler"' in release
     assert '"Stagepulse Usta Öğretmen Yönetim Paneli APK + EXE"' in release
