@@ -53,7 +53,7 @@ begin
     raise exception using errcode='P0001',message='STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED';
   end if;
 
-  if p_application_status='pending' and v_student.license_id is not null then
+  if p_application_status in ('pending','rejected') and v_student.license_id is not null then
     raise exception using errcode='P0001',message='STUDENT_HAS_LINKED_LICENSE';
   end if;
 
@@ -68,8 +68,6 @@ begin
     v_license_id:=public.sesm_try_link_manual_license(p_student_user_id);
   elsif p_application_status='rejected' then
     update public.sesm_activations set is_active=false
-    where user_id=p_student_user_id and is_active=true;
-    update public.license_core_devices set is_active=false,last_seen_at=pg_catalog.now()
     where user_id=p_student_user_id and is_active=true;
     v_license_id:=v_student.license_id;
   else
