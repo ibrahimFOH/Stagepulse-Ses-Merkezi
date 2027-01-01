@@ -123,6 +123,10 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     root_config = (ROOT.parent / "supabase" / "config.toml").read_text(encoding="utf-8")
     assert 'project_id = "itasctyjzyewcykozuex"' in root_config
     assert "[functions.sesm-education-admin]" in root_config
+    education_owner_policy = (ROOT.parent / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
+    assert education_owner_policy == canonical_owner_policy
+    education_edge = (ROOT.parent / "supabase" / "functions" / "sesm-education-admin" / "index.ts").read_text(encoding="utf-8")
+    assert 'from "../_shared/owner_policy.ts"' in education_edge
     assert "verify_jwt = false" in root_config
 
     security_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190000_sesm_security_activation_payment_hardening.sql").read_text(encoding="utf-8")
