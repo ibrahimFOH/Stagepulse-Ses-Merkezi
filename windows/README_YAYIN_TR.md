@@ -14,8 +14,8 @@ Bu rehber sürüm numarası sabitlemez. Yayın deposundaki en son kararlı Relea
 1. Uygulama kaynak değişiklikleri yalnızca `Stagepulse-Ses-Merkezi/main` dalına gönderilir.
 2. `.github/workflows/trigger-ses-merkezi-release.yml` Android, Windows ve NSIS sürümlerinin eşleşmesini ve Android `versionCode` değerini doğrular.
 3. Kaynak depo, doğrulanan commit için `ses-merkezi-vX.Y.Z` etiketi oluşturur ve `Stagepulse-Releases` deposunu tetikler.
-4. Yayın deposu Android APK'yı kalıcı keystore ile imzalar; Windows x64 kurulum EXE'sini oluşturur.
-5. Yayın hattı iki paketin sürümünü ve SHA-256 özetlerini doğrular, GitHub Release varlıklarını yayımlar ve `latest.json` dosyasını günceller.
+4. Yayın deposu Android APK/AAB, Windows EXE/MSIX ve Intel + Apple Silicon macOS PKG/DMG paketlerini üretir.
+5. Yayın hattı tüm paketlerin sürümünü ve SHA-256 özetlerini doğrular, GitHub Release varlıklarını yayımlar ve `latest.json` dosyasını günceller.
 6. Supabase `ses-merkezi-updates` Edge Function, Android ve Windows istemcilerine aynı kararlı manifestten platforma uygun indirme bilgilerini sunar.
 
 **Elle APK/EXE yükleme veya web sunucusuna manifest kopyalama yapma.** Yayın hattı bu işlemleri otomatik yürütür. Yeni yayın tamamlanmadan `latest.json` dosyasını elle değiştirme.
@@ -24,8 +24,9 @@ Bu rehber sürüm numarası sabitlemez. Yayın deposundaki en son kararlı Relea
 
 - `Stagepulse-Ses-Merkezi-Android-X.Y.Z.apk`
 - `Stagepulse-Ses-Merkezi-Android-X.Y.Z.apk.sha256`
-- `Stagepulse-Ses-Merkezi-Windows-X.Y.Z.exe`
-- `Stagepulse-Ses-Merkezi-Windows-X.Y.Z.exe.sha256`
+- `Stagepulse-Ses-Merkezi-Windows-X.Y.Z.exe` ve `.sha256`
+- `Stagepulse-Ses-Merkezi-macOS-X.Y.Z.pkg` ve `.pkg.sha256`
+- `Stagepulse-Ses-Merkezi-macOS-X.Y.Z.dmg` ve `.dmg.sha256`
 - `latest.json`
 
 Yayın hattı bu dosyaları GitHub Release'e ekler. İndirme adresleri ve SHA-256 değerleri manifestte tutulur.
@@ -35,7 +36,8 @@ Yayın hattı bu dosyaları GitHub Release'e ekler. İndirme adresleri ve SHA-25
 - Android JavaScript sözdizimi, ortak araç regresyonları, Gradle testleri ve APK imza/sürüm/hizalama kontrolleri.
 - Windows Python kaynak, bağımlılık güvenlik, sözdizimi ve regresyon testleri.
 - Windows EXE paketleme ve SHA-256 üretimi.
-- Android ve Windows sürüm eşitliği.
+- Intel + Apple Silicon macOS uygulama derlemesi, universal PKG/DMG oluşturma ve imaj içeriği doğrulaması.
+- Windows, Android ve macOS sürüm eşitliği.
 - Her iki paketin SHA-256 değerlerinin yeniden hesaplanması.
 - Manifest şeması, indirme adresleri, kanal ve canlı manifest doğrulaması.
 
