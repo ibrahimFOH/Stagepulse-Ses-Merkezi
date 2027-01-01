@@ -115,6 +115,8 @@ def test_macos_license_trial_offline_lease_and_update_contract_is_wired():
     application_review_migration = (ROOT.parent / "supabase" / "migrations" / "20261126190500_sesm_owner_application_actor_binding.sql").read_text(encoding="utf-8")
     assert "STUDENT_PHONE_VERIFICATION_NOTE_REQUIRED" in application_review_migration
     assert "Telefon doğrulaması:" in application_review_migration
+    assert "p_application_status in ('pending','rejected') and v_student.license_id is not null" in application_review_migration
+    assert "update public.license_core_devices set is_active=false" not in application_review_migration
 
     bundled_owner_policy = (ROOT / "supabase" / "functions" / "_shared" / "owner_policy.ts").read_text(encoding="utf-8")
     canonical_owner_policy = (ROOT.parent / "shared" / "contracts" / "owner_policy.ts").read_text(encoding="utf-8")
