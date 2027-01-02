@@ -29,8 +29,8 @@ from urllib.error import HTTPError, URLError
 from core.acoustic_api import AcousticAnalysisApi
 
 APP_NAME = "Stagepulse Ses Mühendisliği Merkezi"
-# 4.1.9: release metadata synchronized across platforms
-APP_VERSION = "4.1.9"
+# 4.2.0: release metadata synchronized across platforms
+APP_VERSION = "4.2.0"
 SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
 WEBSITE_URL = "https://stagepulse.com.tr"
@@ -343,6 +343,20 @@ class AppApi(AcousticAnalysisApi):
         if self._tf_capture is None:
             return {"ok": True, "running": False}
         return self._tf_capture.stop()
+
+    def bridge_status(self) -> dict[str, Any]:
+        """Return a minimal, non-sensitive diagnostic of the native WebView API contract."""
+        auth_methods = ("auth_login", "auth_signup", "auth_context", "auth_restore", "auth_logout")
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "platform": APP_PLATFORM,
+            "runtime": APP_RUNTIME,
+            "auth_methods": {
+                name: callable(getattr(self, name, None))
+                for name in auth_methods
+            },
+        }
 
     def app_info(self) -> dict[str, Any]:
         cached = self._cached_license_status()
