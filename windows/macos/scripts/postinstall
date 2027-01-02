@@ -1,9 +1,33 @@
 #!/bin/bash
-set -euo pipefail
+set -Eeuo pipefail
+
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+LOG_FILE="/var/log/stagepulse-ses-merkezi-installer.log"
+mkdir -p /var/log
+touch "$LOG_FILE"
+chmod 644 "$LOG_FILE"
+exec >>"$LOG_FILE" 2>&1
+
+log() {
+  printf '[%s] %s\n' "$(/bin/date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+trap 'status=$?; log "ERROR: postinstall exited with status $status at line $LINENO"; exit "$status"' ERR
 
 TARGET_VOLUME="${3:-/}"
 PAYLOAD_ROOT="$TARGET_VOLUME/Library/Application Support/StagepulseInstaller/MacPayload"
 APP_DEST="$TARGET_VOLUME/Applications/Stagepulse Ses Merkezi.app"
+APP_EXECUTABLE="$APP_DEST/Contents/MacOS/Stagepulse Ses Merkezi"
+APP_STAGED="$TARGET_VOLUME/Applications/.Stagepulse Ses Merkezi.stage.$$"
+APP_BACKUP="$TARGET_VOLUME/Applications/.Stagepulse Ses Merkezi.backup.$$"
+
+log "Stagepulse 4.2.0 postinstall started."
+log "Target volume: $TARGET_VOLUME"
+
+if [[ ! -d "$TARGET_VOLUME" ]]; then
+  log "ERROR: target volume does not exist."
+  exit 10
+fi
 
 ARM_FLAG="$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || printf '0')"
 if [[ "$ARM_FLAG" == "1" ]]; then
@@ -13,18 +37,59 @@ else
   APP_SOURCE="$PAYLOAD_ROOT/x86_64/Stagepulse Ses Merkezi.app"
   CPU_NAME="Intel"
 fi
+log "Selected architecture: $CPU_NAME"
+log "Payload source: $APP_SOURCE"
 
-if [[ ! -d "$APP_SOURCE" ]]; then
-  echo "Stagepulse $CPU_NAME uygulama paketi bulunamadı." >&2
-  exit 1
+if [[ ! -d "$APP_SOURCE/Contents" || ! -f "$APP_SOURCE/Contents/Info.plist" ||
+      ! -f "$APP_SOURCE/Contents/MacOS/Stagepulse Ses Merkezi" ]]; then
+  log "ERROR: selected application payload is incomplete."
+  exit 11
 fi
 
 /bin/mkdir -p "$TARGET_VOLUME/Applications"
-/bin/rm -rf "$APP_DEST"
-/usr/bin/ditto "$APP_SOURCE" "$APP_DEST"
-/usr/sbin/chown -R root:wheel "$APP_DEST"
-/bin/chmod -R a+rX "$APP_DEST"
+/bin/rm -rf "$APP_STAGED" "$APP_BACKUP"
+
+# Build the new app in a temporary sibling directory first. The existing app
+# remains untouched until the staged copy has been validated.
+log "Staging the new application bundle."
+/usr/bin/ditto "$APP_SOURCE" "$APP_STAGED"
+/usr/sbin/chown -R root:wheel "$APP_STAGED"
+/bin/chmod -R a+rX "$APP_STAGED"
+
+if [[ ! -f "$APP_STAGED/Contents/MacOS/Stagepulse Ses Merkezi" ]]; then
+  log "ERROR: staged app executable is missing."
+  exit 12
+fi
+/usr/bin/codesign --verify --deep --strict "$APP_STAGED"
+log "Staged application bundle passed codesign verification."
+
+# Keep a rollback copy until the new application has been moved into place.
+if [[ -e "$APP_DEST" ]]; then
+  log "Existing installation detected; moving it aside for safe replacement."
+  /bin/mv "$APP_DEST" "$APP_BACKUP"
+fi
+
+if ! /bin/mv "$APP_STAGED" "$APP_DEST"; then
+  log "ERROR: could not move the new application into Applications."
+  if [[ -e "$APP_BACKUP" && ! -e "$APP_DEST" ]]; then
+    /bin/mv "$APP_BACKUP" "$APP_DEST"
+    log "Previous application restored."
+  fi
+  exit 13
+fi
+
+if [[ ! -f "$APP_EXECUTABLE" ]]; then
+  log "ERROR: installed application executable is missing; attempting rollback."
+  /bin/rm -rf "$APP_DEST"
+  if [[ -e "$APP_BACKUP" ]]; then
+    /bin/mv "$APP_BACKUP" "$APP_DEST"
+    log "Previous application restored."
+  fi
+  exit 14
+fi
+
+/bin/rm -rf "$APP_BACKUP"
 /bin/rm -rf "$TARGET_VOLUME/Library/Application Support/StagepulseInstaller"
 
-echo "Stagepulse Ses Merkezi $CPU_NAME sürümü /Applications altına kuruldu."
+log "Stagepulse 4.2.0 $CPU_NAME application installed successfully at $APP_DEST."
 exit 0
