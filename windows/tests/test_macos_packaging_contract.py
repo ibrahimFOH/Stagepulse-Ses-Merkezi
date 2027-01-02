@@ -197,3 +197,33 @@ def test_macos_installer_supports_logged_in_place_upgrade_with_rollback():
     assert "Previous application restored." in postinstall
     assert 'chmod 755 "$SCRIPTS/preinstall" "$SCRIPTS/postinstall"' in packager
 
+
+
+def test_macos_audio_ui_uses_platform_neutral_native_audio_contract():
+    ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+    html_source = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    capture_source = (ROOT / "core" / "rta_capture.py").read_text(encoding="utf-8")
+
+    assert "Yalnızca Windows masaüstü EXE" not in ui_source
+    assert "Windows masaüstü sürümünde kullanılabilir" not in ui_source
+    assert "Windows giriş aygıtı bulunamadı" not in ui_source
+    assert "Windows mikrofon izinlerini" not in ui_source
+    assert "Windows Mikrofon iznini" not in capture_source
+    assert "Sistem Ayarları → Gizlilik ve Güvenlik → Mikrofon" in ui_source
+    assert "Windows ve macOS masaüstü sürümünde yerel çalışır" in html_source
+    assert "Windows + macOS + Android" in html_source
+
+
+def test_macos_native_bridge_wait_recovers_early_ready_event_and_reports_root_cause():
+    ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+
+    assert "if(api()){apiReady=true;queueMicrotask(initializeNativeData);}" in ui_source
+    assert "nativeBridgeFailure(method)" in ui_source
+    assert "Yerel API nesnesi var ancak" in ui_source
+    assert "window.pywebview.api nesnesi oluşturulmadı." in ui_source
+    assert "waitForNativeApiMethod('start_tf')" in ui_source
+    assert "waitForNativeApiMethod('list_rta_devices')" in ui_source
+    assert "waitForNativeApiMethod('calibrate_rta_spl')" in ui_source
+    assert "waitForNativeApiMethod('select_ebu_test_folder')" in ui_source
+    assert "waitForNativeApiMethod('run_ebu_loudness_validation')" in ui_source
+    assert "waitForNativeApiMethod('run_spl_filter_self_test')" in ui_source

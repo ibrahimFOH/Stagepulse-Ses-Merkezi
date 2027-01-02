@@ -178,7 +178,7 @@ def list_input_devices() -> list[dict[str, Any]]:
             })
         return result
     except Exception as exc:
-        raise RuntimeError(f"Windows/PortAudio giriş aygıtları listelenemedi: {exc}") from exc
+        raise RuntimeError(f"PortAudio ses giriş aygıtları listelenemedi: {exc}") from exc
 
 
 class RTACapture:
@@ -260,7 +260,7 @@ class RTACapture:
                 except Exception:
                     continue
             if not valid_rates:
-                raise RuntimeError("Aygıt için desteklenen mono örnekleme hızı bulunamadı. Windows Ses > Giriş bölümünde varsayılan biçimi kontrol et.")
+                raise RuntimeError("Aygıt için desteklenen mono örnekleme hızı bulunamadı. işletim sisteminin ses giriş ayarlarında varsayılan biçimi kontrol et.")
             sample_rate = valid_rates[0]
             with self._lock:
                 self._fft_size = fft_size
@@ -306,7 +306,7 @@ class RTACapture:
             if isinstance(exc, (ValueError, RuntimeError)):
                 raise
             raise RuntimeError(
-                f"Mikrofon açılamadı ({type(exc).__name__}): {exc}. Windows Mikrofon iznini, aygıtı ve başka uygulamaların kullanımını kontrol et."
+                f"Mikrofon açılamadı ({type(exc).__name__}): {exc}. işletim sisteminin mikrofon iznini, aygıtı ve başka uygulamaların kullanımını kontrol et."
             ) from exc
 
     def _audio_callback(self, indata, frames, time_info, status) -> None:

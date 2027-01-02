@@ -211,6 +211,27 @@ const extraCurriculumQuestions = {
 for (const [track, questions] of Object.entries(extraCurriculumQuestions)) curriculumQuizBank[track].push(...questions);
 
 function api() { return window.pywebview && window.pywebview.api ? window.pywebview.api : null; }
+function isMacRuntime() {
+ return window.StagepulseEducationApi?.platform === 'macos' || /Mac/i.test((navigator.platform||'')+' '+(navigator.userAgent||''));
+}
+function microphonePermissionHelp() {
+ return isMacRuntime()
+  ? 'macOS: Sistem Ayarları → Gizlilik ve Güvenlik → Mikrofon bölümünde Stagepulse erişimini aç.'
+  : 'Windows: Ayarlar → Gizlilik ve güvenlik → Mikrofon bölümünde masaüstü uygulamalarına izin ver.';
+}
+function microphoneInputHelp() {
+ return isMacRuntime()
+  ? 'macOS: Sistem Ayarları → Ses → Giriş bölümünde doğru mikrofonu seç.'
+  : 'Windows: Ayarlar → Sistem → Ses → Giriş bölümünde doğru mikrofonu seç.';
+}
+function nativeBridgeFailure(method) {
+ const bridge=api();
+ const detail=bridge
+  ? 'Yerel API nesnesi var ancak "'+method+'" metodu yayınlanmadı.'
+  : 'window.pywebview.api nesnesi oluşturulmadı.';
+ const runtime=isMacRuntime()?'macOS WKWebView':'yerel WebView';
+ return new Error(runtime+' bağlantısı kurulamadı. '+detail+' Uygulamayı tamamen kapatıp yeniden aç; sürerse aynı sürüm paketini yeniden oluştur ve CSP/WebView günlüklerini kontrol et.');
+}
 function waitForNativeApiMethod(method, timeoutMs=15000) {
  const available=()=>{const bridge=api();return bridge&&typeof bridge[method]==='function'?bridge:null;};
  const immediate=available();
@@ -222,7 +243,7 @@ function waitForNativeApiMethod(method, timeoutMs=15000) {
   const check=()=>{const bridge=available();if(bridge)finish(null,bridge);};
   window.addEventListener('pywebviewready',check);
   intervalId=window.setInterval(check,100);
-  timeoutId=window.setTimeout(()=>finish(new Error('macOS WebView bağlantısı hazır değil veya yerel API "'+method+'" metodunu yayınlamadı. Uygulamayı kapatıp yeniden aç; sorun sürerse uygulama paketini yeniden oluştur.'),null),timeoutMs);
+  timeoutId=window.setTimeout(()=>finish(nativeBridgeFailure(method),null),timeoutMs);
   check();
  });
 }
@@ -488,6 +509,8 @@ function stagepulseInitVideoAcademy() {
 
 window.addEventListener('DOMContentLoaded',initShell);
 window.addEventListener('pywebviewready',()=>{apiReady=true;initializeNativeData();});
+// Some WebKit builds deliver pywebviewready before this bundle registers its listener.
+if(api()){apiReady=true;queueMicrotask(initializeNativeData);}
 async function initializeNativeData(){
   if(nativeInitStarted || !api())return;
   nativeInitStarted = true;
@@ -709,8 +732,8 @@ let liveTfRunning=false,liveTfBusy=false,liveTfTimer=null,liveTfGeneration=0;
 async function refreshLiveTfDevices(){
  const select=$('liveTfDevice');if(!select)return;
  if(!api()||typeof api().list_tf_devices!=='function'){
-  select.innerHTML='<option value="">Yalnızca Windows masaüstü EXE</option>';
-  $('liveTfStatus').textContent='Canlı stereo TF, Windows masaüstü EXE içinde kullanılabilir.';
+  select.innerHTML='<option value="">Yerel ses API bağlantısı bulunamadı</option>';
+  $('liveTfStatus').textContent='Canlı stereo TF için Stagepulse masaüstü uygulaması gerekir.';
   return;
  }
  try{
@@ -770,12 +793,13 @@ function initLiveTfControls(){
  const start=$('startLiveTf');if(!start)return;
  $('refreshLiveTfDevices').addEventListener('click',refreshLiveTfDevices);
  start.addEventListener('click',async()=>{
-  if(!api()||typeof api().start_tf!=='function'){ $('liveTfStatus').textContent='Canlı stereo TF yalnızca Windows masaüstü EXE içinde kullanılabilir.';return;}
+  if(!api()){ $('liveTfStatus').textContent='Canlı stereo TF için Stagepulse masaüstü uygulamasını aç.';return;}
   start.disabled=true;
   try{
+   const bridge=await waitForNativeApiMethod('start_tf');
    await stopLiveTf(false);
    const device=$('liveTfDevice').value||'default';
-   const result=await api().start_tf(device,Number($('liveTfFft').value||16384),Number($('liveTfAverages').value||8));
+   const result=await bridge.start_tf(device,Number($('liveTfFft').value||16384),Number($('liveTfAverages').value||8));
    if(!result||!result.ok)throw new Error(result?.error||'Stereo ses akışı başlatılamadı.');
    liveTfRunning=true;liveTfGeneration++;const token=liveTfGeneration;
    $('stopLiveTf').disabled=false;start.disabled=true;
@@ -884,10 +908,10 @@ function initRtaControls(){
  initRtaMicCorrection();
  $('rtaStart').addEventListener('click',startRta);$('rtaStop').addEventListener('click',()=>stopRta(true));
  $('rtaCalibrate').addEventListener('click',async()=>{
-  if(!api()||typeof api().calibrate_rta_spl!=='function'){$('rtaStatus').textContent='Fiziksel kalibratörle SPL kalibrasyonu bu Windows masaüstü sürümünde kullanılabilir.';return;}
+  if(!api()){$('rtaStatus').textContent='SPL kalibrasyonu için Stagepulse masaüstü uygulamasını aç.';return;}
   const button=$('rtaCalibrate');button.disabled=true;
   try{
-   const result=await api().calibrate_rta_spl(Number($('rtaCalibratorLevel').value||94));
+   const bridge=await waitForNativeApiMethod('calibrate_rta_spl');const result=await bridge.calibrate_rta_spl(Number($('rtaCalibratorLevel').value||94));
    $('rtaStatus').textContent=result.message||'SPL kalibrasyonu tamamlandı.';
    if(rtaRunning)tickRta(rtaGeneration);
   }catch(error){$('rtaStatus').textContent='SPL kalibrasyonu yapılamadı: '+(error.message||String(error));}
@@ -914,19 +938,19 @@ function initRtaControls(){
 function initMeasurementValidation(){
  const folderButton=$('ebuSelectFolder'),runButton=$('ebuRun'),exportButton=$('ebuExport');
  if(folderButton)folderButton.addEventListener('click',async()=>{
-  if(!api()||typeof api().select_ebu_test_folder!=='function'){$('ebuFolderStatus').textContent='EBU klasör seçimi Windows masaüstü sürümünde kullanılabilir.';return;}
+  if(!api()){$('ebuFolderStatus').textContent='EBU klasör seçimi için Stagepulse masaüstü uygulamasını aç.';return;}
   folderButton.disabled=true;
-  try{const result=await api().select_ebu_test_folder();$('ebuFolderStatus').textContent=result.ok?'Seçilen klasör: '+result.folder_name+' · Yerleşik EBU referansı hazır':'Klasör seçimi iptal edildi.';}
+  try{const bridge=await waitForNativeApiMethod('select_ebu_test_folder');const result=await bridge.select_ebu_test_folder();$('ebuFolderStatus').textContent=result.ok?'Seçilen klasör: '+result.folder_name+' · Yerleşik EBU referansı hazır':'Klasör seçimi iptal edildi.';}
   catch(err){$('ebuFolderStatus').textContent='Klasör seçilemedi: '+(err.message||String(err));}
   finally{folderButton.disabled=false;}
  });
  if(runButton)runButton.addEventListener('click',async()=>{
-  if(!api()||typeof api().run_ebu_loudness_validation!=='function'){$('ebuReport').textContent='EBU test motoru Windows masaüstü sürümünde kullanılabilir.';return;}
+  if(!api()){$('ebuReport').textContent='EBU test motoru için Stagepulse masaüstü uygulamasını aç.';return;}
   const tolerance=Number($('ebuTolerance').value);
   if(!Number.isFinite(tolerance)||tolerance<0.01||tolerance>2){$('ebuReport').textContent='LU toleransı 0.01 ile 2.0 arasında olmalı.';return;}
   runButton.disabled=true;$('ebuReport').textContent='EBU WAV dosyaları analiz ediliyor. Dosya sayısına göre işlem sürebilir…';
   try{
-   const report=await api().run_ebu_loudness_validation(tolerance);
+   const bridge=await waitForNativeApiMethod('run_ebu_loudness_validation');const report=await bridge.run_ebu_loudness_validation(tolerance);
    lastEbuValidationReport=report;if(exportButton)exportButton.disabled=false;
    const c=report.counts||{};
    const lines=(report.results||[]).map(row=>{
@@ -944,8 +968,8 @@ function initMeasurementValidation(){
  $('splFilterSelfTest')?.addEventListener('click',async()=>{
   const button=$('splFilterSelfTest');button.disabled=true;$('splSelfTestReport').textContent='A/C/Z filtreleri sentetik referans sinyalleriyle kontrol ediliyor…';
   try{
-   if(!api()||typeof api().run_spl_filter_self_test!=='function')throw new Error('Windows masaüstü API bağlantısı bulunamadı.');
-   const report=await api().run_spl_filter_self_test();
+   if(!api())throw new Error('SPL test motoru için Stagepulse masaüstü uygulamasını aç.');
+   const bridge=await waitForNativeApiMethod('run_spl_filter_self_test');const report=await bridge.run_spl_filter_self_test();
    const rows=report.results.map(x=>x.weighting+' '+x.frequency_hz+' Hz | beklenen '+x.expected_db.toFixed(2)+' dB | ölçülen '+x.measured_db.toFixed(2)+' dB | fark '+x.difference_db.toFixed(2)+' dB | '+(x.pass?'PASS':'FAIL'));
    $('splSelfTestReport').textContent='A/C/Z yazılım filtresi: '+report.tests_passed+'/'+report.tests_total+' PASS · '+report.tests_failed+' FAIL\n\n'+rows.join('\n')+'\n\n'+report.scope_note;
   }catch(err){$('splSelfTestReport').textContent='SPL self-test çalıştırılamadı: '+(err.message||String(err));}
@@ -976,16 +1000,16 @@ function initMeasurementValidation(){
 async function refreshRtaDevices(){
  const select=$('rtaDevice');if(!select)return;
  if(!api()){select.innerHTML='<option value="">Mikrofon listesi için masaüstü uygulamasını aç</option>';return;}
- const current=select.value;select.innerHTML='<option value="">Varsayılan Windows giriş aygıtı</option>';
+ const current=select.value;select.innerHTML='<option value="">Varsayılan ses giriş aygıtı</option>';
  try{
-  const devices=await api().list_rta_devices();
+  const bridge=await waitForNativeApiMethod('list_rta_devices');const devices=await bridge.list_rta_devices();
   for(const d of devices){const option=document.createElement('option');option.value=String(d.index);option.textContent=`${d.name} · ${d.host_api||'Ses sürücüsü'} · ${d.default_sample_rate||'?' } Hz${d.is_default?' · varsayılan':''}`;select.appendChild(option);}
   if(devices.some(d=>String(d.index)===current))select.value=current;else select.value='';
-  if(!devices.length)$('rtaCaptureInfo').textContent='Windows giriş aygıtı bulunamadı. Sistem aygıtı/driver ve mikrofon iznini kontrol et.';
+  if(!devices.length)$('rtaCaptureInfo').textContent='Ses giriş aygıtı bulunamadı. Sistem ses girişini ve mikrofon iznini kontrol et.';
   else if(!rtaRunning)$('rtaCaptureInfo').textContent=`${devices.length} yerel giriş aygıtı bulundu. İstenen mikrofonu seçip Mikrofonu başlat düğmesine bas.`;
- }catch(err){$('rtaCaptureInfo').textContent='Yerel giriş listesi alınamadı: '+(err.message||String(err))+'\nWindows mikrofon izinlerini, ses sürücüsünü ve uygulamanın yeniden derlenmiş olup olmadığını kontrol et.';}
+ }catch(err){$('rtaCaptureInfo').textContent='Yerel giriş listesi alınamadı: '+(err.message||String(err))+'\nSistem mikrofon iznini, ses sürücüsünü ve uygulamanın güncel paketini kontrol et.';}
 }
-function rtaMicError(err){const msg=String(err&&err.message||err||'Bilinmeyen hata');if(/permission|access denied|erişim engellendi|izin/i.test(msg))return msg+'\nWindows Ayarlar → Gizlilik → Mikrofon bölümünde masaüstü uygulamalarına izin ver.';if(/device|input|aygıt|PortAudio|no default/i.test(msg))return msg+'\nWindows Ayarlar → Sistem → Ses → Giriş bölümünde mikrofon seçildiğini doğrula.';if(/busy|unavailable|kullanılıyor|device unavailable/i.test(msg))return msg+'\nTeams/Zoom/kayıt uygulamalarını kapatıp tekrar dene.';return msg;}
+function rtaMicError(err){const msg=String(err&&err.message||err||'Bilinmeyen hata');if(/permission|access denied|erişim engellendi|izin/i.test(msg))return msg+'\n'+microphonePermissionHelp();if(/device|input|aygıt|PortAudio|no default/i.test(msg))return msg+'\n'+microphoneInputHelp();if(/busy|unavailable|kullanılıyor|device unavailable/i.test(msg))return msg+'\nTeams/Zoom/kayıt uygulamalarını kapatıp tekrar dene.';return msg;}
 async function startRta(){
  if(!api()){$('rtaStatus').textContent='Yerel mikrofon RTA için paketlenmiş Stagepulse uygulaması gerekir; tarayıcı önizlemesinde donanım yakalama başlatılmaz.';return;}
  const token=++rtaGeneration; if(rtaPollTimer)clearTimeout(rtaPollTimer);rtaPollTimer=0;rtaRunning=false;rtaBusy=false;
@@ -1004,7 +1028,7 @@ async function startRta(){
   rtaRunning=true;rtaSampleRate=Number(result.sample_rate)||0;rtaFftSize=Number(result.fft_size)||fftSize;rtaDeviceName=result.device||'Varsayılan giriş';resetRtaHistory();
   $('rtaStart').disabled=true;$('rtaStop').disabled=false;if($('homeMicStatus'))$('homeMicStatus').textContent='Aktif';
   updateRtaRangeInfo();$('rtaStatus').textContent=`Yerel mikrofon açıldı · ${rtaSampleRate.toLocaleString('tr-TR')} Hz · ${rtaFftSize} FFT. İlk spektrum penceresi hazırlanıyor…`;tickRta(token);
- }catch(err){if(token!==rtaGeneration)return;rtaRunning=false;rtaSampleRate=0;$('rtaStart').disabled=false;$('rtaStop').disabled=true;if($('homeMicStatus'))$('homeMicStatus').textContent='Kapalı';$('rtaCaptureInfo').textContent='Sorun giderme: 1) Windows giriş aygıtını seç ve sistem testinde seviye hareketini doğrula. 2) Masaüstü uygulamalarının mikrofon erişimini aç. 3) Başka uygulamanın mikrofonu kullanmadığını kontrol et. 4) Girişleri yenile ve yeniden dene.';updateRtaRangeInfo();$('rtaStatus').textContent='RTA başlatılamadı: '+rtaMicError(err);}
+ }catch(err){if(token!==rtaGeneration)return;rtaRunning=false;rtaSampleRate=0;$('rtaStart').disabled=false;$('rtaStop').disabled=true;if($('homeMicStatus'))$('homeMicStatus').textContent='Kapalı';$('rtaCaptureInfo').textContent='Sorun giderme: 1) '+microphoneInputHelp()+' 2) '+microphonePermissionHelp()+' 3) Başka uygulamanın mikrofonu kullanmadığını kontrol et. 4) Girişleri yenile ve yeniden dene.';updateRtaRangeInfo();$('rtaStatus').textContent='RTA başlatılamadı: '+rtaMicError(err);}
 }
 async function stopRta(showStatus=true){
  rtaGeneration++;if(rtaPollTimer)clearTimeout(rtaPollTimer);rtaPollTimer=0;rtaRunning=false;rtaBusy=false;
@@ -1298,12 +1322,12 @@ function initLufs(){
   const target=Number($('lufsTarget').value),tp=Number($('tpTarget').value);
   if(!Number.isFinite(target)||target< -70||target>0||!Number.isFinite(tp)||tp< -20||tp>0){$('lufsReport').textContent='Hedef loudness -70..0, tepe tavanı -20..0 aralığında olmalı.';return;}
   if(api()&&typeof api().normalize_lufs_dialog==='function'){
-   const button=$('runLufs');button.disabled=true;$('lufsReport').textContent='Windows yerel ölçüm motoru çalışıyor: DeMan K-weighting, LRA ve ITU BS.1770-5 True Peak FIR…';
+   const button=$('runLufs');button.disabled=true;$('lufsReport').textContent='Yerel ölçüm motoru çalışıyor: DeMan K-weighting, LRA ve ITU BS.1770-5 True Peak FIR…';
    try{
     const result=await api().normalize_lufs_dialog(target,tp);
     if(result&&result.cancelled){$('lufsReport').textContent='İşlem kullanıcı tarafından iptal edildi.';return;}
     $('lufsReport').textContent=Object.entries(result||{}).map(([k,v])=>k+': '+(typeof v==='number'?fmt(v,3):Array.isArray(v)?v.join(' | '):String(v))).join('\n');
-    setStatus('Windows yerel LUFS normalizasyonu ve ITU True Peak FIR ölçümü tamamlandı.');
+    setStatus('Yerel LUFS normalizasyonu ve ITU True Peak FIR ölçümü tamamlandı.');
    }catch(err){$('lufsReport').textContent='Yerel LUFS işlemi başarısız: '+(err.message||String(err));}
    finally{button.disabled=false;}
    return;
