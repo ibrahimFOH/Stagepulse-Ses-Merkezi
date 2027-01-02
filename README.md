@@ -45,9 +45,9 @@ Kaynak sürümü 4.1.9 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağa
 
 | Bileşen | Kaynak sürümü | Sürümün yönetildiği yer |
 |---|---:|---|
-| Windows Ses Merkezi | 4.1.9 | windows/Merkez.py ve windows/EXE_OLUSTUR.ps1 |
+| Windows Ses Merkezi | 4.2.0 | windows/Merkez.py ve windows/EXE_OLUSTUR.ps1 |
 | macOS Ses Merkezi | 4.1.9 | windows/macos/build_app.sh ve windows/macos/package_universal.sh |
-| Android Ses Merkezi | 4.1.9 (40109) | android/app/build.gradle |
+| Android Ses Merkezi | 4.2.0 (40200) | android/app/build.gradle |
 | Yönetici erişimi (ana uygulama) | 4.1.9 | Ana uygulamanın kimlik doğrulama ve yetki kontrolü |
 | Bağımsız Android Yönetim | 4.1.9 (40109) | admin-app/android/app/build.gradle |
 | Bağımsız Windows Yönetim | 4.1.9 | admin-app/desktop/main.py |
