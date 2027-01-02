@@ -2,7 +2,7 @@
 
 Stagepulse Ses Merkezi; Windows masaüstü uygulaması ve Android uygulamasından oluşan Türkçe ses mühendisliği platformudur. Ana uygulamadaki yönetim erişimi korunur; ayrıca `admin-app/` altında sahibi/usta öğretmeni için bağımsız Android Yönetim APK'sı ve Windows Yönetim EXE'si bulunur. Son kullanıcı kararlı paketleri ayrı Stagepulse-Releases deposunda üretilir.
 
-## 4.1.9 Sistem tasarım araçları ve mühendislik güncellemeleri
+## 4.2.0 Sistem tasarım araçları ve mühendislik güncellemeleri
 
 - Line Array Designer: kabin sayısı, splay, aiming ve askı yüksekliği için geometrik yan görünüş.
 - SPL Coverage: iki eşit noktasal kaynağa dayalı, serbest alan varsayımlı yaklaşık 2D seviye haritası.
@@ -41,20 +41,20 @@ Stagepulse Ses Merkezi; Windows masaüstü uygulaması ve Android uygulamasında
 
 ## Platform sürümleri
 
-Kaynak sürümü 4.1.9 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağacını tanımlar; tek başına Release deposunda imzalı kurulumların yayımlandığını veya fiziksel cihaz kabul testlerinin tamamlandığını göstermez.
+Kaynak sürümü 4.2.0 sürümüdür. Aşağıdaki sürüm bilgileri kaynak ağacını tanımlar; tek başına Release deposunda imzalı kurulumların yayımlandığını veya fiziksel cihaz kabul testlerinin tamamlandığını göstermez.
 
 | Bileşen | Kaynak sürümü | Sürümün yönetildiği yer |
 |---|---:|---|
 | Windows Ses Merkezi | 4.2.0 | windows/Merkez.py ve windows/EXE_OLUSTUR.ps1 |
-| macOS Ses Merkezi | 4.1.9 | windows/macos/build_app.sh ve windows/macos/package_universal.sh |
+| macOS Ses Merkezi | 4.2.0 | windows/macos/build_app.sh ve windows/macos/package_universal.sh |
 | Android Ses Merkezi | 4.2.0 (40200) | android/app/build.gradle |
-| Yönetici erişimi (ana uygulama) | 4.1.9 | Ana uygulamanın kimlik doğrulama ve yetki kontrolü |
+| Yönetici erişimi (ana uygulama) | 4.2.0 | Ana uygulamanın kimlik doğrulama ve yetki kontrolü |
 | Bağımsız Android Yönetim | 4.1.9 (40109) | admin-app/android/app/build.gradle |
 | Bağımsız Windows Yönetim | 4.1.9 | admin-app/desktop/main.py |
 
-4.1.9 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK, Windows EXE/MSIX ve Intel + Apple Silicon universal macOS PKG/DMG doğrulama artifact'ları üretir. macOS DMG içindeki PKG, Developer ID ile imzalanmamış ve Apple tarafından notarize edilmemiştir; Gatekeeper uyarısı görülebilir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
+4.2.0 kaynak sürümüdür. CI ana uygulama için debug APK, yönetim uygulaması için debug APK, Windows EXE/MSIX ve Intel + Apple Silicon universal macOS PKG/DMG doğrulama artifact'ları üretir. macOS DMG içindeki PKG, Developer ID ile imzalanmamış ve Apple tarafından notarize edilmemiştir; Gatekeeper uyarısı görülebilir. ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD GitHub Secrets tanımlıysa aynı CI ayrıca release APK derler ve imzasını doğrular; bu sırada aynı kalıcı keystore kullanılır. Secret'lar yoksa release APK üretilmez ve debug APK kurulu release uygulamasının üzerine güncelleme olarak kabul edilmemelidir. Windows EXE şu an Authenticode kod imzası taşımamaktadır; Windows SmartScreen uyarısı görülebilir. Yönetim APK ve EXE, .github/workflows/build-admin-apps.yml iş akışında ayrı artifact olarak üretilir.
 
-## Uygulama ekranları ve araç envanteri (4.1.9)
+## Uygulama ekranları ve araç envanteri (4.2.0)
 
 Arayüzün tüm sayfalarında ve öğrenci PDF kitaplığındaki 41 öğrenci PDF'sinde teknik terimler Türkçe ad + İngilizce karşılık biçiminde gösterilir; PDF'lerde ortak terim sözlüğü de bulunur.
 
@@ -80,7 +80,7 @@ Windows ve Android arayüzlerinde aynı 29 çalışma ekranı bulunur. Ekran adl
 
 ### Eğitim PDF güncellemesi
 
-4.1.9 öğrenci kitaplığındaki canlı ses PDF'si RF tarama, intermodülasyon, anten ve IEM koordinasyonu; stüdyo PDF'si miks/mastering, LUFS, true peak ve dither konularını kapsar. PDF üretim hattı bu kitapları Windows ve Android varlıklarına aynı dosya içeriğiyle yazar ve doğrular.
+4.2.0 öğrenci kitaplığındaki canlı ses PDF'si RF tarama, intermodülasyon, anten ve IEM koordinasyonu; stüdyo PDF'si miks/mastering, LUFS, true peak ve dither konularını kapsar. PDF üretim hattı bu kitapları Windows ve Android varlıklarına aynı dosya içeriğiyle yazar ve doğrular.
 
 ### Eğitim kataloğu
 
@@ -141,7 +141,7 @@ Windows EXE üretim adımları windows/README_TR.md ve windows/EXE_OLUSTUR.ps1 i
 
 ## CI ve yayın süreci
 
-Android kalite, yönetim APK/EXE, Windows EXE, macOS universal PKG/DMG, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.1.9 / 40109 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
+Android kalite, yönetim APK/EXE, Windows EXE, macOS universal PKG/DMG, CodeQL, fuzz ve tedarik zinciri iş akışları main dalındaki her push ve main hedefli her pull request için tetiklenir. Android kalite hattı 4.2.0 / 40200 sürümünü, 29 ekranı, 41 öğrenci PDF'sini, varlıkları, JavaScript'i ve Gradle birim testlerini denetler. Bir CI koşusu runner tahsis edilmeden başlarsa bu, testlerin başarılı veya başarısız olduğu anlamına gelmez.
 
 Kaynak depodaki CI artifact'ları test/inceleme çıktısıdır. Stagepulse-Releases deposuna çapraz depo gönderimi ayrı ve açık manuel allow_release=true onayı gerektirir; kaynak depoya push yapılması tek başına GitHub Release etiketi, indirme manifesti veya Stagepulse web sitesini güncellemez.
 
@@ -198,4 +198,4 @@ OAA bağımsız bir karşılaştırma aracıdır; EBU tarafından sertifikaland�
 
 Uygulamanın yerel ses analizi, hesap/lisans, öğrenci ilerlemesi, satın alma bildirimi ve isteğe bağlı Groq aktarımı ayrı veri akışlarıdır. Uygulama içindeki AI onayı yalnızca seçilen AI sağlayıcısına istem gönderimi içindir; tüm veri işlemleri için genel rıza değildir. Yurt dışı veri aktarım mekanizması ve veri saklama süreleri, gerçek hizmet sağlayıcı sözleşmeleri ve proje ayarlarıyla ayrıca doğrulanmalıdır.
 
-<!-- stable-release-trigger:4.1.9 -->
+<!-- stable-release-trigger:4.2.0 -->
