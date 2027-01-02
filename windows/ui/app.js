@@ -1,4 +1,4 @@
-// Stagepulse UI release 4.1.9
+// Stagepulse UI release 4.2.0
 'use strict';
 const $ = (id) => document.getElementById(id);
 const routes = {
