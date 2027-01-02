@@ -73,7 +73,8 @@ def test_rta_controls_and_correct_band_math_are_wired():
     assert 'rtaCustomMin' in html and 'rtaCustomMax' in html
     assert 'Özel frekans aralığı' in html
     assert "value==='custom'" in app_js
-    assert 'api().list_rta_devices()' in app_js
+    assert "waitForNativeApiMethod('list_rta_devices')" in app_js
+    assert 'bridge.list_rta_devices()' in app_js
     assert 'api().start_rta(selected,fftSize)' in app_js
     assert 'api().get_rta_snapshot' in app_js
     assert 'sounddevice' in (ROOT / 'requirements.txt').read_text(encoding='utf-8')
