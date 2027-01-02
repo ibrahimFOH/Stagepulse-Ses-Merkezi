@@ -4,7 +4,7 @@ certifi>=2025.1.31,<2028
 # import them, and the Windows installer does not define the macOS runtime.
 pywebview>=5.4,<6
 PyInstaller>=6.11,<7
-numpy>=2.1,<2.4
+numpy>=2.5.5,<2.6
 scipy>=1.14,<1.17
 soundfile>=0.13,<1
 sounddevice>=0.5.2,<1
