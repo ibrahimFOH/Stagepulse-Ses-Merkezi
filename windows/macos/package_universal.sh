@@ -36,7 +36,7 @@ test -d "$ARM_APP" || { echo "Apple Silicon .app arşivden çıkarılamadı." >&
 
 ditto "$INTEL_APP" "$PKG_ROOT/Library/Application Support/StagepulseInstaller/MacPayload/x86_64/Stagepulse Ses Merkezi.app"
 ditto "$ARM_APP" "$PKG_ROOT/Library/Application Support/StagepulseInstaller/MacPayload/arm64/Stagepulse Ses Merkezi.app"
-chmod 755 "$SCRIPTS/postinstall"
+chmod 755 "$SCRIPTS/preinstall" "$SCRIPTS/postinstall"
 
 pkgbuild \
   --root "$PKG_ROOT" \
