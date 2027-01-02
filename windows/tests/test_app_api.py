@@ -981,3 +981,20 @@ def test_video_lfs_url_rejects_untrusted_download_hosts_and_custom_headers(monke
         api.resolve_video_lfs_url(oid, size)
     with pytest.raises(RuntimeError, match="özel başlıklar"):
         api.resolve_video_lfs_url(oid, size)
+
+
+def test_native_webview_auth_bridge_contract_is_available():
+    api = Merkez.AppApi()
+    status = api.bridge_status()
+
+    assert status["ok"] is True
+    assert status["platform"] == Merkez.APP_PLATFORM
+    assert status["runtime"] == Merkez.APP_RUNTIME
+    assert status["auth_methods"] == {
+        "auth_login": True,
+        "auth_signup": True,
+        "auth_context": True,
+        "auth_restore": True,
+        "auth_logout": True,
+    }
+    assert callable(api.auth_login)
