@@ -7,7 +7,7 @@ soundfile>=0.13,<1
 sounddevice>=0.5.2,<1
 pyloudnorm>=0.1.1,<1
 pythonnet>=3.0.5,<4
-clr_loader>=0.2.7,<1
+clr_loader>=0.3.1,<1
 pytest>=9.2,<10
 beautifulsoup4>=4.12,<5
 
