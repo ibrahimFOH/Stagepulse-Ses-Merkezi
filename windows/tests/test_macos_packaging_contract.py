@@ -172,12 +172,12 @@ def test_macos_local_csp_allows_pywebview_api_dynamic_function_binding():
     assert "script-src 'self' 'unsafe-inline'" not in source
 
 
-def test_auth_ui_waits_for_native_webview_bridge_and_uses_4_2_0_contract():
+def test_auth_ui_waits_for_native_webview_bridge_and_uses_4_2_1_contract():
     app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
     ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
 
-    assert 'APP_VERSION = "4.2.0"' in app_source
-    assert "version:'4.2.0'" in ui_source
+    assert 'APP_VERSION = "4.2.1"' in app_source
+    assert "version:'4.2.1'" in ui_source
     assert "def bridge_status(self)" in app_source
     assert "waitForNativeApiMethod(method, timeoutMs=15000)" in ui_source
     assert "waitForNativeApiMethod('auth_login')" in ui_source

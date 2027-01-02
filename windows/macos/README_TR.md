@@ -16,7 +16,7 @@ Bu, her tarihî Mac modelinin desteklendiği anlamına gelmez. Donanımın macOS
 
 ## Mevcut kurulumun üzerine güncelleme
 
-4.2.0 PKG aynı uygulama kimliğini ve `/Applications/Stagepulse Ses Merkezi.app`
+4.2.1 PKG aynı uygulama kimliğini ve `/Applications/Stagepulse Ses Merkezi.app`
 konumunu kullanır. Kurulum ön betiği açık Stagepulse uygulamasını kullanıcı oturumunda
 kapatmayı dener; yeni uygulama önce geçici konuma kopyalanıp doğrulanır, ardından
 mevcut uygulamanın yerine taşınır. Değiştirme başarısız olursa önceki uygulama geri

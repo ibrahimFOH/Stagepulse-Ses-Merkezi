@@ -1,7 +1,7 @@
-# Stagepulse Ses Mühendisliği Merkezi 4.2.0 · Android
+# Stagepulse Ses Mühendisliği Merkezi 4.2.1 · Android
 
 **Uygulama kimliği:** `com.stagepulse.sesmerkezi`  
-**Sürüm kodu:** `40200`  
+**Sürüm kodu:** `40201`  
 **Minimum Android:** API 26  
 **Hedef Android:** API 35  
 **Derleme:** JDK 17 · Gradle 8.13 (wrapper ve CI eşleşir) · Android Gradle Plugin 8.13.2 · Android SDK 35
@@ -16,7 +16,7 @@
 
 ## Android'de bulunan özellikler
 
-Kaynak sürümü 4.2.0'dir. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
+Kaynak sürümü 4.2.1'dir. Özellik listesi kaynak kodda tanımlı kapsamı özetler; her cihazda gerçek donanım kabul testinin tamamlandığı anlamına gelmez.
 
 - Frekans Bulucu ve Kulak Eğitimi: nota/frekans tanıma, EQ dinleme, compressor ve noise gate A/B alıştırmaları.
 - Teknik Hesaplayıcılar: dBu/Vrms, dB oranları, dalga ve akustik ön hesapları.
@@ -73,7 +73,7 @@ APK yolu:
 
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
-Debug APK geliştirme/test paketidir. 4.2.0 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
+Debug APK geliştirme/test paketidir. 4.2.1 kararlı yayınında kalıcı Stagepulse keystore ile imzalanmış APK ve SHA-256 bilgileri `Stagepulse-Releases` deposundaki `latest.json` üzerinden sunulur. Bu kaynak doküman, yeni değişikliklerin release APK olarak derlendiğini veya fiziksel cihaz kabul testlerinin tamamlandığını tek başına kanıtlamaz.
 
 ## Gerçek cihaz kabul listesi
 
