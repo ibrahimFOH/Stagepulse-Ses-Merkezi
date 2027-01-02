@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _png_dimensions(path: Path) -> tuple[int, int]:
     header = path.read_bytes()[:24]
-    if len(header) != 24 or header[:8] != b'\\x89PNG\\r\\n\\x1a\\n' or header[12:16] != b'IHDR':
+    if len(header) != 24 or header[:8] != b'\x89PNG\r\n\x1a\n' or header[12:16] != b'IHDR':
         raise AssertionError(f'{path.name} is not a valid PNG with an IHDR header')
     return struct.unpack('>II', header[16:24])
 
