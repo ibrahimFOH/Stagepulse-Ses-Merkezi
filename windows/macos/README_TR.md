@@ -14,6 +14,19 @@ Yayımlanan `.dmg` dosyası, Intel ve Apple Silicon Mac'lerde aynı şekilde aç
 
 Bu, her tarihî Mac modelinin desteklendiği anlamına gelmez. Donanımın macOS 15 veya daha yenisini çalıştırabilmesi gerekir. Intel Mac desteği, macOS 15'i resmen destekleyen Intel modelleriyle sınırlıdır; yalnızca işlemcinin i7 olması yeterli değildir. Apple'ın macOS desteği dışında kalan veya 32-bit uygulamalara bağlı eski sistemler desteklenmez.
 
+## Mevcut kurulumun üzerine güncelleme
+
+4.2.0 PKG aynı uygulama kimliğini ve `/Applications/Stagepulse Ses Merkezi.app`
+konumunu kullanır. Kurulum ön betiği açık Stagepulse uygulamasını kullanıcı oturumunda
+kapatmayı dener; yeni uygulama önce geçici konuma kopyalanıp doğrulanır, ardından
+mevcut uygulamanın yerine taşınır. Değiştirme başarısız olursa önceki uygulama geri
+yüklenir. Kullanıcı profilleri ve lisans önbelleği
+`~/Library/Application Support/Stagepulse/SesMerkezi` altında korunur.
+
+Kurulum ayrıntıları `/var/log/stagepulse-ses-merkezi-installer.log` dosyasına yazılır.
+Installer genel bir hata gösterirse bu günlük, ön/son kurulum betiğinin hata nedenini
+içerir.
+
 ## CI ile derleme
 
 GitHub Actions iş akışı `.github/workflows/build-macos-pkg.yml` dosyasındadır. Intel ve Apple Silicon uygulama derlemeleri kendi mimarisindeki macOS runner üzerinde ayrı ayrı oluşturulur. Son iş iki `.app` arşivini tek PKG içinde birleştirir, PKG'yi DMG içine yerleştirir, DMG'yi bağlayıp içeriğini doğrular ve her iki paket için SHA-256 üretir.

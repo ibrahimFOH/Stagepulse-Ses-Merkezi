@@ -1,9 +1,16 @@
 from pathlib import Path
-from PIL import Image as PILImage
+import struct
 import pymupdf as fitz
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _png_dimensions(path: Path) -> tuple[int, int]:
+    header = path.read_bytes()[:24]
+    if len(header) != 24 or header[:8] != b'\x89PNG\r\n\x1a\n' or header[12:16] != b'IHDR':
+        raise AssertionError(f'{path.name} is not a valid PNG with an IHDR header')
+    return struct.unpack('>II', header[16:24])
 
 
 def test_brand_logo_and_realistic_concept_image_are_packaged():
@@ -11,8 +18,8 @@ def test_brand_logo_and_realistic_concept_image_are_packaged():
     concept = ROOT / 'ui/assets/spl-3d-konsept.png'
     assert logo.is_file() and 'STAGEPULSE' in logo.read_text(encoding='utf-8')
     assert concept.is_file() and concept.stat().st_size > 500_000
-    with PILImage.open(concept) as image:
-        assert image.width >= 1200 and image.height >= 800
+    width, height = _png_dimensions(concept)
+    assert width >= 1200 and height >= 800
 
 
 def test_spl_page_contains_dynamic_2d_and_3d_maps_and_explicit_concept_disclaimer():
