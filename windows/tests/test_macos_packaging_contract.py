@@ -66,6 +66,24 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
     assert not any(line.strip().startswith(("pythonnet", "clr_loader")) for line in requirements.splitlines())
 
 
+
+def test_macos_installer_supports_logged_in_place_upgrade_with_rollback():
+    preinstall = (ROOT / "macos" / "scripts" / "preinstall").read_text(encoding="utf-8")
+    postinstall = (ROOT / "macos" / "scripts" / "postinstall").read_text(encoding="utf-8")
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+
+    assert "stagepulse-ses-merkezi-installer.log" in preinstall
+    assert "com.stagepulse.sesmerkezi" in preinstall
+    assert "launchctl asuser" in preinstall
+    assert "pgrep" in preinstall
+    assert "stagepulse-ses-merkezi-installer.log" in postinstall
+    assert "APP_STAGED=" in postinstall
+    assert "APP_BACKUP=" in postinstall
+    assert "Previous application restored." in postinstall
+    assert 'chmod 755 "$SCRIPTS/preinstall" "$SCRIPTS/postinstall"' in packager
+
+
+
 def test_apple_iconset_uses_canonical_base_and_retina_files():
     builder = (ROOT / "macos" / "build_app.sh").read_text(encoding="utf-8")
     for name in (
