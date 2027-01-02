@@ -176,7 +176,7 @@ $arguments = @(
   '-m','PyInstaller','--noconfirm','--clean','--onedir','--windowed','--contents-directory','_internal',
   '--workpath','build\pyinstaller','--distpath','build\payload',
   '--name','StagepulseSesMerkezi','--icon','ui\assets\stagepulse.ico',
-  '--collect-all','webview','--collect-all','pythonnet','--collect-all','clr_loader',
+  '--collect-data','certifi','--collect-all','webview','--collect-all','pythonnet','--collect-all','clr_loader',
   '--collect-all','numpy','--collect-all','sounddevice','--collect-all','_sounddevice_data',
   '--hidden-import','webview.platforms.edgechromium','--hidden-import','cryptography.hazmat.primitives.ciphers.aead',
   '--add-data',"ui${sep}ui",'--add-data',"araclar${sep}araclar",'--add-data',"egitim_paketleri${sep}egitim_paketleri",'--add-data',"references${sep}references"
