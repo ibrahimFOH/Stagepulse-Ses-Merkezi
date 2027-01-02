@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import ssl
 import socket
 import ipaddress
 import math
@@ -26,11 +27,23 @@ from urllib.parse import unquote, urlparse, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
+import certifi
+
 from core.acoustic_api import AcousticAnalysisApi
+
+# Include a portable CA bundle for PyInstaller-frozen HTTPS requests.
+_SUPABASE_CA_BUNDLE = Path(certifi.where()).resolve()
+if not _SUPABASE_CA_BUNDLE.is_file():
+    raise RuntimeError("Supabase TLS sertifika paketi uygulama içinde bulunamadı.")
+_configured_ssl_cert_file = os.environ.get("SSL_CERT_FILE", "")
+if not _configured_ssl_cert_file or not Path(_configured_ssl_cert_file).is_file():
+    os.environ["SSL_CERT_FILE"] = str(_SUPABASE_CA_BUNDLE)
+SUPABASE_SSL_CERT_FILE = os.environ["SSL_CERT_FILE"]
+
 
 APP_NAME = "Stagepulse Ses Mühendisliği Merkezi"
 # 4.2.0: release metadata synchronized across platforms
-APP_VERSION = "4.2.0"
+APP_VERSION = "4.2.1"
 SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
 WEBSITE_URL = "https://stagepulse.com.tr"
@@ -38,6 +51,19 @@ UPDATE_CHANNEL = "stable"
 APP_PLATFORM = "windows" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "windows")
 APP_RUNTIME = "WebView2" if APP_PLATFORM == "windows" else "WKWebView"
 UPDATE_MANIFEST_URL = f"https://itasctyjzyewcykozuex.supabase.co/functions/v1/ses-merkezi-updates?platform={APP_PLATFORM}&channel={UPDATE_CHANNEL}"
+
+
+def _supabase_network_error_message(exc: BaseException) -> str:
+    """Translate TLS, DNS and timeout failures without hiding their real cause."""
+    reason = getattr(exc, "reason", exc)
+    detail = str(reason)[:160]
+    if isinstance(reason, ssl.SSLCertVerificationError) or "certificate verify failed" in detail.lower():
+        return "Supabase SSL sertifikası doğrulanamadı. Uygulamanın CA sertifika paketi kontrol edilmeli."
+    if isinstance(reason, socket.gaierror):
+        return "Supabase sunucu adresi DNS üzerinden çözümlenemedi."
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return "Supabase bağlantısı zaman aşımına uğradı."
+    return f"Supabase bağlantısı kurulamadı ({type(reason).__name__}: {detail})."
 OFFLINE_TRIAL_LICENSE_GRACE_DAYS = 7
 OFFLINE_PAID_LICENSE_GRACE_DAYS = 14
 OFFLINE_LICENSE_GRACE_DAYS = OFFLINE_TRIAL_LICENSE_GRACE_DAYS
@@ -695,7 +721,7 @@ class AppApi(AcousticAnalysisApi):
                 detail = ""
             raise RuntimeError(str(detail or f"Kimlik servisi HTTP {exc.code} döndürdü.")[:400]) from exc
         except (URLError, TimeoutError) as exc:
-            raise RuntimeError("Stagepulse hesabına ulaşılamadı. İnternet bağlantısını kontrol et.") from exc
+            raise RuntimeError(_supabase_network_error_message(exc)) from exc
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise RuntimeError("Kimlik servisi geçerli JSON döndürmedi.") from exc
 
@@ -825,7 +851,7 @@ class AppApi(AcousticAnalysisApi):
                 return None
             raise RuntimeError(f"Kimlik servisi HTTP {exc.code} döndürdü.") from exc
         except (URLError, TimeoutError) as exc:
-            raise RuntimeError("Stagepulse hesabına ulaşılamadı. İnternet bağlantısını kontrol et.") from exc
+            raise RuntimeError(_supabase_network_error_message(exc)) from exc
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise RuntimeError("Kimlik servisi geçerli JSON döndürmedi.") from exc
 
@@ -915,7 +941,7 @@ class AppApi(AcousticAnalysisApi):
             }
             raise RuntimeError(messages.get(str(code), f"Öğrenci hesabı oluşturulamadı ({exc.code}, {code}).")) from exc
         except (URLError, TimeoutError) as exc:
-            raise RuntimeError("Stagepulse hesabına ulaşılamadı. İnternet bağlantısını kontrol et.") from exc
+            raise RuntimeError(_supabase_network_error_message(exc)) from exc
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise RuntimeError("Stagepulse servisinden geçersiz yanıt alındı.") from exc
         if not isinstance(result, dict) or result.get("ok") is not True:

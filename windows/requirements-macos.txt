@@ -1,4 +1,5 @@
 # macOS-only runtime and build dependencies for Intel and Apple Silicon.
+certifi>=2025.1.31,<2028
 # pythonnet/clr_loader are intentionally omitted: the desktop application does not
 # import them, and the Windows installer does not define the macOS runtime.
 pywebview>=5.4,<6

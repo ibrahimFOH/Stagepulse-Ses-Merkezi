@@ -51,6 +51,9 @@ def test_macos_build_defines_intel_and_apple_silicon_targets():
     assert '$ROOT/macos/scripts' in packager
     requirements = (ROOT / "requirements-macos.txt").read_text(encoding="utf-8")
 
+    assert "--collect-data certifi" in builder
+    assert any(line.strip().startswith("certifi>=") for line in requirements.splitlines())
+
     assert 'x86_64|arm64' in builder
     assert '--target-arch "$TARGET_ARCH"' in builder
     assert "--collect-all _sounddevice_data" in builder

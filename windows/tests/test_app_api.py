@@ -5,6 +5,27 @@ import pytest
 import Merkez
 
 
+def test_supabase_tls_ca_bundle_is_available_for_frozen_runtime():
+    assert Path(Merkez._SUPABASE_CA_BUNDLE).is_file()
+    assert Path(Merkez.SUPABASE_SSL_CERT_FILE).is_file()
+
+
+def test_supabase_network_error_reports_the_actual_failure_class():
+    import socket
+    import ssl
+    from urllib.error import URLError
+
+    assert "SSL" in Merkez._supabase_network_error_message(
+        URLError(ssl.SSLCertVerificationError("certificate verify failed"))
+    )
+    assert "DNS" in Merkez._supabase_network_error_message(
+        URLError(socket.gaierror("name resolution failed"))
+    )
+    assert "zaman aşımına" in Merkez._supabase_network_error_message(
+        TimeoutError("timed out")
+    )
+
+
 def test_student_profiles_are_separate_and_atomic(tmp_path, monkeypatch):
     monkeypatch.setattr(Merkez, 'PROFILE_PATH', tmp_path / 'profiles.dat')
     # Isolate legacy migration from any developer's real AppData profile.

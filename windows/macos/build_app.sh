@@ -79,6 +79,7 @@ python -m PyInstaller \
   --target-arch "$TARGET_ARCH" \
   --osx-bundle-identifier "com.stagepulse.sesmerkezi" \
   --icon "$ROOT/build/stagepulse.icns" \
+  --collect-data certifi \
   --collect-all webview \
   --collect-all numpy \
   --collect-all scipy \
