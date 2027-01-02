@@ -166,3 +166,19 @@ def test_auth_ui_waits_for_native_webview_bridge_and_uses_4_2_0_contract():
     assert "waitForNativeApiMethod('auth_signup')" in ui_source
     assert "await api().auth_login(" not in ui_source
     assert "await api().auth_signup(" not in ui_source
+
+def test_macos_installer_supports_logged_in_place_upgrade_with_rollback():
+    preinstall = (ROOT / "macos" / "scripts" / "preinstall").read_text(encoding="utf-8")
+    postinstall = (ROOT / "macos" / "scripts" / "postinstall").read_text(encoding="utf-8")
+    packager = (ROOT / "macos" / "package_universal.sh").read_text(encoding="utf-8")
+
+    assert "stagepulse-ses-merkezi-installer.log" in preinstall
+    assert "com.stagepulse.sesmerkezi" in preinstall
+    assert "launchctl asuser" in preinstall
+    assert "pgrep" in preinstall
+    assert "stagepulse-ses-merkezi-installer.log" in postinstall
+    assert "APP_STAGED=" in postinstall
+    assert "APP_BACKUP=" in postinstall
+    assert "Previous application restored." in postinstall
+    assert 'chmod 755 "$SCRIPTS/preinstall" "$SCRIPTS/postinstall"' in packager
+
