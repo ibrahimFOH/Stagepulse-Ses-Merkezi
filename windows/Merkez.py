@@ -42,7 +42,7 @@ SUPABASE_SSL_CERT_FILE = os.environ["SSL_CERT_FILE"]
 
 
 APP_NAME = "Stagepulse Ses Mühendisliği Merkezi"
-# 4.2.0: release metadata synchronized across platforms
+# 4.2.1: bundled TLS trust roots and improved Supabase connection diagnostics
 APP_VERSION = "4.2.1"
 SUPABASE_URL = "https://itasctyjzyewcykozuex.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP3CMhVAjv6FNtrkYfVEOA_dbF9m8Jb"
