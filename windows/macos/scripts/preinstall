@@ -16,7 +16,7 @@ trap 'status=$?; log "ERROR: preinstall exited with status $status at line $LINE
 
 TARGET_VOLUME="${3:-/}"
 APP_EXECUTABLE="$TARGET_VOLUME/Applications/Stagepulse Ses Merkezi.app/Contents/MacOS/Stagepulse Ses Merkezi"
-log "Stagepulse 4.2.0 preinstall started. Target volume: $TARGET_VOLUME"
+log "Stagepulse Ses Merkezi preinstall started. Target volume: $TARGET_VOLUME"
 
 if [[ ! -d "$TARGET_VOLUME" ]]; then
   log "ERROR: target volume does not exist."
