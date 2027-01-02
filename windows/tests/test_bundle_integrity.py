@@ -1,4 +1,5 @@
 from pathlib import Path
+import struct
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -337,15 +338,35 @@ def test_console_training_manuals_are_real_turkish_19_page_pdfs():
         doc.close()
 
 
+def _ico_image_dimensions(path):
+    data = path.read_bytes()
+    if len(data) < 6:
+        raise AssertionError(f'{path.name}: ICO header is truncated')
+    reserved, image_type, count = struct.unpack_from('<HHH', data, 0)
+    if reserved != 0 or image_type != 1 or count < 1 or len(data) < 6 + count * 16:
+        raise AssertionError(f'{path.name}: invalid ICO directory header')
+    dimensions = []
+    for index in range(count):
+        offset = 6 + index * 16
+        width, height, _colors, _reserved, _planes, _bits, size, image_offset = struct.unpack_from('<BBBBHHII', data, offset)
+        if size < 1 or image_offset < 6 + count * 16 or image_offset + size > len(data):
+            raise AssertionError(f'{path.name}: invalid ICO image entry')
+        dimensions.append((width or 256, height or 256))
+    return dimensions
+
+
+def _png_dimensions(path):
+    header = path.read_bytes()[:24]
+    if len(header) != 24 or header[:8] != b'\x89PNG\r\n\x1a\n' or header[12:16] != b'IHDR':
+        raise AssertionError(f'{path.name}: invalid PNG IHDR header')
+    return struct.unpack_from('>II', header, 16)
+
+
 def test_application_brand_assets_are_valid_and_wired_to_desktop_build():
-    from PIL import Image
     ico = ROOT / 'ui/assets/stagepulse.ico'
     png = ROOT / 'ui/assets/stagepulse-icon.png'
-    with Image.open(ico) as im:
-        assert im.format == 'ICO'
-        assert im.size[0] >= 256
-    with Image.open(png) as im:
-        assert im.format == 'PNG' and im.size == (256, 256)
+    assert any(width >= 256 and height >= 256 for width, height in _ico_image_dimensions(ico))
+    assert _png_dimensions(png) == (256, 256)
     ps = (ROOT / 'EXE_OLUSTUR.ps1').read_text(encoding='utf-8-sig')
     nsi = (ROOT / 'setup/StagepulseSesMerkezi.nsi').read_text(encoding='utf-8-sig')
     html = (ROOT / 'ui/index.html').read_text(encoding='utf-8')
