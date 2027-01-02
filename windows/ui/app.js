@@ -1,9 +1,9 @@
-// Stagepulse UI release 4.1.9
+// Stagepulse UI release 4.2.0
 'use strict';
 const $ = (id) => document.getElementById(id);
 const routes = {
   admin:'Yönetim Merkezi',
-  version:'4.1.9',
+  version:'4.2.0',
   home:'Ana sayfa', frequency:'Frekans bulucu', ear:'Kulak eğitimi', calculators:'Hesaplayıcılar', acoustics:'SPL / alan planı', systemplan:'Sahne ve ses-görüntü planı', patch:'Mikser kanal bağlantı raporu', rf:'Kablosuz frekans planı', distribution:'70/100 V hoparlör hattı', roommap:'Oda ses basınç seviyesi haritası', speaker:'Hoparlör ve sayısal sinyal işleme', wavelab:'Dalga / faz / gecikme laboratuvarı',
   rta:'Gerçek zamanlı analiz (RTA)', protocol:'OSC / MIDI kontrolü', mixer:'Ses katmanı atölyesi', mixlab:'Sanal mikser laboratuvarı', videoacademy:'Video akademi', wav:'Ses dosyası kalite analizi (WAV)', lufs:'Ses yüksekliği normalizasyonu (LUFS)',
   cues:'Sahne ipucu (Cue) ve video notları', checklists:'Kontrol listeleri', docs:'Ders kılavuzları', pdf:'Öğrenci PDF kitaplığı',
@@ -211,6 +211,21 @@ const extraCurriculumQuestions = {
 for (const [track, questions] of Object.entries(extraCurriculumQuestions)) curriculumQuizBank[track].push(...questions);
 
 function api() { return window.pywebview && window.pywebview.api ? window.pywebview.api : null; }
+function waitForNativeApiMethod(method, timeoutMs=15000) {
+ const available=()=>{const bridge=api();return bridge&&typeof bridge[method]==='function'?bridge:null;};
+ const immediate=available();
+ if(immediate)return Promise.resolve(immediate);
+ return new Promise((resolve,reject)=>{
+  let intervalId=0,timeoutId=0,settled=false;
+  const cleanup=()=>{if(intervalId)window.clearInterval(intervalId);if(timeoutId)window.clearTimeout(timeoutId);window.removeEventListener('pywebviewready',check);};
+  const finish=(error,bridge)=>{if(settled)return;settled=true;cleanup();if(error)reject(error);else resolve(bridge);};
+  const check=()=>{const bridge=available();if(bridge)finish(null,bridge);};
+  window.addEventListener('pywebviewready',check);
+  intervalId=window.setInterval(check,100);
+  timeoutId=window.setTimeout(()=>finish(new Error('macOS WebView bağlantısı hazır değil veya yerel API "'+method+'" metodunu yayınlamadı. Uygulamayı kapatıp yeniden aç; sorun sürerse uygulama paketini yeniden oluştur.'),null),timeoutMs);
+  check();
+ });
+}
 function enqueueRtaCommand(task){const next=rtaCommandQueue.then(task,task);rtaCommandQueue=next.catch(()=>{});return next;}
 function setStatus(message) { $('footerStatus').textContent = message; $('connectionText').textContent = message; }
 function fmt(value, digits=2) { return Number(value).toLocaleString('tr-TR',{minimumFractionDigits:digits,maximumFractionDigits:digits}); }
@@ -1820,8 +1835,8 @@ function initAdminCenter(){const button=$('adminCenterRefresh');button?.addEvent
 function initAccount(){
  initMeasurementAdminPanel();
  initFullPackageCommerce();
- $('accountLogin').addEventListener('click',async()=>{try{$('accountLogin').disabled=true;$('accountStatus').textContent='Hesap doğrulanıyor…';const result=await api().auth_login($('accountEmail').value,$('accountPassword').value);applyAccountContext(result.context);$('accountPassword').value='';setStatus('Stagepulse hesabına giriş yapıldı.');}catch(err){$('accountStatus').textContent='Giriş başarısız: '+err.message;}finally{$('accountLogin').disabled=false;}});
- $('accountSignup').addEventListener('click',async()=>{try{if(!$('accountEmail').value.trim())throw new Error('E-posta veya telefon numarası gerekli.');$('accountSignup').disabled=true;$('accountStatus').textContent='Öğrenci hesabı oluşturuluyor…';const result=await api().auth_signup($('accountEmail').value,$('accountPassword').value,$('accountDisplayName').value);$('accountStatus').textContent=result.message;if(result.session_created){const context=await api().auth_context();applyAccountContext(context);}else $('accountPassword').value='';}catch(err){$('accountStatus').textContent='Hesap oluşturulamadı: '+err.message;}finally{$('accountSignup').disabled=false;}});
+ $('accountLogin').addEventListener('click',async()=>{try{$('accountLogin').disabled=true;$('accountStatus').textContent='Masaüstü bağlantısı hazırlanıyor…';const nativeApi=await waitForNativeApiMethod('auth_login');$('accountStatus').textContent='Hesap doğrulanıyor…';const result=await nativeApi.auth_login($('accountEmail').value,$('accountPassword').value);applyAccountContext(result.context);$('accountPassword').value='';setStatus('Stagepulse hesabına giriş yapıldı.');}catch(err){$('accountStatus').textContent='Giriş başarısız: '+err.message;}finally{$('accountLogin').disabled=false;}});
+ $('accountSignup').addEventListener('click',async()=>{try{if(!$('accountEmail').value.trim())throw new Error('E-posta veya telefon numarası gerekli.');$('accountSignup').disabled=true;$('accountStatus').textContent='Masaüstü bağlantısı hazırlanıyor…';const nativeApi=await waitForNativeApiMethod('auth_signup');$('accountStatus').textContent='Öğrenci hesabı oluşturuluyor…';const result=await nativeApi.auth_signup($('accountEmail').value,$('accountPassword').value,$('accountDisplayName').value);$('accountStatus').textContent=result.message;if(result.session_created){const context=await waitForNativeApiMethod('auth_context').then(bridge=>bridge.auth_context());applyAccountContext(context);}else $('accountPassword').value='';}catch(err){$('accountStatus').textContent='Hesap oluşturulamadı: '+err.message;}finally{$('accountSignup').disabled=false;}});
  $('licenseActivate').addEventListener('click',async()=>{try{if(!api())throw new Error('Masaüstü köprüsü yok.');$('licenseActivate').disabled=true;$('accountStatus').textContent='Lisans anahtarı sunucuda doğrulanıyor…';const r=await api().license_activate($('licenseKeyInput').value);$('licenseKeyInput').value='';applyAccountContext(r.context);$('accountStatus').textContent='Lisans etkinleştirildi.\n'+JSON.stringify(r.activation.result||{},null,2);}catch(err){$('accountStatus').textContent='Lisans etkinleştirilemedi: '+err.message;}finally{$('licenseActivate').disabled=false;}});
  $('accountLogout').addEventListener('click',async()=>{try{if(api())await api().auth_logout();}catch(_){}currentAccountContext=null;currentRole='guest';appAuthorized=false;remoteProgress={};selectedTeacherStudentId='';latestUpdateManifest=null;$('teacherLicensePanel').classList.add('hidden');$('teacherProgressPanel').classList.add('hidden');$('fullPackageAdminPanel')?.classList.add('hidden');$('fullPackagePurchasePanel')?.classList.add('hidden');$('accountPassword').value='';$('accountStatus').textContent='Oturum kapatıldı. Yerel lisans önbelleği de temizlendi.';setPage('account');renderStudentModules();});
 
