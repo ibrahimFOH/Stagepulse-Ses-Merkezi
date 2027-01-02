@@ -45,7 +45,8 @@ jobs:
         run: |
           bash -n windows/macos/build_app.sh
           bash -n windows/macos/package_universal.sh
-          bash -n windows/macos/scripts/preinstall\n          bash -n windows/macos/scripts/postinstall
+          bash -n windows/macos/scripts/preinstall
+          bash -n windows/macos/scripts/postinstall
       - name: Install native macOS dependencies
         run: |
           python -m pip install --upgrade pip
