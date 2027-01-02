@@ -152,3 +152,17 @@ def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
     assert 'cd "$ROOT/dist"' in packager
     assert 'Stagepulse-Ses-Merkezi-macOS-$VERSION.pkg' in packager
     assert 'README - Kurulum.txt' in packager
+
+
+def test_auth_ui_waits_for_native_webview_bridge_and_uses_4_2_0_contract():
+    app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
+
+    assert 'APP_VERSION = "4.2.0"' in app_source
+    assert 'version:'4.2.0'' in ui_source
+    assert "def bridge_status(self)" in app_source
+    assert "waitForNativeApiMethod(method, timeoutMs=15000)" in ui_source
+    assert "waitForNativeApiMethod('auth_login')" in ui_source
+    assert "waitForNativeApiMethod('auth_signup')" in ui_source
+    assert "await api().auth_login(" not in ui_source
+    assert "await api().auth_signup(" not in ui_source
