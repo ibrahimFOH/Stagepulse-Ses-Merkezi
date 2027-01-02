@@ -13,7 +13,7 @@ beautifulsoup4>=4.12,<5
 
 # Test tooling: test_visual_assets.py inspects rendered PDF structure/text.
 PyMuPDF>=1.24,<2
-Pillow>=13,<14
+Pillow>=13.1.0,<14
 
 cryptography>=50.0.2,<51
 
