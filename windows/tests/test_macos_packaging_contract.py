@@ -227,3 +227,15 @@ def test_macos_native_bridge_wait_recovers_early_ready_event_and_reports_root_ca
     assert "waitForNativeApiMethod('select_ebu_test_folder')" in ui_source
     assert "waitForNativeApiMethod('run_ebu_loudness_validation')" in ui_source
     assert "waitForNativeApiMethod('run_spl_filter_self_test')" in ui_source
+
+
+def test_macos_startup_errors_use_native_appkit_dialog():
+    source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+
+    assert "from AppKit import NSAlert, NSAlertStyleCritical, NSApplication" in source
+    assert "NSApplication.sharedApplication()" in source
+    assert "alert.setInformativeText_(str(message))" in source
+    assert 'alert.addButtonWithTitle_("Tamam")' in source
+    assert "alert.runModal()" in source
+    assert "OS-specific encrypted secure store (DPAPI/Keychain)" in source
+    assert "Restore an OS-protected session" in source

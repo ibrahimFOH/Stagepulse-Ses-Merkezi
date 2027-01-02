@@ -187,14 +187,14 @@ def _dialog_path(result: Any) -> str | None:
 
 
 class AppApi(AcousticAnalysisApi):
-    """WebView2 ön yüzüne açılan sınırlı yerel API. Dosya yolları kullanıcı diyaloğuyla seçilir."""
+    """PyWebView ön yüzüne açılan sınırlı yerel API. Dosya yolları kullanıcı diyaloğuyla seçilir."""
     def __init__(self) -> None:
         self.window = None
         self._selected_wav_path: str | None = None
         self._ebu_test_folder: str | None = None
         self._rta_capture = None
         self._tf_capture = None
-        self._session: dict[str, Any] | None = None  # Tokens are encrypted at rest with the Windows user DPAPI key.
+        self._session: dict[str, Any] | None = None  # Tokens use the OS-specific encrypted secure store (DPAPI/Keychain).
         self._account_context: dict[str, Any] | None = None
 
     def _get_rta_capture(self):
@@ -830,7 +830,7 @@ class AppApi(AcousticAnalysisApi):
             raise RuntimeError("Kimlik servisi geçerli JSON döndürmedi.") from exc
 
     def auth_restore(self) -> dict[str, Any]:
-        """Restore a DPAPI-protected session; refresh only when the access token is invalid."""
+        """Restore an OS-protected session; refresh only when the access token is invalid."""
         stored = _secure_read(SESSION_PATH, {})
         if not isinstance(stored, dict) or not stored.get("refresh_token"):
             self._session = None
@@ -1610,6 +1610,19 @@ def show_native_error(title: str, message: str) -> None:
         try:
             import ctypes
             ctypes.windll.user32.MessageBoxW(None, message, title, 0x10)
+            return
+        except Exception:
+            pass
+    elif sys.platform == "darwin":
+        try:
+            from AppKit import NSAlert, NSAlertStyleCritical, NSApplication
+            NSApplication.sharedApplication()
+            alert = NSAlert.alloc().init()
+            alert.setMessageText_(str(title))
+            alert.setInformativeText_(str(message))
+            alert.setAlertStyle_(NSAlertStyleCritical)
+            alert.addButtonWithTitle_("Tamam")
+            alert.runModal()
             return
         except Exception:
             pass
