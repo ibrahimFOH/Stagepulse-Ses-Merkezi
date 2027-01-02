@@ -25,7 +25,17 @@ yüklenir. Kullanıcı profilleri ve lisans önbelleği
 
 Kurulum ayrıntıları `/var/log/stagepulse-ses-merkezi-installer.log` dosyasına yazılır.
 Installer genel bir hata gösterirse bu günlük, ön/son kurulum betiğinin hata nedenini
-içerir.
+içerir. Hata tekrar ederse Terminal'de aşağıdaki komutla son kayıtları dışa alın ve
+teknik inceleme için paylaşın:
+
+```bash
+sudo tail -n 200 /var/log/stagepulse-ses-merkezi-installer.log
+```
+
+Kurulum sırasında uygulama açık kalırsa kurucu güncelleme yapmadan önce kapatmayı dener.
+20 saniye içinde kapanmazsa çalışan uygulama dosyalarını değiştirmemek için kurulumu
+durdurur; uygulamayı elle kapatıp PKG kurulumunu yeniden başlatın. Mevcut kullanıcı
+profilleri veya lisans dosyalarını elle silmeyin.
 
 ## CI ile derleme
 
