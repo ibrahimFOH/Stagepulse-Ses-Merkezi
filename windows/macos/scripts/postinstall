@@ -21,7 +21,7 @@ APP_EXECUTABLE="$APP_DEST/Contents/MacOS/Stagepulse Ses Merkezi"
 APP_STAGED="$TARGET_VOLUME/Applications/.Stagepulse Ses Merkezi.stage.$$"
 APP_BACKUP="$TARGET_VOLUME/Applications/.Stagepulse Ses Merkezi.backup.$$"
 
-log "Stagepulse 4.2.0 postinstall started."
+log "Stagepulse Ses Merkezi postinstall started."
 log "Target volume: $TARGET_VOLUME"
 
 if [[ ! -d "$TARGET_VOLUME" ]]; then
@@ -91,5 +91,5 @@ fi
 /bin/rm -rf "$APP_BACKUP"
 /bin/rm -rf "$TARGET_VOLUME/Library/Application Support/StagepulseInstaller"
 
-log "Stagepulse 4.2.0 $CPU_NAME application installed successfully at $APP_DEST."
+log "Stagepulse Ses Merkezi $CPU_NAME application installed successfully at $APP_DEST."
 exit 0
