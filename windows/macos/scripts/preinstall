@@ -1,0 +1,49 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+LOG_FILE="/var/log/stagepulse-ses-merkezi-installer.log"
+mkdir -p /var/log
+touch "$LOG_FILE"
+chmod 644 "$LOG_FILE"
+exec >>"$LOG_FILE" 2>&1
+
+log() {
+  printf '[%s] %s\n' "$(/bin/date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+trap 'status=$?; log "ERROR: preinstall exited with status $status at line $LINENO"; exit "$status"' ERR
+
+TARGET_VOLUME="${3:-/}"
+APP_EXECUTABLE="$TARGET_VOLUME/Applications/Stagepulse Ses Merkezi.app/Contents/MacOS/Stagepulse Ses Merkezi"
+log "Stagepulse Ses Merkezi preinstall started. Target volume: $TARGET_VOLUME"
+
+if [[ ! -d "$TARGET_VOLUME" ]]; then
+  log "ERROR: target volume does not exist."
+  exit 20
+fi
+
+if [[ ! -e "$APP_EXECUTABLE" ]]; then
+  log "No existing Stagepulse application detected; continuing with first installation."
+  exit 0
+fi
+
+CONSOLE_USER="$(/usr/bin/stat -f '%Su' /dev/console 2>/dev/null || true)"
+if [[ -n "$CONSOLE_USER" && "$CONSOLE_USER" != "root" && "$CONSOLE_USER" != "loginwindow" && "$CONSOLE_USER" != "_mbsetupuser" ]]; then
+  CONSOLE_UID="$(/usr/bin/id -u "$CONSOLE_USER")"
+  log "Requesting a graceful quit from the active Stagepulse session ($CONSOLE_USER)."
+  /bin/launchctl asuser "$CONSOLE_UID" /usr/bin/osascript \
+    -e 'tell application id "com.stagepulse.sesmerkezi" to quit' || \
+    log "AppleScript quit request was not accepted; checking whether the process is already closing."
+fi
+
+for attempt in {1..20}; do
+  if ! /usr/bin/pgrep -f "$APP_EXECUTABLE" >/dev/null 2>&1; then
+    log "Existing Stagepulse process is closed; upgrade may continue."
+    exit 0
+  fi
+  /bin/sleep 1
+done
+
+log "ERROR: Stagepulse is still running after the graceful quit window. Install cancelled to avoid replacing a live application."
+exit 21
