@@ -154,6 +154,21 @@ def test_universal_dmg_wraps_verified_pkg_and_emits_checksum():
     assert 'README - Kurulum.txt' in packager
 
 
+def test_macos_local_csp_allows_pywebview_api_dynamic_function_binding():
+    from pathlib import Path
+    import webview
+
+    source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
+    api_js = Path(webview.__file__).resolve().parent / "js" / "api.js"
+    api_source = api_js.read_text(encoding="utf-8")
+
+    # pywebview 5.4 builds window.pywebview.api methods with Function().
+    assert "new Function(" in api_source
+    assert "script-src 'self' 'unsafe-eval';" in source
+    # Keep local script sources restricted; do not enable inline scripts.
+    assert "script-src 'self' 'unsafe-inline'" not in source
+
+
 def test_auth_ui_waits_for_native_webview_bridge_and_uses_4_2_0_contract():
     app_source = (ROOT / "Merkez.py").read_text(encoding="utf-8")
     ui_source = (ROOT / "ui" / "app.js").read_text(encoding="utf-8")
